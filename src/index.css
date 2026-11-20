@@ -1,0 +1,417 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500&display=swap');
+@import 'tailwindcss';
+
+/*
+  Sage & Off-White theme.
+  Warm off-white canvas, paper cards, border-led layouts, sage as the primary voice.
+  Ochre and clay are reserved for elevated / critical risk semantics.
+*/
+@theme {
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  /* Surfaces */
+  --color-canvas: #f6f5ef;
+  --color-paper: #fdfdf9;
+  --color-mist: #f1f2eb;
+  --color-well: #e7ebe1;
+  --color-sidebar: #edf0e7;
+
+  /* Lines */
+  --color-line: #dce0d4;
+  --color-faint: #a9b1a3;
+
+  /* Ink */
+  --color-ink: #1b251e;
+  --color-ink-soft: #364238;
+  --color-muted: #5f6a60;
+
+  /* Sage */
+  --color-sage: #5e7b62;
+  --color-sage-deep: #47614c;
+  --color-sage-ink: #2f4535;
+  --color-sage-mid: #8ea791;
+  --color-sage-pale: #d4e3d0;
+
+  /* Semantic */
+  --color-ochre: #b07a2a;
+  --color-ochre-ink: #7d5418;
+  --color-danger: #b34a3c;
+  --color-danger-ink: #8e3328;
+}
+
+:root {
+  --s7-canvas: #f6f5ef;
+  --s7-paper: #fdfdf9;
+  --s7-line: #dce0d4;
+  --s7-ink: #1b251e;
+  --s7-muted: #5f6a60;
+  --s7-sage: #5e7b62;
+  --s7-sage-deep: #47614c;
+  --s7-danger: #b34a3c;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--s7-canvas);
+  color: var(--s7-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  padding: 0;
+}
+
+::selection {
+  background: rgba(94, 123, 98, 0.22);
+  color: var(--s7-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--s7-sage);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+.font-mono-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cfd5c7;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a9b1a3;
+}
+
+input[type='range'].s7-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].s7-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #e7ebe1;
+  border: 1px solid #dce0d4;
+}
+
+input[type='range'].s7-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  width: 18px;
+  border-radius: 9999px;
+  background: #5e7b62;
+  border: 2px solid #fdfdf9;
+  margin-top: -7px;
+  box-shadow: 0 0 0 4px rgba(94, 123, 98, 0.2);
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+input[type='range'].s7-range::-webkit-slider-thumb:hover {
+  background: #47614c;
+  transform: scale(1.06);
+}
+
+input[type='range'].s7-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #e7ebe1;
+  border: 1px solid #dce0d4;
+}
+
+input[type='range'].s7-range::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #5e7b62;
+  border: 2px solid #fdfdf9;
+  box-shadow: 0 0 0 4px rgba(94, 123, 98, 0.2);
+}
+
+/* Film grain for the landing scene (tiled SVG noise, jittered in steps for a filmic cadence). */
+.s7-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+  animation: s7-grain 0.5s steps(6) infinite;
+}
+
+@keyframes s7-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s7-grain {
+    animation: none;
+  }
+}
+
+/* ---------- Shiny CTA (ShinyButton) ----------
+   Ported from the provided styled-jsx component into global CSS (Vite has no styled-jsx).
+   Colour tokens are re-pointed at the sage palette through the --primary / --secondary variants,
+   and --sm / --md / --lg sizes let the same treatment work in toolbars as well as hero CTAs. */
+
+@property --gradient-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --gradient-angle-offset {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --gradient-percent {
+  syntax: '<percentage>';
+  initial-value: 5%;
+  inherits: false;
+}
+
+@property --gradient-shine {
+  syntax: '<color>';
+  initial-value: white;
+  inherits: false;
+}
+
+@layer components {
+  .shiny-cta {
+    --shiny-cta-bg: #000000;
+    --shiny-cta-bg-subtle: #1a1818;
+    --shiny-cta-fg: #ffffff;
+    --shiny-cta-highlight: blue;
+    --shiny-cta-highlight-subtle: #8484ff;
+    --shiny-cta-dot: white;
+    --animation: gradient-angle linear infinite;
+    --duration: 3s;
+    --shadow-size: 2px;
+    --transition: 800ms cubic-bezier(0.25, 1, 0.5, 1);
+
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    outline-offset: 4px;
+    padding: 1.25rem 2.5rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    font-weight: 500;
+    text-align: center;
+    border: 1px solid transparent;
+    border-radius: 360px;
+    color: var(--shiny-cta-fg);
+    background:
+      linear-gradient(var(--shiny-cta-bg), var(--shiny-cta-bg)) padding-box,
+      conic-gradient(
+          from calc(var(--gradient-angle) - var(--gradient-angle-offset)),
+          transparent,
+          var(--shiny-cta-highlight) var(--gradient-percent),
+          var(--gradient-shine) calc(var(--gradient-percent) * 2),
+          var(--shiny-cta-highlight) calc(var(--gradient-percent) * 3),
+          transparent calc(var(--gradient-percent) * 4)
+        )
+        border-box;
+    box-shadow: inset 0 0 0 1px var(--shiny-cta-bg-subtle);
+    transition: var(--transition);
+    transition-property: --gradient-angle-offset, --gradient-percent, --gradient-shine;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .shiny-cta::before,
+  .shiny-cta::after,
+  .shiny-cta > span::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    translate: -50% -50%;
+    z-index: -1;
+  }
+
+  .shiny-cta:active {
+    translate: 0 1px;
+  }
+
+  /* Dots pattern */
+  .shiny-cta::before {
+    --size: calc(100% - var(--shadow-size) * 3);
+    --position: 2px;
+    --space: calc(var(--position) * 2);
+    width: var(--size);
+    height: var(--size);
+    background: radial-gradient(
+        circle at var(--position) var(--position),
+        var(--shiny-cta-dot) calc(var(--position) / 4),
+        transparent 0
+      )
+      padding-box;
+    background-size: var(--space) var(--space);
+    background-repeat: space;
+    mask-image: conic-gradient(from calc(var(--gradient-angle) + 45deg), black, transparent 10% 90%, black);
+    border-radius: inherit;
+    opacity: 0.4;
+    z-index: -1;
+  }
+
+  /* Inner shimmer */
+  .shiny-cta::after {
+    --animation: shimmer linear infinite;
+    width: 100%;
+    aspect-ratio: 1;
+    background: linear-gradient(-50deg, transparent, var(--shiny-cta-highlight), transparent);
+    mask-image: radial-gradient(circle at bottom, transparent 40%, black);
+    opacity: 0.6;
+  }
+
+  .shiny-cta > span {
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+  }
+
+  .shiny-cta > span::before {
+    --size: calc(100% + 1rem);
+    width: var(--size);
+    height: var(--size);
+    box-shadow: inset 0 -1ex 2rem 4px var(--shiny-cta-highlight);
+    opacity: 0;
+    transition: opacity var(--transition);
+    animation: calc(var(--duration) * 1.5) breathe linear infinite;
+  }
+
+  /* Animate */
+  .shiny-cta,
+  .shiny-cta::before,
+  .shiny-cta::after {
+    animation:
+      var(--animation) var(--duration),
+      var(--animation) calc(var(--duration) / 0.4) reverse paused;
+    animation-composition: add;
+  }
+
+  .shiny-cta:is(:hover, :focus-visible) {
+    --gradient-percent: 20%;
+    --gradient-angle-offset: 95deg;
+    --gradient-shine: var(--shiny-cta-highlight-subtle);
+  }
+
+  .shiny-cta:is(:hover, :focus-visible),
+  .shiny-cta:is(:hover, :focus-visible)::before,
+  .shiny-cta:is(:hover, :focus-visible)::after {
+    animation-play-state: running;
+  }
+
+  .shiny-cta:is(:hover, :focus-visible) > span::before {
+    opacity: 1;
+  }
+
+  /* Sage variants */
+  .shiny-cta--primary {
+    --shiny-cta-bg: #5e7b62;
+    --shiny-cta-bg-subtle: #6f8c73;
+    --shiny-cta-fg: #fdfdf9;
+    --shiny-cta-highlight: #b5d1b8;
+    --shiny-cta-highlight-subtle: #f1f6ee;
+    --shiny-cta-dot: #f1f5ee;
+  }
+
+  .shiny-cta--primary::after {
+    opacity: 0.4;
+  }
+
+  .shiny-cta--secondary {
+    --shiny-cta-bg: #fdfdf9;
+    --shiny-cta-bg-subtle: #d6dbcd;
+    --shiny-cta-fg: #24332a;
+    --shiny-cta-highlight: #a3bea6;
+    --shiny-cta-highlight-subtle: #5e7b62;
+    --shiny-cta-dot: #5e7b62;
+  }
+
+  .shiny-cta--secondary::after {
+    opacity: 0.35;
+  }
+
+  /* Sizes (lg matches the original component) */
+  .shiny-cta--lg {
+    padding: 1.25rem 2.5rem;
+    font-size: 1.125rem;
+  }
+
+  .shiny-cta--md {
+    padding: 0.875rem 1.75rem;
+    font-size: 0.96875rem;
+  }
+
+  .shiny-cta--sm {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .shiny-cta:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shiny-cta,
+    .shiny-cta::before,
+    .shiny-cta::after,
+    .shiny-cta > span::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes gradient-angle {
+  to {
+    --gradient-angle: 360deg;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes breathe {
+  from,
+  to {
+    scale: 1;
+  }
+  50% {
+    scale: 1.2;
+  }
+}
