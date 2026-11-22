@@ -1,24 +1,24 @@
 import React from 'react'
 import type { RiskLevel } from '../../types/analysis'
-import { ShinyButton, type ShinyButtonSize } from './ShinyButton'
 
 export function Chip({
   children,
-  variant = 'sage',
+  variant = 'neutral',
   className = '',
 }: {
   children: React.ReactNode
-  variant?: 'sage' | 'neutral' | 'error'
+  variant?: 'sage' | 'neutral' | 'error' | 'success'
   className?: string
 }) {
   const styles = {
-    sage: 'bg-sage/10 text-sage-deep border border-sage/30',
-    neutral: 'bg-mist text-ink-soft border border-line',
-    error: 'bg-danger/10 text-danger-ink border border-danger/30',
+    sage: 'bg-[rgba(0,113,246,0.1)] text-[#0071F6] border border-[rgba(0,113,246,0.25)]',
+    neutral: 'bg-[#111111] text-[#A0A0A0] border border-[#2E2E2E]',
+    error: 'bg-[rgba(229,72,77,0.1)] text-[#E5484D] border border-[rgba(229,72,77,0.25)]',
+    success: 'bg-[rgba(34,160,107,0.1)] text-[#22A06B] border border-[rgba(34,160,107,0.25)]',
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] leading-4 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-[4px] px-2 py-0.5 text-label-12-mono uppercase tracking-[0.05em] leading-4 ${styles[variant]} ${className}`}
     >
       {children}
     </span>
@@ -34,23 +34,23 @@ export function Card({
   children: React.ReactNode
   className?: string
   padded?: 'none' | 'sm' | 'md' | 'lg'
-  surface?: 'primary' | 'nested'
+  surface?: 'primary' | 'nested' | 'elevated'
 }) {
   const paddingMap = {
     none: '',
-    sm: 'p-5',
-    md: 'p-6 lg:p-8',
-    lg: 'p-8 lg:p-10',
+    sm: 'p-4',
+    md: 'p-5 sm:p-6',
+    lg: 'p-6 sm:p-8',
   }
   const surfaceMap = {
-    primary: 'bg-paper rounded-[24px] border border-line',
-    nested: 'bg-mist rounded-[16px] border border-line',
+    primary: 'bg-[#000000] rounded-[8px] border border-[#2E2E2E]',
+    nested: 'bg-[#0A0A0A] rounded-[6px] border border-[#1F1F1F]',
+    elevated: 'bg-[#111111] rounded-[8px] border border-[#2E2E2E]',
   }
   return <div className={`${surfaceMap[surface]} ${paddingMap[padded]} ${className}`}>{children}</div>
 }
 
 type ButtonSize = 'sm' | 'md' | 'hero'
-const SHINY_SIZE: Record<ButtonSize, ShinyButtonSize> = { sm: 'sm', md: 'md', hero: 'lg' }
 
 interface ActionButtonProps {
   children: React.ReactNode
@@ -61,7 +61,7 @@ interface ActionButtonProps {
   type?: 'button' | 'submit'
 }
 
-/** App-wide primary CTA, rendered with the ShinyButton treatment. */
+/** Official Vercel Geist Primary Button (light monochrome background with dark text) */
 export function PrimaryButton({
   children,
   onClick,
@@ -70,21 +70,24 @@ export function PrimaryButton({
   className = '',
   type = 'button',
 }: ActionButtonProps) {
+  const sizeClasses = {
+    sm: 'px-3 h-8 text-button-12',
+    md: 'px-4 h-9 text-button-14',
+    hero: 'px-5 h-10 text-button-14',
+  }
   return (
-    <ShinyButton
-      variant="primary"
-      size={SHINY_SIZE[size]}
+    <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={className}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-black bg-[#EDEDED] hover:bg-white active:bg-[#D4D4D4] border border-[#EDEDED] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
-    </ShinyButton>
+    </button>
   )
 }
 
-/** App-wide secondary CTA, rendered with the ShinyButton treatment on paper. */
+/** Official Vercel Geist Secondary Button (dark background with subtle gray border) */
 export function SecondaryButton({
   children,
   onClick,
@@ -93,40 +96,69 @@ export function SecondaryButton({
   className = '',
   type = 'button',
 }: ActionButtonProps) {
+  const sizeClasses = {
+    sm: 'px-3 h-8 text-button-12',
+    md: 'px-4 h-9 text-button-14',
+    hero: 'px-5 h-10 text-button-14',
+  }
   return (
-    <ShinyButton
-      variant="secondary"
-      size={SHINY_SIZE[size]}
+    <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={className}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#EDEDED] bg-[#000000] hover:bg-[#111111] active:bg-[#1A1A1A] border border-[#2E2E2E] hover:border-[#454545] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
-    </ShinyButton>
+    </button>
+  )
+}
+
+/** Official Vercel Geist Ghost Button (transparent background with neutral hover) */
+export function GhostButton({
+  children,
+  onClick,
+  disabled,
+  size = 'md',
+  className = '',
+  type = 'button',
+}: ActionButtonProps) {
+  const sizeClasses = {
+    sm: 'px-2.5 h-8 text-button-12',
+    md: 'px-3 h-9 text-button-14',
+    hero: 'px-4 h-10 text-button-14',
+  }
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] active:bg-[#1A1A1A] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+    >
+      {children}
+    </button>
   )
 }
 
 const RISK_CONFIG: Record<RiskLevel, { label: string; cls: string; dot: string }> = {
   critical: {
     label: 'CRITICAL',
-    cls: 'bg-danger/10 text-danger-ink border-danger/35',
-    dot: 'bg-danger',
+    cls: 'bg-[rgba(229,72,77,0.1)] text-[#E5484D] border-[#E5484D]/30',
+    dot: 'bg-[#E5484D]',
   },
   high: {
     label: 'HIGH RISK',
-    cls: 'bg-ochre/12 text-ochre-ink border-ochre/35',
-    dot: 'bg-ochre',
+    cls: 'bg-[rgba(245,166,35,0.1)] text-[#F5A623] border-[#F5A623]/30',
+    dot: 'bg-[#F5A623]',
   },
   medium: {
     label: 'MEDIUM',
-    cls: 'bg-sage/10 text-sage-ink border-sage/30',
-    dot: 'bg-sage',
+    cls: 'bg-[rgba(0,113,246,0.1)] text-[#0071F6] border-[#0071F6]/30',
+    dot: 'bg-[#0071F6]',
   },
   low: {
     label: 'LOW',
-    cls: 'bg-mist text-muted border-line',
-    dot: 'bg-faint',
+    cls: 'bg-[#111111] text-[#878787] border-[#2E2E2E]',
+    dot: 'bg-[#454545]',
   },
 }
 
@@ -134,7 +166,7 @@ export function RiskBadge({ level, score }: { level: RiskLevel; score?: number }
   const item = RISK_CONFIG[level]
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] ${item.cls}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-label-12-mono uppercase tracking-[0.05em] ${item.cls}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
       {item.label}
@@ -149,22 +181,22 @@ export function TestStatusBadge({
   status: 'passed' | 'failed' | 'flaky' | 'skipped' | 'running'
 }) {
   const map = {
-    passed: 'bg-sage/10 text-sage-ink border-sage/30',
-    failed: 'bg-danger/10 text-danger-ink border-danger/35',
-    flaky: 'bg-ochre/12 text-ochre-ink border-ochre/35',
-    skipped: 'bg-mist text-muted border-line',
-    running: 'bg-sage/15 text-sage-ink border-sage/50',
+    passed: 'bg-[rgba(34,160,107,0.1)] text-[#22A06B] border-[#22A06B]/30',
+    failed: 'bg-[rgba(229,72,77,0.1)] text-[#E5484D] border-[#E5484D]/30',
+    flaky: 'bg-[rgba(245,166,35,0.1)] text-[#F5A623] border-[#F5A623]/30',
+    skipped: 'bg-[#111111] text-[#878787] border-[#2E2E2E]',
+    running: 'bg-[rgba(0,113,246,0.1)] text-[#0071F6] border-[#0071F6]/40',
   }
   const dot = {
-    passed: 'bg-sage',
-    failed: 'bg-danger',
-    flaky: 'bg-ochre',
-    skipped: 'bg-faint',
-    running: 'bg-sage animate-pulse',
+    passed: 'bg-[#22A06B]',
+    failed: 'bg-[#E5484D]',
+    flaky: 'bg-[#F5A623]',
+    skipped: 'bg-[#454545]',
+    running: 'bg-[#0071F6] animate-pulse',
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] ${map[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-label-12-mono uppercase tracking-[0.05em] ${map[status]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot[status]}`} />
       {status}
@@ -186,18 +218,18 @@ export function SectionHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-4 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
-      <div className="max-w-3xl space-y-3">
+    <div className="flex flex-col gap-4 border-b border-[#1F1F1F] pb-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="max-w-3xl space-y-2">
         <Chip>{kicker}</Chip>
-        <h1 className="text-[28px] sm:text-[32px] lg:text-[36px] font-bold tracking-[-0.025em] leading-[1.2] text-ink">
+        <h1 className="text-heading-32 font-semibold text-[#EDEDED] tracking-[-0.03em]">
           {title}{' '}
-          {highlight && <span className="text-sage">{highlight}</span>}
+          {highlight && <span className="text-[#0071F6]">{highlight}</span>}
         </h1>
         {description && (
-          <p className="text-[14px] sm:text-[15px] leading-[22px] sm:leading-[24px] text-muted font-normal">{description}</p>
+          <p className="text-copy-14 text-[#878787] font-normal leading-normal">{description}</p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-3 shrink-0">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>}
     </div>
   )
 }

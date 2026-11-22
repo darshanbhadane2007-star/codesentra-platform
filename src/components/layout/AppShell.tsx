@@ -5,8 +5,10 @@ import {
   CheckSquare,
   ChevronDown,
   FileDiff,
+  FolderGit2,
   GitBranch,
   GitCommitHorizontal,
+  HardDriveUpload,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -20,7 +22,6 @@ import {
 import type { ChangesetAnalysis, PageId } from '../../types/analysis'
 import type { UserSession } from '../../types/auth'
 import { PrimaryButton, RiskBadge } from '../ui/Primitives'
-import { ShinyButton } from '../ui/ShinyButton'
 
 interface AppShellProps {
   user: UserSession
@@ -93,6 +94,21 @@ export function AppShell({
       ],
     },
     {
+      heading: 'Repositories & Projects',
+      items: [
+        {
+          id: 'projects',
+          label: 'Projects',
+          icon: FolderGit2,
+        },
+        {
+          id: 'import-project',
+          label: 'Import Project',
+          icon: HardDriveUpload,
+        },
+      ],
+    },
+    {
       heading: 'Change Intelligence',
       items: [
         {
@@ -157,14 +173,14 @@ export function AppShell({
   }
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col justify-between px-4 py-6">
-      <div className="space-y-7">
+    <div className="flex h-full flex-col justify-between px-3.5 py-5">
+      <div className="space-y-6">
         {navGroups.map((group) => (
-          <div key={group.heading} className="space-y-2">
-            <div className="px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+          <div key={group.heading} className="space-y-1">
+            <div className="px-2.5 py-1 text-label-12-mono uppercase tracking-[0.05em] text-[#878787]">
               {group.heading}
             </div>
-            <nav className="space-y-1">
+            <nav className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon
                 const isActive = activePage === item.id
@@ -173,26 +189,29 @@ export function AppShell({
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
-                    className={`group flex w-full items-center justify-between rounded-[12px] px-3 py-2.5 text-left text-[14px] font-medium tracking-[-0.01em] transition-all duration-150 cursor-pointer ${isActive
-                      ? 'bg-paper text-ink border border-line shadow-[inset_3px_0_0_var(--s7-sage),0_1px_2px_rgba(36,51,42,0.06)]'
-                      : 'text-ink-soft hover:text-ink hover:bg-paper/70 border border-transparent'
-                      }`}
+                    className={`group flex w-full items-center justify-between rounded-[6px] px-2.5 py-1.5 text-left text-label-14 font-medium transition-colors cursor-pointer select-none ${
+                      isActive
+                        ? 'bg-[#1F1F1F] text-[#EDEDED] border border-[#2E2E2E]'
+                        : 'text-[#878787] hover:text-[#EDEDED] hover:bg-[#111111] border border-transparent'
+                    }`}
                   >
                     <span className="flex items-center gap-2.5 truncate">
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${isActive ? 'text-sage' : 'text-muted group-hover:text-ink'
-                          }`}
+                        className={`h-4 w-4 shrink-0 transition-colors ${
+                          isActive ? 'text-[#EDEDED]' : 'text-[#878787] group-hover:text-[#EDEDED]'
+                        }`}
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge !== undefined && (
                       <span
-                        className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium tracking-[0.04em] ${item.badgeTone === 'error'
-                          ? 'bg-danger/10 text-danger-ink border border-danger/35'
-                          : item.badgeTone === 'sage'
-                            ? 'bg-sage text-white border border-sage'
-                            : 'bg-paper text-muted border border-line'
-                          }`}
+                        className={`ml-2 shrink-0 rounded-[4px] px-1.5 py-0.5 text-label-12-mono font-medium ${
+                          item.badgeTone === 'error'
+                            ? 'bg-[rgba(229,72,77,0.1)] text-[#E5484D] border border-[#E5484D]/30'
+                            : item.badgeTone === 'sage'
+                            ? 'bg-[rgba(0,113,246,0.1)] text-[#0071F6] border border-[#0071F6]/30'
+                            : 'bg-[#111111] text-[#878787] border border-[#2E2E2E]'
+                        }`}
                       >
                         {item.badge}
                       </span>
@@ -205,98 +224,90 @@ export function AppShell({
         ))}
       </div>
 
-      <div className="mt-8 rounded-[16px] bg-sage-deep p-4 space-y-2.5 text-[#f1f4ee]">
+      <div className="mt-6 rounded-[6px] bg-[#0A0A0A] border border-[#1F1F1F] p-3 space-y-2 text-[#A0A0A0]">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-sage-pale">
-            Analyzer Engine
+          <span className="text-label-12-mono uppercase tracking-[0.05em] text-[#878787]">
+            Analysis Engine
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#d6dfd2]">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage-pale opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-sage-pale" />
-            </span>
-            Online
+          <span className="inline-flex items-center gap-1.5 text-label-12 font-medium text-[#22A06B]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#22A06B]" />
+            Active
           </span>
         </div>
-        <div className="text-[13px] font-medium text-[#f6f5ef]">AST + GraphGNN v4.2</div>
-        <div className="text-[12px] leading-relaxed text-[#dbe5d9]">
-          Repo: <span className="font-mono text-[12px] text-[#e8ede3]">{selectedChangeset.repo}</span>
+        <div className="text-label-13 font-medium text-[#EDEDED]">CodeSentra AST-RTS v4.2</div>
+        <div className="text-copy-13 leading-relaxed text-[#878787]">
+          Target: <span className="font-mono text-[12px] text-[#A0A0A0]">{selectedChangeset.repo}</span>
         </div>
-        <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] text-[#dbe5d9]">
-          <span>Index Freshness</span>
-          <span className="font-mono text-[12px] text-[#e8ede3]">1.4s · HEAD</span>
+        <div className="flex items-center justify-between border-t border-[#1F1F1F] pt-2 text-label-12-mono text-[#878787]">
+          <span>Index State</span>
+          <span className="text-[#0071F6]">SYNCHRONIZED</span>
         </div>
       </div>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col">
+    <div className="min-h-screen bg-[#000000] text-[#EDEDED] flex flex-col font-sans">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-md">
-        <div className="flex h-[72px] items-center justify-between gap-4 px-4 lg:px-8">
+      <header className="sticky top-0 z-40 border-b border-[#1F1F1F] bg-[#000000]/95 backdrop-blur-md">
+        <div className="flex h-[56px] items-center justify-between gap-4 px-4 lg:px-6">
           {/* Brand + Mobile Trigger */}
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
               aria-label="Toggle navigation"
-              className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-line bg-paper text-ink-soft hover:text-ink cursor-pointer"
+              className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] text-[#A0A0A0] hover:text-[#EDEDED] cursor-pointer"
             >
-              {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
 
             <button
               type="button"
               onClick={() => handleNavClick('dashboard')}
-              className="flex items-center gap-3 text-left cursor-pointer"
+              className="flex items-center gap-2.5 text-left cursor-pointer select-none"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-sage shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_6px_14px_-6px_rgba(47,69,53,0.55)]">
-                <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none">
+              <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#111111] border border-[#2E2E2E]">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#EDEDED]" fill="none">
                   <path
                     d="M4 12h4l2.5-6 3.5 12 2.5-6H20"
                     stroke="currentColor"
-                    strokeWidth="2.3"
+                    strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 </svg>
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[18px] font-bold tracking-tight text-ink">Subject7</span>
-                  <span className="hidden sm:inline-block rounded-full bg-sage/10 border border-sage/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-sage-deep">
-                    Pulse AI
-                  </span>
-                </div>
-                <div className="hidden sm:block text-[11px] text-muted">
-                  Change Impact &amp; Regression Selection
-                </div>
+              <div className="flex items-center gap-2">
+                <span className="text-label-16 font-semibold tracking-tight text-[#EDEDED]">CodeSentra</span>
+                <span className="hidden sm:inline-block rounded-[4px] bg-[#111111] border border-[#2E2E2E] px-1.5 py-0.2 text-label-12-mono font-medium text-[#A0A0A0]">
+                  AI
+                </span>
               </div>
             </button>
 
             {/* Divider + PR Switcher */}
-            <div className="hidden md:block h-7 w-px bg-line mx-2" />
+            <div className="hidden md:block h-5 w-px bg-[#1F1F1F] mx-1.5" />
 
             <div className="relative hidden md:block">
               <button
                 type="button"
                 onClick={() => setPrMenuOpen(!prMenuOpen)}
-                className="flex items-center gap-3 rounded-[12px] border border-line bg-paper hover:border-faint px-3.5 py-2 text-left transition-colors cursor-pointer"
+                className="flex items-center gap-2.5 rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] hover:bg-[#111111] hover:border-[#454545] px-2.5 py-1.5 text-left transition-colors cursor-pointer"
               >
-                <GitBranch className="h-4 w-4 text-sage-deep shrink-0" />
+                <GitBranch className="h-3.5 w-3.5 text-[#0071F6] shrink-0" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-bold text-ink">
+                    <span className="text-label-13 font-semibold text-[#EDEDED]">
                       {selectedChangeset.prNumber}
                     </span>
-                    <span className="font-mono-code text-[12px] text-muted truncate max-w-[200px]">
+                    <span className="font-mono text-copy-13 text-[#878787] truncate max-w-[180px]">
                       {selectedChangeset.branch}
                     </span>
                   </div>
                 </div>
                 <RiskBadge level={selectedChangeset.overallRiskLevel} />
-                <ChevronDown className="h-4 w-4 text-muted" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#878787]" />
               </button>
 
               {prMenuOpen && (
@@ -305,8 +316,8 @@ export function AppShell({
                     className="fixed inset-0 z-40"
                     onClick={() => setPrMenuOpen(false)}
                   />
-                  <div className="absolute left-0 mt-2 z-50 w-[430px] rounded-[16px] border border-line bg-paper p-2 shadow-[0_24px_48px_-20px_rgba(36,51,42,0.35)]">
-                    <div className="px-3 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+                  <div className="absolute left-0 mt-2 z-50 w-[420px] rounded-[8px] border border-[#2E2E2E] bg-[#0A0A0A] p-2 shadow-2xl">
+                    <div className="px-2.5 py-1.5 text-label-12-mono uppercase tracking-[0.05em] text-[#878787]">
                       Active Pull Request Changesets
                     </div>
                     <div className="space-y-1">
@@ -320,24 +331,25 @@ export function AppShell({
                               onSelectChangeset(cs.id)
                               setPrMenuOpen(false)
                             }}
-                            className={`w-full rounded-[12px] p-3 text-left transition-colors cursor-pointer ${active
-                              ? 'bg-sage/10 border border-sage/40'
-                              : 'hover:bg-mist border border-transparent'
-                              }`}
+                            className={`w-full rounded-[6px] p-2 text-left transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-[#1F1F1F] border border-[#454545]'
+                                : 'hover:bg-[#111111] border border-transparent'
+                            }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[13px] font-bold text-ink">
+                              <span className="text-label-13 font-semibold text-[#EDEDED]">
                                 {cs.prNumber}{' '}
-                                <span className="font-mono-code font-normal text-muted">
+                                <span className="font-mono font-normal text-[#878787]">
                                   · {cs.commitSha}
                                 </span>
                               </span>
                               <RiskBadge level={cs.overallRiskLevel} score={cs.overallRiskScore} />
                             </div>
-                            <div className="mt-1 text-[13px] text-ink-soft line-clamp-1">
+                            <div className="mt-1 text-copy-13 text-[#A0A0A0] line-clamp-1">
                               {cs.title}
                             </div>
-                            <div className="mt-1 flex items-center gap-3 text-[11px] text-muted">
+                            <div className="mt-1 flex items-center gap-3 text-label-12-mono text-[#878787]">
                               <span className="inline-flex items-center gap-1">
                                 <GitCommitHorizontal className="h-3 w-3" />
                                 {cs.author}
@@ -355,16 +367,16 @@ export function AppShell({
             </div>
           </div>
 
-          {/* Search + Run CTA */}
-          <div className="flex items-center gap-3">
-            <div className="relative hidden xl:block w-[270px]">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          {/* Search + Actions */}
+          <div className="flex items-center gap-2.5">
+            <div className="relative hidden xl:block w-[240px]">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#878787]" />
               <input
                 type="text"
                 value={globalQuery}
                 onChange={(e) => onGlobalQueryChange(e.target.value)}
-                placeholder="Filter symbols, files, tests..."
-                className="w-full rounded-[12px] border border-line bg-paper py-2 pl-10 pr-3 text-[13px] text-ink placeholder-muted focus:border-sage focus:outline-none focus:ring-4 focus:ring-sage/10"
+                placeholder="Filter symbols, tests..."
+                className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-1 pl-8 pr-2.5 text-copy-13 text-[#EDEDED] placeholder-[#666666] focus:border-[#EDEDED] focus:outline-none transition-colors"
               />
             </div>
 
@@ -372,20 +384,29 @@ export function AppShell({
               <button
                 type="button"
                 onClick={onViewLanding}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-[12px] border border-sage/40 bg-sage/10 px-3 py-2 text-[12px] font-semibold text-sage-deep hover:bg-sage/20 transition-colors cursor-pointer"
-                title="View the opening video landing page"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#000000] px-2.5 h-8 text-button-12 font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] hover:border-[#454545] transition-colors cursor-pointer"
+                title="View the public website"
               >
-                <span>🎬</span>
-                <span>Opening Video</span>
+                <span>Public Site</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => onNavigate('import-project')}
+              className="hidden md:inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#000000] px-2.5 h-8 text-button-12 font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] hover:border-[#454545] transition-colors cursor-pointer"
+              title="Import a new repository or project archive"
+            >
+              <HardDriveUpload className="h-3.5 w-3.5 text-[#EDEDED]" />
+              <span>Import Project</span>
+            </button>
 
             <PrimaryButton
               size="sm"
               onClick={onRunSelectedTests}
               disabled={isRunningTests || selectedTestCount === 0}
             >
-              <Play className="h-3.5 w-3.5 fill-current" />
+              <Play className="h-3 w-3 fill-current" />
               <span className="hidden sm:inline">
                 {isRunningTests ? 'Running Suite...' : `Run Selected (${selectedTestCount})`}
               </span>
@@ -400,13 +421,13 @@ export function AppShell({
                 aria-haspopup="menu"
                 aria-expanded={userMenuOpen}
                 aria-label={`Account menu for ${user.name}`}
-                className="flex items-center gap-2 rounded-full border border-line bg-paper p-1 pr-2.5 transition-colors hover:border-faint cursor-pointer"
+                className="flex items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#0A0A0A] p-0.5 pr-2 transition-colors hover:border-[#454545] cursor-pointer"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage text-[12px] font-bold tracking-[0.04em] text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1F1F1F] text-[10px] font-semibold text-[#EDEDED] border border-[#2E2E2E]">
                   {initialsOf(user.name)}
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 text-muted transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
+                  className={`h-3 w-3 text-[#878787] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
                 />
               </button>
 
@@ -415,33 +436,32 @@ export function AppShell({
                   <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
                   <div
                     role="menu"
-                    className="absolute right-0 z-50 mt-2 w-[280px] rounded-[16px] border border-line bg-paper p-4 shadow-[0_24px_48px_-20px_rgba(36,51,42,0.35)]"
+                    className="absolute right-0 z-50 mt-2 w-[260px] rounded-[8px] border border-[#2E2E2E] bg-[#0A0A0A] p-3 shadow-2xl"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage text-[14px] font-bold text-white">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1F1F1F] text-[11px] font-semibold text-[#EDEDED] border border-[#2E2E2E]">
                         {initialsOf(user.name)}
                       </span>
                       <div className="min-w-0">
-                        <div className="truncate text-[14px] font-bold text-ink">{user.name}</div>
-                        <div className="truncate text-[12px] text-muted">{user.email}</div>
+                        <div className="truncate text-label-14 font-medium text-[#EDEDED]">{user.name}</div>
+                        <div className="truncate text-copy-13 text-[#878787]">{user.email}</div>
                       </div>
                     </div>
-                    <dl className="mt-4 space-y-2 border-y border-line py-3 text-[12px]">
+                    <dl className="mt-3 space-y-1.5 border-y border-[#1F1F1F] py-2.5 text-copy-13">
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="text-muted">Workspace</dt>
-                        <dd className="truncate font-semibold text-ink-soft">
-                          {user.organization || 'Personal'}
+                        <dt className="text-[#878787]">Workspace</dt>
+                        <dd className="truncate font-medium text-[#EDEDED]">
+                          {user.organization || 'CodeSentra Team'}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-3">
-                        <dt className="text-muted">Signed in with</dt>
-                        <dd className="font-semibold text-ink-soft">{METHOD_LABEL[user.method]}</dd>
+                        <dt className="text-[#878787]">Method</dt>
+                        <dd className="font-medium text-[#EDEDED]">{METHOD_LABEL[user.method]}</dd>
                       </div>
                     </dl>
-                    <ShinyButton
-                      variant="secondary"
-                      size="sm"
-                      className="mt-4 w-full"
+                    <button
+                      type="button"
+                      className="mt-2.5 w-full rounded-[6px] border border-[#2E2E2E] bg-[#000000] hover:bg-[#111111] hover:border-[#454545] py-1.5 text-button-12 font-medium text-[#EDEDED] flex items-center justify-center gap-2 cursor-pointer transition-colors"
                       onClick={() => {
                         setUserMenuOpen(false)
                         onSignOut()
@@ -449,7 +469,7 @@ export function AppShell({
                     >
                       <LogOut className="h-3.5 w-3.5" />
                       Sign out
-                    </ShinyButton>
+                    </button>
                   </div>
                 </>
               )}
@@ -458,17 +478,17 @@ export function AppShell({
         </div>
 
         {/* Mobile Changeset Strip */}
-        <div className="flex md:hidden items-center justify-between gap-2 border-t border-line bg-mist px-4 py-2">
+        <div className="flex md:hidden items-center justify-between gap-2 border-t border-[#1F1F1F] bg-[#0A0A0A] px-4 py-1.5">
           <div className="flex items-center gap-2 min-w-0">
-            <GitBranch className="h-3.5 w-3.5 text-sage-deep shrink-0" />
+            <GitBranch className="h-3.5 w-3.5 text-[#0071F6] shrink-0" />
             <select
               aria-label="Select Pull Request"
               value={selectedChangeset.id}
               onChange={(e) => onSelectChangeset(e.target.value)}
-              className="bg-transparent text-[13px] font-semibold text-ink focus:outline-none truncate"
+              className="bg-transparent text-label-13 font-semibold text-[#EDEDED] focus:outline-none truncate"
             >
               {changesets.map((cs) => (
-                <option key={cs.id} value={cs.id} className="bg-paper text-ink">
+                <option key={cs.id} value={cs.id} className="bg-[#000000] text-[#EDEDED]">
                   {cs.prNumber} — {cs.branch}
                 </option>
               ))}
@@ -479,10 +499,10 @@ export function AppShell({
       </header>
 
       {/* Workspace Layout */}
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-1 min-h-0 bg-[#000000]">
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:block w-[272px] shrink-0 border-r border-line bg-sidebar">
-          <div className="sticky top-[72px] h-[calc(100vh-72px)] overflow-y-auto">
+        <aside className="hidden lg:block w-[240px] shrink-0 border-r border-[#1F1F1F] bg-[#000000]">
+          <div className="sticky top-[56px] h-[calc(100vh-56px)] overflow-y-auto">
             {renderSidebarContent()}
           </div>
         </aside>
@@ -491,18 +511,18 @@ export function AppShell({
         {mobileNavOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
-              className="fixed inset-0 bg-ink/25 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/70 backdrop-blur-xs"
               onClick={() => setMobileNavOpen(false)}
             />
-            <aside className="relative z-10 w-[280px] max-w-[85vw] bg-sidebar border-r border-line overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                <span className="text-[16px] font-bold text-ink">Subject7 Navigation</span>
+            <aside className="relative z-10 w-[260px] max-w-[85vw] bg-[#000000] border-r border-[#1F1F1F] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-[#1F1F1F] px-4 py-3">
+                <span className="text-label-14 font-semibold text-[#EDEDED]">CodeSentra AI</span>
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(false)}
-                  className="text-muted hover:text-ink cursor-pointer"
+                  className="text-[#878787] hover:text-[#EDEDED] cursor-pointer"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
               {renderSidebarContent()}
@@ -511,8 +531,8 @@ export function AppShell({
         )}
 
         {/* Main Page Canvas */}
-        <main className="flex-1 min-w-0 overflow-x-clip px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-          <div className="mx-auto max-w-[1380px]">{children}</div>
+        <main className="flex-1 min-w-0 overflow-x-clip px-4 py-5 sm:px-6 lg:px-8 lg:py-6 bg-[#000000]">
+          <div className="mx-auto max-w-[1400px]">{children}</div>
         </main>
       </div>
     </div>

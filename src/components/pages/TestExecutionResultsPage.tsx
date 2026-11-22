@@ -395,11 +395,11 @@ export function TestExecutionResultsPage({
                       {focusedTest.reason}.
                     </p>
                   </div>
-                  <pre className="overflow-x-auto rounded-[14px] border border-line bg-mist p-4 font-mono-code text-[12px] leading-[20px] text-muted">
-                    {`[subject7-runner] worker=ephemeral-04 suite=${focusedTest.suite}
-[subject7-runner] target=${focusedTest.filePath}
-[subject7-runner] status=${focusedTest.lastRunStatus.toUpperCase()} duration=${focusedTest.lastDurationSec}s
-[subject7-runner] confidence=${Math.round(focusedTest.confidence * 100)}% reason="${focusedTest.reason}"`}
+                  <pre className="overflow-x-auto rounded-[10px] border border-[#27272A] bg-[#070708] p-4 font-mono text-[12px] leading-[20px] text-[#85858F]">
+                    {`[codesentra-runner] worker=ephemeral-04 suite=${focusedTest.suite}
+[codesentra-runner] target=${focusedTest.filePath}
+[codesentra-runner] status=${focusedTest.lastRunStatus.toUpperCase()} duration=${focusedTest.lastDurationSec}s
+[codesentra-runner] confidence=${Math.round(focusedTest.confidence * 100)}% reason="${focusedTest.reason}"`}
                   </pre>
                 </div>
               )}

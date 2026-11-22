@@ -1,55 +1,127 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
 @import 'tailwindcss';
 
-/*
-  Sage & Off-White Enterprise SaaS Design System.
-  Typography: Roboto (Primary) & Roboto Mono (Code) across all viewports.
-  Color Palette: Sage & Warm Paper / Off-White, ochre and danger accents.
-*/
-@theme {
-  --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+/* ==========================================================================
+   Vercel Official Geist Font Distribution (@font-face)
+   ========================================================================== */
 
-  /* Surfaces */
-  --color-canvas: #f6f5ef;
-  --color-paper: #fdfdf9;
-  --color-mist: #f1f2eb;
-  --color-well: #e7ebe1;
-  --color-sidebar: #edf0e7;
-
-  /* Lines */
-  --color-line: #dce0d4;
-  --color-faint: #a9b1a3;
-
-  /* Ink */
-  --color-ink: #1b251e;
-  --color-ink-soft: #364238;
-  --color-muted: #5f6a60;
-
-  /* Sage */
-  --color-sage: #5e7b62;
-  --color-sage-deep: #47614c;
-  --color-sage-ink: #2f4535;
-  --color-sage-mid: #8ea791;
-  --color-sage-pale: #d4e3d0;
-
-  /* Semantic */
-  --color-ochre: #b07a2a;
-  --color-ochre-ink: #7d5418;
-  --color-danger: #b34a3c;
-  --color-danger-ink: #8e3328;
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   Vercel Geist Dark Color System Foundation
+   Authoritative Reference: https://vercel.com/geist/colors
+   ========================================================================== */
+
 :root {
-  --s7-canvas: #f6f5ef;
-  --s7-paper: #fdfdf9;
-  --s7-line: #dce0d4;
-  --s7-ink: #1b251e;
-  --s7-muted: #5f6a60;
-  --s7-sage: #5e7b62;
-  --s7-sage-deep: #47614c;
-  --s7-danger: #b34a3c;
-  color-scheme: light;
+  /* Surfaces / Backgrounds */
+  --ds-background-100: #000000;
+  --ds-background-200: #000000;
+
+  /* Official Geist Gray Scale (Dark Mode) */
+  --ds-gray-100: #111111;
+  --ds-gray-200: #1a1a1a;
+  --ds-gray-300: #1f1f1f;
+  --ds-gray-400: #292929;
+  --ds-gray-500: #2e2e2e;
+  --ds-gray-600: #454545;
+  --ds-gray-700: #666666;
+  --ds-gray-800: #878787;
+  --ds-gray-900: #a0a0a0;
+  --ds-gray-1000: #ededed;
+
+  /* Geist Alpha Scale */
+  --ds-gray-alpha-100: rgba(255, 255, 255, 0.05);
+  --ds-gray-alpha-200: rgba(255, 255, 255, 0.09);
+  --ds-gray-alpha-300: rgba(255, 255, 255, 0.12);
+  --ds-gray-alpha-400: rgba(255, 255, 255, 0.15);
+  --ds-gray-alpha-500: rgba(255, 255, 255, 0.20);
+  --ds-gray-alpha-600: rgba(255, 255, 255, 0.28);
+  --ds-gray-alpha-700: rgba(255, 255, 255, 0.45);
+  --ds-gray-alpha-800: rgba(255, 255, 255, 0.58);
+  --ds-gray-alpha-900: rgba(255, 255, 255, 0.69);
+  --ds-gray-alpha-1000: rgba(255, 255, 255, 0.95);
+
+  /* Accents */
+  --ds-blue-700: #0071f6;
+  --ds-blue-800: #0060d6;
+  --ds-blue-900: #004bb5;
+  --ds-green-700: #22a06b;
+  --ds-green-800: #1b8055;
+  --ds-red-700: #e5484d;
+  --ds-red-800: #d83b40;
+  --ds-amber-700: #f5a623;
+
+  /* Legacy aliases mapped directly to Geist Dark tokens */
+  --s7-canvas: #000000;
+  --s7-paper: #000000;
+  --s7-line: #2e2e2e;
+  --s7-ink: #ededed;
+  --s7-muted: #878787;
+  --s7-sage: #0071f6;
+  --s7-sage-deep: #0060d6;
+  --s7-danger: #e5484d;
+  color-scheme: dark;
+}
+
+@theme {
+  --font-sans: 'Geist', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Geist Pure Black & Neutral Charcoal Surfaces */
+  --color-canvas: #000000;
+  --color-elevated: #0a0a0a;
+  --color-card: #000000;
+  --color-card-hover: #111111;
+  --color-paper: #000000;
+  --color-mist: #0a0a0a;
+  --color-well: #111111;
+  --color-sidebar: #000000;
+
+  /* Subtle Gray Borders */
+  --color-line: #2e2e2e;
+  --color-faint: #454545;
+
+  /* High-Contrast Geist Ink */
+  --color-ink: #ededed;
+  --color-ink-soft: #a0a0a0;
+  --color-muted: #878787;
+
+  /* Meaningful Accents (Vercel Blue & Semantic Colors) */
+  --color-accent: #0071f6;
+  --color-accent-hover: #0060d6;
+  --color-sage: #0071f6;
+  --color-sage-deep: #0060d6;
+  --color-sage-ink: #0071f6;
+  --color-sage-mid: #3291ff;
+  --color-sage-pale: rgba(0, 113, 246, 0.15);
+
+  /* Semantic Status Indicators */
+  --color-success: #22a06b;
+  --color-ochre: #f5a623;
+  --color-ochre-ink: #f5a623;
+  --color-danger: #e5484d;
+  --color-danger-ink: #e5484d;
 }
 
 * {
@@ -58,26 +130,27 @@
 
 html,
 body {
-  background-color: var(--s7-canvas);
-  color: var(--s7-ink);
+  background-color: #000000;
+  color: #ededed;
   font-family: var(--font-sans);
   font-weight: 400;
-  font-size: 15px;
-  line-height: 1.55;
-  letter-spacing: -0.01em;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
 }
 
 ::selection {
-  background: rgba(94, 123, 98, 0.22);
-  color: var(--s7-ink);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--s7-sage);
+  outline: 2px solid var(--ds-blue-700);
   outline-offset: 2px;
 }
 
@@ -87,25 +160,25 @@ kbd,
 samp,
 .font-mono-code {
   font-family: var(--font-mono);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #000000;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cfd5c7;
-  border-radius: 9999px;
+  background: #2e2e2e;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a9b1a3;
+  background: #454545;
 }
 
 input[type='range'].s7-range {
@@ -116,47 +189,42 @@ input[type='range'].s7-range {
 }
 
 input[type='range'].s7-range::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 4px;
   border-radius: 9999px;
-  background: #e7ebe1;
-  border: 1px solid #dce0d4;
+  background: #2e2e2e;
 }
 
 input[type='range'].s7-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 18px;
-  width: 18px;
+  height: 14px;
+  width: 14px;
   border-radius: 9999px;
-  background: #5e7b62;
-  border: 2px solid #fdfdf9;
-  margin-top: -7px;
-  box-shadow: 0 0 0 4px rgba(94, 123, 98, 0.2);
-  transition: background-color 150ms ease, transform 150ms ease;
+  background: #ededed;
+  border: 1px solid #454545;
+  margin-top: -5px;
+  transition: transform 150ms ease;
 }
 
 input[type='range'].s7-range::-webkit-slider-thumb:hover {
-  background: #47614c;
-  transform: scale(1.06);
+  transform: scale(1.15);
 }
 
 input[type='range'].s7-range::-moz-range-track {
-  height: 6px;
+  height: 4px;
   border-radius: 9999px;
-  background: #e7ebe1;
-  border: 1px solid #dce0d4;
+  background: #2e2e2e;
 }
 
 input[type='range'].s7-range::-moz-range-thumb {
-  height: 16px;
-  width: 16px;
+  height: 14px;
+  width: 14px;
   border-radius: 9999px;
-  background: #5e7b62;
-  border: 2px solid #fdfdf9;
-  box-shadow: 0 0 0 4px rgba(94, 123, 98, 0.2);
+  background: #ededed;
+  border: 1px solid #454545;
 }
 
-/* Film grain for the landing scene (tiled SVG noise, jittered in steps for a filmic cadence). */
+/* Film grain for the landing scene */
 .s7-grain {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 180px 180px;
@@ -178,363 +246,467 @@ input[type='range'].s7-range::-moz-range-thumb {
   }
 }
 
-/* ---------- Shiny CTA (ShinyButton) ----------
-   Ported from the provided styled-jsx component into global CSS (Vite has no styled-jsx).
-   Colour tokens are re-pointed at the sage palette through the --primary / --secondary variants,
-   and --sm / --md / --lg sizes let the same treatment work in toolbars as well as hero CTAs. */
-
-@property --gradient-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@property --gradient-angle-offset {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@property --gradient-percent {
-  syntax: '<percentage>';
-  initial-value: 5%;
-  inherits: false;
-}
-
-@property --gradient-shine {
-  syntax: '<color>';
-  initial-value: white;
-  inherits: false;
-}
+/* ==========================================================================
+   Monochromatic Geist CTA (Refined Button)
+   ========================================================================== */
 
 @layer components {
   .shiny-cta {
     --shiny-cta-bg: #000000;
-    --shiny-cta-bg-subtle: #1a1818;
-    --shiny-cta-fg: #ffffff;
-    --shiny-cta-highlight: blue;
-    --shiny-cta-highlight-subtle: #8484ff;
-    --shiny-cta-dot: white;
+    --shiny-cta-bg-subtle: #1f1f1f;
+    --shiny-cta-fg: #ededed;
+    --shiny-cta-highlight: #ffffff;
+    --shiny-cta-highlight-subtle: #454545;
+    --shiny-cta-dot: #454545;
     --animation: gradient-angle linear infinite;
-    --duration: 3s;
-    --shadow-size: 2px;
-    --transition: 800ms cubic-bezier(0.25, 1, 0.5, 1);
+    --duration: 4s;
+    --shadow-size: 1px;
+    --transition: 200ms ease;
 
     isolation: isolate;
     position: relative;
     overflow: hidden;
     cursor: pointer;
-    outline-offset: 4px;
-    padding: 0.625rem 1.25rem;
+    outline-offset: 2px;
+    padding: 0.5rem 1rem;
     font-family: var(--font-sans);
-    font-size: 0.875rem; /* 14px */
-    line-height: 1.2;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 500;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
     text-align: center;
-    border: 1px solid transparent;
-    border-radius: 360px;
-    color: var(--shiny-cta-fg);
-    background:
-      linear-gradient(var(--shiny-cta-bg), var(--shiny-cta-bg)) padding-box,
-      conic-gradient(
-          from calc(var(--gradient-angle) - var(--gradient-angle-offset)),
-          transparent,
-          var(--shiny-cta-highlight) var(--gradient-percent),
-          var(--gradient-shine) calc(var(--gradient-percent) * 2),
-          var(--shiny-cta-highlight) calc(var(--gradient-percent) * 3),
-          transparent calc(var(--gradient-percent) * 4)
-        )
-        border-box;
-    box-shadow: inset 0 0 0 1px var(--shiny-cta-bg-subtle);
-    transition: var(--transition);
-    transition-property: --gradient-angle-offset, --gradient-percent, --gradient-shine;
-    -webkit-tap-highlight-color: transparent;
+    border: 1px solid #2e2e2e;
+    border-radius: 6px;
+    color: #ededed;
+    background: #000000;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
 
-  .shiny-cta::before,
-  .shiny-cta::after,
-  .shiny-cta > span::before {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    inset-inline-start: 50%;
-    inset-block-start: 50%;
-    translate: -50% -50%;
-    z-index: -1;
+  .shiny-cta:hover {
+    background: #111111;
+    border-color: #454545;
   }
 
   .shiny-cta:active {
-    translate: 0 1px;
+    background: #1a1a1a;
   }
 
-  /* Dots pattern */
-  .shiny-cta::before {
-    --size: calc(100% - var(--shadow-size) * 3);
-    --position: 2px;
-    --space: calc(var(--position) * 2);
-    width: var(--size);
-    height: var(--size);
-    background: radial-gradient(
-        circle at var(--position) var(--position),
-        var(--shiny-cta-dot) calc(var(--position) / 4),
-        transparent 0
-      )
-      padding-box;
-    background-size: var(--space) var(--space);
-    background-repeat: space;
-    mask-image: conic-gradient(from calc(var(--gradient-angle) + 45deg), black, transparent 10% 90%, black);
-    border-radius: inherit;
-    opacity: 0.4;
-    z-index: -1;
-  }
-
-  /* Inner shimmer */
-  .shiny-cta::after {
-    --animation: shimmer linear infinite;
-    width: 100%;
-    aspect-ratio: 1;
-    background: linear-gradient(-50deg, transparent, var(--shiny-cta-highlight), transparent);
-    mask-image: radial-gradient(circle at bottom, transparent 40%, black);
-    opacity: 0.6;
-  }
-
-  .shiny-cta > span {
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5em;
-  }
-
-  .shiny-cta > span::before {
-    --size: calc(100% + 1rem);
-    width: var(--size);
-    height: var(--size);
-    box-shadow: inset 0 -1ex 2rem 4px var(--shiny-cta-highlight);
-    opacity: 0;
-    transition: opacity var(--transition);
-    animation: calc(var(--duration) * 1.5) breathe linear infinite;
-  }
-
-  /* Animate */
-  .shiny-cta,
-  .shiny-cta::before,
-  .shiny-cta::after {
-    animation:
-      var(--animation) var(--duration),
-      var(--animation) calc(var(--duration) / 0.4) reverse paused;
-    animation-composition: add;
-  }
-
-  .shiny-cta:is(:hover, :focus-visible) {
-    --gradient-percent: 20%;
-    --gradient-angle-offset: 95deg;
-    --gradient-shine: var(--shiny-cta-highlight-subtle);
-  }
-
-  .shiny-cta:is(:hover, :focus-visible),
-  .shiny-cta:is(:hover, :focus-visible)::before,
-  .shiny-cta:is(:hover, :focus-visible)::after {
-    animation-play-state: running;
-  }
-
-  .shiny-cta:is(:hover, :focus-visible) > span::before {
-    opacity: 1;
-  }
-
-  /* Sage variants */
   .shiny-cta--primary {
-    --shiny-cta-bg: #5e7b62;
-    --shiny-cta-bg-subtle: #6f8c73;
-    --shiny-cta-fg: #fdfdf9;
-    --shiny-cta-highlight: #b5d1b8;
-    --shiny-cta-highlight-subtle: #f1f6ee;
-    --shiny-cta-dot: #f1f5ee;
+    background: #ededed;
+    color: #000000;
+    border-color: #ededed;
+    font-weight: 500;
   }
 
-  .shiny-cta--primary::after {
-    opacity: 0.4;
+  .shiny-cta--primary:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+
+  .shiny-cta--primary:active {
+    background: #d4d4d4;
   }
 
   .shiny-cta--secondary {
-    --shiny-cta-bg: #fdfdf9;
-    --shiny-cta-bg-subtle: #d6dbcd;
-    --shiny-cta-fg: #24332a;
-    --shiny-cta-highlight: #a3bea6;
-    --shiny-cta-highlight-subtle: #5e7b62;
-    --shiny-cta-dot: #5e7b62;
+    background: #000000;
+    color: #ededed;
+    border-color: #2e2e2e;
   }
 
-  .shiny-cta--secondary::after {
-    opacity: 0.35;
+  .shiny-cta--secondary:hover {
+    background: #111111;
+    border-color: #454545;
   }
 
-  /* Sizes (Navigation & Buttons: 14px, weight 500) */
   .shiny-cta--lg {
-    padding: 0.75rem 1.75rem;
-    font-size: 0.875rem; /* 14px */
-    font-weight: 500;
+    padding: 0.625rem 1.25rem;
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.01em;
   }
 
   .shiny-cta--md {
-    padding: 0.55rem 1.25rem;
-    font-size: 0.875rem; /* 14px */
-    font-weight: 500;
+    padding: 0.5rem 1rem;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.005em;
   }
 
   .shiny-cta--sm {
-    padding: 0.4rem 0.875rem;
-    font-size: 0.8125rem; /* 13px */
-    font-weight: 500;
+    padding: 0.35rem 0.75rem;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0;
   }
 
   .shiny-cta:disabled {
     cursor: not-allowed;
-    opacity: 0.45;
+    opacity: 0.4;
     pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .shiny-cta,
-    .shiny-cta::before,
-    .shiny-cta::after,
-    .shiny-cta > span::before {
-      animation: none;
-    }
-  }
-}
-
-@keyframes gradient-angle {
-  to {
-    --gradient-angle: 360deg;
-  }
-}
-
-@keyframes shimmer {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@keyframes breathe {
-  from,
-  to {
-    scale: 1;
-  }
-  50% {
-    scale: 1.2;
   }
 }
 
 /* ==========================================================================
-   ENTERPRISE TYPOGRAPHY SYSTEM (Google / Material / GitHub SaaS Standard)
-   Primary: Roboto (400, 500, 700)
-   Code:    Roboto Mono (400, 500, 600, 700)
+   OFFICIAL VERCEL GEIST TYPOGRAPHY SYSTEM
+   Authoritative Reference: https://vercel.com/geist/typography
    ========================================================================== */
 
 @layer utilities {
-  /* Hero Headings: 56–64px, weight 700 */
+  /* Headings: Geist Sans (font-weight: 600 or 700) */
+  .text-heading-72 {
+    font-family: var(--font-sans);
+    font-size: 72px;
+    line-height: 72px;
+    letter-spacing: -0.05em;
+    font-weight: 600;
+  }
+
+  .text-heading-64 {
+    font-family: var(--font-sans);
+    font-size: 64px;
+    line-height: 64px;
+    letter-spacing: -0.05em;
+    font-weight: 600;
+  }
+
+  .text-heading-56 {
+    font-family: var(--font-sans);
+    font-size: 56px;
+    line-height: 56px;
+    letter-spacing: -0.045em;
+    font-weight: 600;
+  }
+
+  .text-heading-48 {
+    font-family: var(--font-sans);
+    font-size: 48px;
+    line-height: 48px;
+    letter-spacing: -0.04em;
+    font-weight: 600;
+  }
+
+  .text-heading-40 {
+    font-family: var(--font-sans);
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+  }
+
+  .text-heading-32 {
+    font-family: var(--font-sans);
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+
+  .text-heading-24 {
+    font-family: var(--font-sans);
+    font-size: 24px;
+    line-height: 32px;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+
+  .text-heading-20 {
+    font-family: var(--font-sans);
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  .text-heading-16 {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+
+  .text-heading-14 {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+
+  /* Copy: Geist Sans (font-weight: 400) */
+  .text-copy-24 {
+    font-family: var(--font-sans);
+    font-size: 24px;
+    line-height: 36px;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+
+  .text-copy-20 {
+    font-family: var(--font-sans);
+    font-size: 20px;
+    line-height: 32px;
+    letter-spacing: -0.015em;
+    font-weight: 400;
+  }
+
+  .text-copy-18 {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 28px;
+    letter-spacing: -0.015em;
+    font-weight: 400;
+  }
+
+  .text-copy-16 {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+  }
+
+  .text-copy-14 {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.005em;
+    font-weight: 400;
+  }
+
+  .text-copy-13 {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+
+  .text-copy-13-mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+
+  /* Labels: Geist Sans (font-weight: 500) */
+  .text-label-20 {
+    font-family: var(--font-sans);
+    font-size: 20px;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+  }
+
+  .text-label-18 {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    line-height: 22px;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+  }
+
+  .text-label-16 {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    font-weight: 500;
+  }
+
+  .text-label-14 {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 16px;
+    letter-spacing: -0.005em;
+    font-weight: 500;
+  }
+
+  .text-label-13 {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  .text-label-12 {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  /* Labels (Mono): Geist Mono (font-weight: 500) */
+  .text-label-20-mono {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+  }
+
+  .text-label-18-mono {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    line-height: 22px;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+  }
+
+  .text-label-16-mono {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    font-weight: 500;
+  }
+
+  .text-label-14-mono {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 16px;
+    letter-spacing: -0.005em;
+    font-weight: 500;
+  }
+
+  .text-label-13-mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 16px;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  .text-label-12-mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  /* Buttons: Geist Sans (font-weight: 500) */
+  .text-button-16 {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+    font-weight: 500;
+  }
+
+  .text-button-14 {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.005em;
+    font-weight: 500;
+  }
+
+  .text-button-12 {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+
+  /* Legacy type mappings harmonized to Geist */
   .type-hero {
     font-family: var(--font-sans);
-    font-size: clamp(3.5rem, 5vw, 4rem);
-    line-height: 1.05;
-    font-weight: 700;
+    font-size: clamp(3.5rem, 5vw, 4.5rem);
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+  }
+
+  .type-h1 {
+    font-family: var(--font-sans);
+    font-size: 32px;
+    line-height: 36px;
+    font-weight: 600;
     letter-spacing: -0.03em;
   }
 
-  /* Main Page Headings: 28–36px, weight 700 */
-  .type-h1 {
+  .type-h2 {
     font-family: var(--font-sans);
-    font-size: clamp(1.75rem, 2vw + 0.75rem, 2.25rem);
-    line-height: 1.2;
-    font-weight: 700;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
     letter-spacing: -0.025em;
   }
 
-  /* Section Headings: 20–24px, weight 600 */
-  .type-h2 {
-    font-family: var(--font-sans);
-    font-size: clamp(1.25rem, 1vw + 0.875rem, 1.5rem);
-    line-height: 1.3;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  /* Card Titles: 16–18px, weight 500 */
   .type-card-title {
     font-family: var(--font-sans);
-    font-size: 1.0625rem; /* 17px */
-    line-height: 1.35;
-    font-weight: 500;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
     letter-spacing: -0.015em;
   }
 
-  /* Body Text: 14–16px, weight 400 */
   .type-body {
     font-family: var(--font-sans);
-    font-size: 0.9375rem; /* 15px */
-    line-height: 1.55;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 400;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
   }
 
   .type-body-sm {
     font-family: var(--font-sans);
-    font-size: 0.875rem; /* 14px */
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 18px;
     font-weight: 400;
-    letter-spacing: -0.005em;
+    letter-spacing: 0;
   }
 
-  /* Navigation & Buttons: 14px, weight 500 */
   .type-nav {
     font-family: var(--font-sans);
-    font-size: 0.875rem; /* 14px */
-    line-height: 1.25;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-
-  /* Labels & Metadata: 12–13px, weight 400–500 */
-  .type-label {
-    font-family: var(--font-sans);
-    font-size: 0.8125rem; /* 13px */
-    line-height: 1.3;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 500;
     letter-spacing: -0.005em;
+  }
+
+  .type-label {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0;
   }
 
   .type-meta {
     font-family: var(--font-sans);
-    font-size: 0.75rem; /* 12px */
-    line-height: 1.35;
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 400;
     letter-spacing: 0;
   }
 
   .type-badge {
-    font-family: var(--font-sans);
-    font-size: 0.6875rem; /* 11px */
-    line-height: 1.2;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
-  /* Code & Technical Content: 13–14px, Roboto Mono */
   .type-code {
     font-family: var(--font-mono);
-    font-size: 0.84375rem; /* 13.5px */
-    line-height: 1.45;
+    font-size: 13px;
+    line-height: 18px;
     font-weight: 400;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
 
   .type-code-sm {
     font-family: var(--font-mono);
-    font-size: 0.75rem; /* 12px */
-    line-height: 1.4;
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 400;
     letter-spacing: 0;
   }

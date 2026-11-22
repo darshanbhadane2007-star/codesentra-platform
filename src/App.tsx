@@ -10,9 +10,12 @@ import { ImpactAnalysisPage } from './components/pages/ImpactAnalysisPage'
 import { RegressionTestSelectionPage } from './components/pages/RegressionTestSelectionPage'
 import { ReportsPage } from './components/pages/ReportsPage'
 import { TestExecutionResultsPage } from './components/pages/TestExecutionResultsPage'
+import { ImportProjectPage } from './components/projects/ImportProjectPage'
+import { ProjectsPage } from './components/projects/ProjectsPage'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
-import type { PageId } from './types/analysis'
+import type { ChangesetAnalysis, PageId } from './types/analysis'
 import type { AuthMode, UserSession } from './types/auth'
+import type { ProjectRecord } from './types/project'
 
 const SESSION_KEY = 's7.pulse.session'
 
@@ -33,6 +36,31 @@ function readStoredSession(): UserSession | null {
   }
 }
 
+function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
+  const existing = CHANGESETS.find(
+    (c) => c.id === project.id || c.repo.toLowerCase() === project.name.toLowerCase()
+  )
+  if (existing) return existing
+
+  const isHighRisk = project.filesCount > 15
+  return {
+    ...CHANGESETS[0],
+    id: project.id,
+    prNumber: project.metadata?.prNumber ? `PR #${project.metadata.prNumber}` : 'PR #101',
+    title: `Diff comparison: ${project.baseRef} ... ${project.targetRef}`,
+    branch: project.targetRef || 'feature/update',
+    baseBranch: project.baseRef || 'main',
+    commitSha: project.metadata?.commitSha || 'a4f912e',
+    author: project.userId.split('@')[0] || 'developer',
+    authorRole: 'Integration Contributor',
+    timestamp: 'Just now',
+    repo: project.repoUrl ? project.repoUrl.replace(/^https?:\/\/github\.com\//, '') : project.name,
+    aiSummary: `Differential analysis for ${project.name} comparing baseline ${project.baseRef} to ${project.targetRef}. AST parser indexed ${project.filesCount || 8} files across ${project.language}.`,
+    overallRiskScore: isHighRisk ? 74 : 48,
+    overallRiskLevel: isHighRisk ? 'high' : 'medium',
+  }
+}
+
 export default function App() {
   // Always open on the cinematic video landing page first on web launch
   const [session, setSession] = useState<UserSession | null>(() => {
@@ -44,6 +72,7 @@ export default function App() {
   // Signed-out visitors start on the cinematic landing page, then pick Log in or Sign up.
   const [authView, setAuthView] = useState<'landing' | AuthMode>('landing')
   const [activePage, setActivePage] = useState<PageId>('dashboard')
+  const [allChangesets, setAllChangesets] = useState<ChangesetAnalysis[]>(CHANGESETS)
   const [selectedChangesetId, setSelectedChangesetId] = useState<string>(CHANGESETS[0].id)
   const [threshold, setThreshold] = useState<number>(CHANGESETS[0].recommendedThreshold)
   const [manualOverrides, setManualOverrides] = useState<Record<string, boolean>>({})
@@ -56,12 +85,12 @@ export default function App() {
   const timerRef = useRef<number | null>(null)
 
   const selectedChangeset = useMemo(
-    () => CHANGESETS.find((c) => c.id === selectedChangesetId) ?? CHANGESETS[0],
-    [selectedChangesetId]
+    () => allChangesets.find((c) => c.id === selectedChangesetId) ?? allChangesets[0],
+    [allChangesets, selectedChangesetId]
   )
 
   const handleSelectChangeset = (id: string) => {
-    const next = CHANGESETS.find((c) => c.id === id)
+    const next = allChangesets.find((c) => c.id === id)
     if (!next) return
     setSelectedChangesetId(id)
     setThreshold(next.recommendedThreshold)
@@ -72,6 +101,20 @@ export default function App() {
     }
     setIsRunningTests(false)
     setRunProgressPct(100)
+  }
+
+  const handleProjectImported = (project: ProjectRecord) => {
+    const cs = projectToChangeset(project)
+    setAllChangesets((prev) => [cs, ...prev.filter((c) => c.id !== cs.id)])
+    setSelectedChangesetId(cs.id)
+    setActivePage('code-comparison')
+  }
+
+  const handleSelectProject = (project: ProjectRecord) => {
+    const cs = projectToChangeset(project)
+    setAllChangesets((prev) => [cs, ...prev.filter((c) => c.id !== cs.id)])
+    setSelectedChangesetId(cs.id)
+    setActivePage('code-comparison')
   }
 
   const selectedTests = useMemo(() => {
@@ -156,7 +199,22 @@ export default function App() {
   }
 
   if (!session) {
-    if (authView === 'landing') return <LandingPage onAuth={setAuthView} />
+    if (authView === 'landing') {
+      return (
+        <LandingPage
+          onAuth={setAuthView}
+          onExploreDemo={() => {
+            const demoUser: UserSession = {
+              name: 'Elena Vance',
+              email: 'elena.vance@acme.dev',
+              organization: 'Acme Platform Engineering',
+              method: 'passkey',
+            }
+            handleAuthenticated(demoUser, true)
+          }}
+        />
+      )
+    }
     return (
       <AuthPage
         key={authView}
@@ -174,7 +232,7 @@ export default function App() {
       onViewLanding={() => setSession(null)}
       activePage={activePage}
       onNavigate={setActivePage}
-      changesets={CHANGESETS}
+      changesets={allChangesets}
       selectedChangeset={selectedChangeset}
       onSelectChangeset={handleSelectChangeset}
       selectedTestCount={selectedTests.length}
@@ -184,10 +242,24 @@ export default function App() {
       globalQuery={globalQuery}
       onGlobalQueryChange={setGlobalQuery}
     >
+      {activePage === 'projects' && (
+        <ProjectsPage
+          user={session}
+          onNavigate={setActivePage}
+          onSelectProject={handleSelectProject}
+        />
+      )}
+      {activePage === 'import-project' && (
+        <ImportProjectPage
+          user={session}
+          onNavigate={setActivePage}
+          onProjectImported={handleProjectImported}
+        />
+      )}
       {activePage === 'dashboard' && (
         <DashboardPage
           changeset={selectedChangeset}
-          allChangesets={CHANGESETS}
+          allChangesets={allChangesets}
           selectedTests={selectedTests}
           onSelectChangeset={handleSelectChangeset}
           onNavigate={setActivePage}
@@ -250,7 +322,7 @@ export default function App() {
       {activePage === 'reports' && (
         <ReportsPage
           changeset={selectedChangeset}
-          allChangesets={CHANGESETS}
+          allChangesets={allChangesets}
           trendData={REPORT_TREND_DATA}
           hotspots={MODULE_HOTSPOTS}
         />

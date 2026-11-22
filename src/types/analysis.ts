@@ -7,6 +7,8 @@ export type PageId =
   | 'test-selection'
   | 'test-results'
   | 'reports'
+  | 'import-project'
+  | 'projects'
 
 export type RiskLevel = 'critical' | 'high' | 'medium' | 'low'
 
