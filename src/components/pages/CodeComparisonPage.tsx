@@ -99,7 +99,7 @@ export function CodeComparisonPage({
             <button
               type="button"
               onClick={() => setViewMode('unified')}
-              className={`inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                 viewMode === 'unified'
                   ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
                   : 'text-muted hover:text-ink'
@@ -111,7 +111,7 @@ export function CodeComparisonPage({
             <button
               type="button"
               onClick={() => setViewMode('split')}
-              className={`inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
                 viewMode === 'split'
                   ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
                   : 'text-muted hover:text-ink'
@@ -129,10 +129,10 @@ export function CodeComparisonPage({
         <div className="xl:col-span-3 space-y-5">
           <Card padded="sm" className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                 Modified Files ({filteredFiles.length})
               </span>
-              <span className="font-mono-code text-[11px] text-muted">
+              <span className="font-mono text-[11.5px] text-muted font-normal">
                 {changeset.commitSha}
               </span>
             </div>
@@ -156,18 +156,18 @@ export function CodeComparisonPage({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink truncate">
+                      <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink truncate">
                         <FileCode2 className="h-3.5 w-3.5 text-sage-deep shrink-0" />
                         {file.path.split('/').pop()}
                       </span>
                       <RiskBadge level={file.riskLevel} />
                     </div>
-                    <div className="mt-1 font-mono-code text-[11px] text-muted truncate">
+                    <div className="mt-1 font-mono text-[11.5px] text-muted truncate">
                       {file.path}
                     </div>
                     <div className="mt-2 flex items-center justify-between text-[11px]">
-                      <span className="text-muted">{file.module}</span>
-                      <span className="font-mono-code">
+                      <span className="text-muted font-normal">{file.module}</span>
+                      <span className="font-mono">
                         <span className="text-sage-deep">+{file.additions}</span>{' '}
                         <span className="text-danger-ink">-{file.deletions}</span>
                       </span>
@@ -180,7 +180,7 @@ export function CodeComparisonPage({
 
           {activeFile && (
             <Card padded="sm" className="space-y-3">
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                 AST Symbol Deltas
               </div>
               <div className="space-y-2.5">
@@ -190,17 +190,17 @@ export function CodeComparisonPage({
                     className="rounded-[12px] border border-line bg-mist p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-code text-[13px] font-semibold text-ink truncate">
+                      <span className="font-mono text-[13px] font-medium text-ink truncate">
                         {sym.name}
                       </span>
-                      <span className="rounded-full bg-sage/10 border border-sage/30 px-2 py-0.5 text-[10px] font-bold uppercase text-sage-ink">
+                      <span className="rounded-full bg-sage/10 border border-sage/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-sage-ink">
                         {sym.delta}
                       </span>
                     </div>
-                    <div className="font-mono-code text-[11px] text-muted break-all">
+                    <div className="font-mono text-[11.5px] text-muted break-all">
                       {sym.signature}
                     </div>
-                    <div className="text-[11px] text-ink-soft">
+                    <div className="text-[11px] text-ink-soft font-normal">
                       {sym.callersCount} upstream callers indexed
                     </div>
                   </div>
@@ -218,7 +218,7 @@ export function CodeComparisonPage({
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-mist px-5 py-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <Code2 className="h-4 w-4 text-sage-deep shrink-0" />
-                  <span className="font-mono-code text-[13px] font-semibold text-ink truncate">
+                  <span className="font-mono text-[13px] font-medium text-ink truncate">
                     {activeFile.path}
                   </span>
                   <RiskBadge level={activeFile.riskLevel} score={activeFile.riskScore} />
@@ -228,7 +228,7 @@ export function CodeComparisonPage({
                   <button
                     type="button"
                     onClick={() => setOnlyAnnotated(!onlyAnnotated)}
-                    className={`rounded-[10px] border px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+                    className={`rounded-[10px] border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                       onlyAnnotated
                         ? 'border-sage bg-sage/10 text-ink'
                         : 'border-line bg-paper text-muted hover:text-ink'
@@ -242,7 +242,7 @@ export function CodeComparisonPage({
               {/* Diff Body */}
               {viewMode === 'unified' ? (
                 <div className="overflow-x-auto bg-paper">
-                  <table className="w-full border-collapse font-mono-code text-[12.5px] leading-[22px]">
+                  <table className="w-full border-collapse font-mono text-[13px] leading-[22px]">
                     <tbody>
                       {visibleLines.map((line, idx) => {
                         const rowBg =
@@ -263,10 +263,10 @@ export function CodeComparisonPage({
                         return (
                           <React.Fragment key={idx}>
                             <tr className={`${rowBg} hover:bg-mist`}>
-                              <td className="w-11 select-none border-r border-line/60 px-2.5 text-right text-faint">
+                              <td className="w-11 select-none border-r border-line/60 px-2.5 text-right font-mono text-[12px] text-faint font-normal">
                                 {line.oldLine ?? ''}
                               </td>
-                              <td className="w-11 select-none border-r border-line/60 px-2.5 text-right text-faint">
+                              <td className="w-11 select-none border-r border-line/60 px-2.5 text-right font-mono text-[12px] text-faint font-normal">
                                 {line.newLine ?? ''}
                               </td>
                               <td className={`w-6 select-none text-center font-bold ${markerCls}`}>
@@ -288,17 +288,17 @@ export function CodeComparisonPage({
                                       <Sparkles className="mt-0.5 h-4 w-4 text-sage-deep shrink-0" />
                                       <div>
                                         <div className="flex flex-wrap items-center gap-2 font-sans">
-                                          <span className="text-[13px] font-bold text-ink">
+                                          <span className="text-[14px] font-medium text-ink">
                                             {line.annotation.title}
                                           </span>
                                           <RiskBadge level={line.annotation.severity} />
                                         </div>
-                                        <p className="mt-1 font-sans text-[13px] text-muted">
+                                        <p className="mt-1 font-sans text-[13px] text-muted font-normal">
                                           {line.annotation.summary}
                                         </p>
                                       </div>
                                     </div>
-                                    <span className="shrink-0 font-sans text-[12px] font-semibold text-sage-deep">
+                                    <span className="shrink-0 font-sans text-[12px] font-medium text-sage-deep">
                                       {line.annotation.linkedTestIds.length} tests →
                                     </span>
                                   </button>
@@ -313,9 +313,9 @@ export function CodeComparisonPage({
                 </div>
               ) : (
                 <div className="overflow-x-auto bg-paper">
-                  <table className="w-full border-collapse font-mono-code text-[12px] leading-[22px]">
+                  <table className="w-full border-collapse font-mono text-[13px] leading-[22px]">
                     <thead>
-                      <tr className="border-b border-line bg-mist font-sans text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                      <tr className="border-b border-line bg-mist font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                         <th colSpan={2} className="w-1/2 border-r border-line px-4 py-2 text-left">
                           Base ({changeset.baseBranch})
                         </th>
@@ -327,7 +327,7 @@ export function CodeComparisonPage({
                     <tbody>
                       {splitPairs.map((pair, idx) => (
                         <tr key={idx} className="border-b border-line/30">
-                          <td className="w-10 select-none border-r border-line/60 px-2 text-right text-faint">
+                          <td className="w-10 select-none border-r border-line/60 px-2 text-right font-mono text-[12px] text-faint font-normal">
                             {pair.left?.oldLine ?? ''}
                           </td>
                           <td
@@ -339,7 +339,7 @@ export function CodeComparisonPage({
                           >
                             {pair.left?.content ?? ''}
                           </td>
-                          <td className="w-10 select-none border-r border-line/60 px-2 text-right text-faint">
+                          <td className="w-10 select-none border-r border-line/60 px-2 text-right font-mono text-[12px] text-faint font-normal">
                             {pair.right?.newLine ?? ''}
                           </td>
                           <td
@@ -366,7 +366,7 @@ export function CodeComparisonPage({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <AlertTriangle className="h-4 w-4 text-sage-deep" />
-                  <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                     Selected Hunk Impact Diagnosis
                   </span>
                   <RiskBadge level={activeAnnotation.severity} />
@@ -383,21 +383,21 @@ export function CodeComparisonPage({
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                 <div className="md:col-span-2 space-y-2">
-                  <h3 className="text-[18px] font-bold text-ink">{activeAnnotation.title}</h3>
-                  <p className="text-[14px] leading-[22px] text-muted">
+                  <h3 className="text-[17px] font-semibold text-ink">{activeAnnotation.title}</h3>
+                  <p className="text-[14px] leading-[22px] text-muted font-normal">
                     {activeAnnotation.summary}
                   </p>
                 </div>
                 <div className="rounded-[14px] border border-line bg-mist p-4 space-y-3">
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                       Impacted Symbols
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {activeAnnotation.impactedSymbols.map((sym) => (
                         <span
                           key={sym}
-                          className="rounded-md border border-line bg-paper px-2 py-0.5 font-mono-code text-[11px] text-ink-soft"
+                          className="rounded-md border border-line bg-paper px-2 py-0.5 font-mono text-[12px] text-ink-soft font-normal"
                         >
                           {sym}
                         </span>
@@ -405,7 +405,7 @@ export function CodeComparisonPage({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                       Linked Regression Tests
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">

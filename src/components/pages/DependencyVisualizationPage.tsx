@@ -110,7 +110,7 @@ export function DependencyVisualizationPage({
                 key={layer}
                 type="button"
                 onClick={() => toggleLayer(layer)}
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                   active
                     ? 'border-line bg-paper text-ink shadow-[0_1px_2px_rgba(36,51,42,0.06)]'
                     : 'border-dashed border-line bg-transparent text-muted opacity-70 hover:opacity-100'
@@ -130,7 +130,7 @@ export function DependencyVisualizationPage({
           <button
             type="button"
             onClick={() => setHighlightConnectedOnly(!highlightConnectedOnly)}
-            className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
               highlightConnectedOnly
                 ? 'border-sage bg-sage/10 text-ink'
                 : 'border-line bg-mist text-muted hover:text-ink'
@@ -148,7 +148,7 @@ export function DependencyVisualizationPage({
             >
               <ZoomOut className="h-4 w-4" />
             </button>
-            <span className="px-2 font-mono-code text-[12px] text-ink-soft">
+            <span className="px-2 font-mono text-[12px] text-ink-soft font-medium">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -175,11 +175,11 @@ export function DependencyVisualizationPage({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card padded="none" className="xl:col-span-8 overflow-hidden relative">
           <div className="flex items-center justify-between border-b border-line bg-mist px-5 py-3.5">
-            <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-muted">
+            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
               <Maximize2 className="h-3.5 w-3.5 text-sage-deep" />
               Blast-Radius Topology · Click any node to inspect edges
             </div>
-            <div className="text-[12px] text-muted">
+            <div className="text-[12px] text-muted font-normal">
               {visibleNodes.length} nodes · {visibleEdges.length} edges
             </div>
           </div>
@@ -361,39 +361,39 @@ export function DependencyVisualizationPage({
                     score={selectedNode.riskScore}
                   />
                 </div>
-                <h2 className="pt-1 font-mono-code text-[19px] font-bold text-ink break-words">
+                <h2 className="pt-1 font-mono text-[18px] font-semibold text-ink break-words">
                   {selectedNode.label}
                 </h2>
-                <div className="font-mono-code text-[12px] text-muted break-all">
+                <div className="font-mono text-[12px] text-muted break-all">
                   {selectedNode.filePath ?? selectedNode.sublabel}
                 </div>
               </div>
 
-              <p className="text-[14px] leading-[22px] text-ink-soft">
+              <p className="text-[14px] leading-[22px] text-ink-soft font-normal">
                 {selectedNode.description}
               </p>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-[12px] border border-line bg-mist p-3.5">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     30d Churn
                   </div>
-                  <div className="mt-1 text-[20px] font-bold text-ink">
+                  <div className="mt-1 text-[20px] font-semibold text-ink">
                     {selectedNode.churn} commits
                   </div>
                 </div>
                 <div className="rounded-[12px] border border-line bg-mist p-3.5">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     Branch Cov.
                   </div>
-                  <div className="mt-1 text-[20px] font-bold text-sage-deep">
+                  <div className="mt-1 text-[20px] font-semibold text-sage-deep">
                     {selectedNode.coveragePct}%
                   </div>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                   Connected Dependencies
                 </div>
                 <div className="space-y-2">
@@ -406,11 +406,11 @@ export function DependencyVisualizationPage({
                         onClick={() => src && setSelectedNodeId(src.id)}
                         className="flex w-full items-center justify-between rounded-[10px] border border-line bg-mist hover:border-sage/60 px-3 py-2 text-left text-[12px] cursor-pointer"
                       >
-                        <span className="text-ink-soft truncate">
-                          <span className="text-sage-deep">← {e.kind}</span> from{' '}
-                          <strong className="text-ink">{src?.label}</strong>
+                        <span className="text-ink-soft truncate font-normal">
+                          <span className="text-sage-deep font-medium">← {e.kind}</span> from{' '}
+                          <strong className="text-ink font-medium">{src?.label}</strong>
                         </span>
-                        <span className="font-mono-code text-muted">
+                        <span className="font-mono text-[12px] text-muted font-normal">
                           {Math.round(e.weight * 100)}%
                         </span>
                       </button>
@@ -425,11 +425,11 @@ export function DependencyVisualizationPage({
                         onClick={() => dst && setSelectedNodeId(dst.id)}
                         className="flex w-full items-center justify-between rounded-[10px] border border-line bg-mist hover:border-sage/60 px-3 py-2 text-left text-[12px] cursor-pointer"
                       >
-                        <span className="text-ink-soft truncate">
-                          <span className="text-sage-deep">→ {e.kind}</span> to{' '}
-                          <strong className="text-ink">{dst?.label}</strong>
+                        <span className="text-ink-soft truncate font-normal">
+                          <span className="text-sage-deep font-medium">→ {e.kind}</span> to{' '}
+                          <strong className="text-ink font-medium">{dst?.label}</strong>
                         </span>
-                        <span className="font-mono-code text-muted">
+                        <span className="font-mono text-[12px] text-muted font-normal">
                           {Math.round(e.weight * 100)}%
                         </span>
                       </button>

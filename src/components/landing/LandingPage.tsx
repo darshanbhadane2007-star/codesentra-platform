@@ -3,6 +3,7 @@ import { ArrowRight, LogIn } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
 import { ShinyButton } from '../ui/ShinyButton'
 import { CinematicHero } from './CinematicHero'
+import heroVideo from '../../assets/landing/hero-cinematic.mp4'
 
 interface LandingPageProps {
   onAuth: (mode: AuthMode) => void
@@ -12,7 +13,7 @@ interface LandingPageProps {
 export function LandingPage({ onAuth }: LandingPageProps) {
   return (
     <div className="relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-[#05080d] text-[#f6f5ef]">
-      <CinematicHero />
+      <CinematicHero videoSrc="/hero-cinematic.mp4" />
 
       {/* legibility scrims: top for the actions, bottom-left for the title card */}
       <div
@@ -56,9 +57,9 @@ export function LandingPage({ onAuth }: LandingPageProps) {
               />
             </svg>
           </span>
-          <span className="block text-[48px] font-extrabold leading-[0.92] tracking-[-0.035em] drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)] sm:text-[72px] lg:text-[96px]">
+          <span className="block text-[44px] sm:text-[56px] lg:text-[64px] font-bold leading-[1.02] tracking-[-0.03em] drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
             Subject7
-            <span className="block text-sage-pale">Pulse AI</span>
+            <span className="block text-sage-pale font-medium tracking-[-0.02em]">Pulse AI</span>
           </span>
         </h1>
       </main>

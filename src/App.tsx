@@ -34,7 +34,13 @@ function readStoredSession(): UserSession | null {
 }
 
 export default function App() {
-  const [session, setSession] = useState<UserSession | null>(readStoredSession)
+  // Always open on the cinematic video landing page first on web launch
+  const [session, setSession] = useState<UserSession | null>(() => {
+    if (typeof window !== 'undefined' && window.location.search.includes('dashboard=true')) {
+      return readStoredSession()
+    }
+    return null
+  })
   // Signed-out visitors start on the cinematic landing page, then pick Log in or Sign up.
   const [authView, setAuthView] = useState<'landing' | AuthMode>('landing')
   const [activePage, setActivePage] = useState<PageId>('dashboard')
@@ -165,6 +171,7 @@ export default function App() {
     <AppShell
       user={session}
       onSignOut={handleSignOut}
+      onViewLanding={() => setSession(null)}
       activePage={activePage}
       onNavigate={setActivePage}
       changesets={CHANGESETS}

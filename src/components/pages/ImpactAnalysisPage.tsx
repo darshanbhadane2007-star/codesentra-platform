@@ -91,25 +91,25 @@ export function ImpactAnalysisPage({
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Card padded="sm">
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             Direct Changes (0-Hop)
           </div>
           <div className="mt-2 text-[28px] font-bold text-ink">{directCount}</div>
         </Card>
         <Card padded="sm">
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             1-Hop Callers
           </div>
           <div className="mt-2 text-[28px] font-bold text-sage-deep">{hop1Count}</div>
         </Card>
         <Card padded="sm">
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             2-Hop Downstream
           </div>
           <div className="mt-2 text-[28px] font-bold text-ink">{hop2Count}</div>
         </Card>
         <Card padded="sm">
-          <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             Untested Branches
           </div>
           <div className="mt-2 text-[28px] font-bold text-danger-ink">{untestedTotal}</div>
@@ -129,11 +129,10 @@ export function ImpactAnalysisPage({
               key={String(tab.value)}
               type="button"
               onClick={() => setHopFilter(tab.value)}
-              className={`rounded-[10px] px-3.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
-                hopFilter === tab.value
+              className={`rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${hopFilter === tab.value
                   ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
                   : 'bg-mist border border-line text-muted hover:text-ink'
-              }`}
+                }`}
             >
               {tab.label}
             </button>
@@ -173,7 +172,7 @@ export function ImpactAnalysisPage({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-line bg-mist text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+                <tr className="border-b border-line bg-mist text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                   <th className="px-5 py-3.5">Impacted Entity</th>
                   <th className="px-4 py-3.5">Layer / Hop</th>
                   <th className="px-4 py-3.5">Confidence</th>
@@ -187,24 +186,23 @@ export function ImpactAnalysisPage({
                     <tr
                       key={entity.id}
                       onClick={() => setSelectedEntityId(entity.id)}
-                      className={`transition-colors cursor-pointer ${
-                        isSelected ? 'bg-sage/10 shadow-[inset_3px_0_0_var(--s7-sage)]' : 'hover:bg-mist'
-                      }`}
+                      className={`transition-colors cursor-pointer ${isSelected ? 'bg-sage/10 shadow-[inset_3px_0_0_var(--s7-sage)]' : 'hover:bg-mist'
+                        }`}
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2">
                           <Activity className="h-4 w-4 text-sage-deep shrink-0" />
-                          <span className="font-mono-code text-[13.5px] font-semibold text-ink">
+                          <span className="font-mono text-[13.5px] font-medium text-ink">
                             {entity.name}
                           </span>
                         </div>
-                        <div className="mt-1 font-mono-code text-[11.5px] text-muted truncate max-w-[300px]">
+                        <div className="mt-1 font-mono text-[12px] text-muted truncate max-w-[300px]">
                           {entity.filePath}
                         </div>
                       </td>
                       <td className="px-4 py-4">
                         <div className="text-[13px] font-medium text-ink-soft">{entity.layer}</div>
-                        <div className="mt-0.5 text-[11px] text-muted">
+                        <div className="mt-0.5 text-[11px] text-muted font-normal">
                           {entity.hopDistance === 0
                             ? 'Direct AST edit'
                             : `${entity.hopDistance}-hop propagation`}
@@ -218,7 +216,7 @@ export function ImpactAnalysisPage({
                               style={{ width: `${Math.round(entity.confidence * 100)}%` }}
                             />
                           </div>
-                          <span className="font-mono-code text-[12px] text-ink-soft">
+                          <span className="font-mono text-[12px] text-ink-soft">
                             {Math.round(entity.confidence * 100)}%
                           </span>
                         </div>
@@ -231,7 +229,7 @@ export function ImpactAnalysisPage({
                 })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-6 py-12 text-center text-[14px] text-muted">
+                    <td colSpan={4} className="px-6 py-12 text-center text-[14px] text-muted font-normal">
                       No impacted entities match the current filter criteria.
                     </td>
                   </tr>
@@ -250,25 +248,25 @@ export function ImpactAnalysisPage({
                   <Chip>{activeEntity.module}</Chip>
                   <RiskBadge level={activeEntity.severity} />
                 </div>
-                <h2 className="pt-1 font-mono-code text-[20px] font-bold text-ink break-all">
+                <h2 className="pt-1 font-mono text-[20px] font-semibold text-ink break-all">
                   {activeEntity.name}
                 </h2>
-                <div className="font-mono-code text-[12px] text-muted break-all">
+                <div className="font-mono text-[12px] text-muted break-all">
                   {activeEntity.filePath}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                   Propagation Rationale
                 </div>
-                <p className="text-[14px] leading-[22px] text-ink-soft">
+                <p className="text-[14px] leading-[22px] text-ink-soft font-normal">
                   {activeEntity.reason}
                 </p>
               </div>
 
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                   <GitMerge className="h-3.5 w-3.5 text-sage-deep" />
                   Call &amp; Contract Trace
                 </div>
@@ -278,7 +276,7 @@ export function ImpactAnalysisPage({
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sage/25 text-[10px] font-bold text-sage-ink">
                         {i + 1}
                       </span>
-                      <span className="font-mono-code text-ink-soft break-all">{step}</span>
+                      <span className="font-mono text-ink-soft break-all">{step}</span>
                     </div>
                   ))}
                 </div>
@@ -286,12 +284,12 @@ export function ImpactAnalysisPage({
 
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+                  <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     <Layers className="h-3.5 w-3.5 text-sage-deep" />
                     Covering Regression Tests ({activeEntity.coveredByTests.length})
                   </span>
                   {activeEntity.untestedBranches > 0 && (
-                    <span className="text-[12px] font-semibold text-danger-ink">
+                    <span className="text-[12px] font-medium text-danger-ink">
                       {activeEntity.untestedBranches} untested branches
                     </span>
                   )}
@@ -306,10 +304,10 @@ export function ImpactAnalysisPage({
                         className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-mist px-3.5 py-2.5"
                       >
                         <div className="min-w-0">
-                          <div className="font-mono-code text-[12px] font-semibold text-ink">
+                          <div className="font-mono text-[12px] font-medium text-ink">
                             {t.id} · {t.suite}
                           </div>
-                          <div className="text-[12px] text-muted truncate">{t.name}</div>
+                          <div className="text-[12px] text-muted truncate font-normal">{t.name}</div>
                         </div>
                         <TestStatusBadge status={t.lastRunStatus} />
                       </div>

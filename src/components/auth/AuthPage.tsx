@@ -136,7 +136,7 @@ function Field({ id, label, icon: Icon, error, hint, trailing, labelAside, ...in
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={id} className="text-[13px] font-semibold text-ink-soft">
+        <label htmlFor={id} className="text-[13px] font-medium text-ink-soft">
           {label}
         </label>
         {labelAside}
@@ -147,7 +147,7 @@ function Field({ id, label, icon: Icon, error, hint, trailing, labelAside, ...in
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`w-full rounded-[12px] border bg-paper py-3 pl-10 text-[14px] text-ink placeholder:text-faint transition-shadow focus:outline-none focus:ring-4 ${
+          className={`w-full rounded-[12px] border bg-paper py-3 pl-10 text-[14px] font-normal text-ink placeholder:text-faint transition-shadow focus:outline-none focus:ring-4 ${
             trailing ? 'pr-11' : 'pr-3.5'
           } ${
             error
@@ -296,15 +296,15 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
         <div className="relative space-y-8">
           <div className="max-w-[520px] space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sage-pale">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-pale">
               <Sparkles className="h-3.5 w-3.5" />
               Change impact &amp; regression intelligence
             </div>
-            <h2 className="text-[38px] font-extrabold leading-[1.08] tracking-[-0.025em] text-[#f6f5ef] xl:text-[44px]">
+            <h2 className="text-[30px] font-bold leading-[1.12] tracking-tight text-[#f6f5ef] xl:text-[34px]">
               Know what your change breaks{' '}
               <span className="text-sage-pale">before CI does.</span>
             </h2>
-            <p className="text-[16px] leading-[26px] text-[#dbe5d9]">
+            <p className="text-[15px] sm:text-[16px] leading-[26px] text-[#dbe5d9] font-normal">
               Pulse AI traces every pull request through your call graph, scores merge risk, and
               runs only the regression tests that matter.
             </p>
@@ -345,8 +345,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                     <item.icon className="h-4 w-4 text-sage-pale" />
                   </span>
                   <div>
-                    <div className="text-[14px] font-bold text-[#f6f5ef]">{item.title}</div>
-                    <div className="mt-0.5 text-[13px] leading-[20px] text-[#dbe5d9]">{item.body}</div>
+                    <div className="text-[14px] font-medium text-[#f6f5ef]">{item.title}</div>
+                    <div className="mt-0.5 text-[13px] leading-[20px] text-[#dbe5d9] font-normal">{item.body}</div>
                   </div>
                 </li>
               ))}
@@ -361,8 +361,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             { value: '0', label: 'Escaped Sev-1s' },
           ].map((s) => (
             <div key={s.label} className="px-5 first:pl-0">
-              <div className="text-[22px] font-bold text-[#f6f5ef]">{s.value}</div>
-              <div className="mt-0.5 text-[12px] text-[#dbe5d9]">{s.label}</div>
+              <div className="text-[20px] font-semibold text-[#f6f5ef]">{s.value}</div>
+              <div className="mt-0.5 text-[12px] text-[#dbe5d9] font-normal">{s.label}</div>
             </div>
           ))}
         </div>
@@ -380,7 +380,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           >
             <BrandMark />
           </button>
-          <div className="ml-auto hidden items-center gap-2 whitespace-nowrap rounded-full border border-line bg-paper px-3 py-1.5 text-[12px] font-semibold text-ink-soft sm:inline-flex">
+          <div className="ml-auto hidden items-center gap-2 whitespace-nowrap rounded-full border border-line bg-paper px-3 py-1.5 text-[12px] font-medium text-ink-soft sm:inline-flex">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-50" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
@@ -408,7 +408,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => switchMode(m)}
-                className={`rounded-[10px] py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
+                className={`rounded-[10px] py-2 text-[13px] font-medium transition-colors cursor-pointer ${
                   mode === m
                     ? 'border border-line bg-paper text-ink shadow-[0_1px_2px_rgba(36,51,42,0.08)]'
                     : 'border border-transparent text-muted hover:text-ink'
@@ -420,7 +420,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
+            <h1 className="text-[28px] sm:text-[32px] font-bold leading-[1.2] tracking-tight text-ink">
               {isSignUp ? (
                 <>
                   Create your <span className="text-sage">workspace</span>
@@ -431,7 +431,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 </>
               )}
             </h1>
-            <p className="text-[15px] leading-[23px] text-muted">
+            <p className="text-[14px] sm:text-[15px] leading-[24px] text-muted font-normal">
               {isSignUp
                 ? 'Start analyzing pull requests in minutes. Connect a repository after sign-up.'
                 : 'Sign in to review change impact and run targeted regression suites.'}
@@ -470,7 +470,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             </ShinyButton>
           </div>
 
-          <div className="my-7 flex items-center gap-4 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+          <div className="my-7 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             <span className="h-px flex-1 bg-line" />
             or with email
             <span className="h-px flex-1 bg-line" />

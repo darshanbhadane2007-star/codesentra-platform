@@ -1,14 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
 @import 'tailwindcss';
 
 /*
-  Sage & Off-White theme.
-  Warm off-white canvas, paper cards, border-led layouts, sage as the primary voice.
-  Ochre and clay are reserved for elevated / critical risk semantics.
+  Sage & Off-White Enterprise SaaS Design System.
+  Typography: Roboto (Primary) & Roboto Mono (Code) across all viewports.
+  Color Palette: Sage & Warm Paper / Off-White, ochre and danger accents.
 */
 @theme {
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Surfaces */
   --color-canvas: #f6f5ef;
@@ -60,7 +60,11 @@ html,
 body {
   background-color: var(--s7-canvas);
   color: var(--s7-ink);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
@@ -79,8 +83,11 @@ body {
 
 code,
 pre,
+kbd,
+samp,
 .font-mono-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
 }
 
 ::-webkit-scrollbar {
@@ -218,11 +225,12 @@ input[type='range'].s7-range::-moz-range-thumb {
     overflow: hidden;
     cursor: pointer;
     outline-offset: 4px;
-    padding: 1.25rem 2.5rem;
-    font-family: 'Inter', sans-serif;
-    font-size: 1.125rem;
+    padding: 0.625rem 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px */
     line-height: 1.2;
     font-weight: 500;
+    letter-spacing: -0.01em;
     text-align: center;
     border: 1px solid transparent;
     border-radius: 360px;
@@ -362,20 +370,23 @@ input[type='range'].s7-range::-moz-range-thumb {
     opacity: 0.35;
   }
 
-  /* Sizes (lg matches the original component) */
+  /* Sizes (Navigation & Buttons: 14px, weight 500) */
   .shiny-cta--lg {
-    padding: 1.25rem 2.5rem;
-    font-size: 1.125rem;
+    padding: 0.75rem 1.75rem;
+    font-size: 0.875rem; /* 14px */
+    font-weight: 500;
   }
 
   .shiny-cta--md {
-    padding: 0.875rem 1.75rem;
-    font-size: 0.96875rem;
+    padding: 0.55rem 1.25rem;
+    font-size: 0.875rem; /* 14px */
+    font-weight: 500;
   }
 
   .shiny-cta--sm {
-    padding: 0.625rem 1.25rem;
-    font-size: 0.8125rem;
+    padding: 0.4rem 0.875rem;
+    font-size: 0.8125rem; /* 13px */
+    font-weight: 500;
   }
 
   .shiny-cta:disabled {
@@ -413,5 +424,118 @@ input[type='range'].s7-range::-moz-range-thumb {
   }
   50% {
     scale: 1.2;
+  }
+}
+
+/* ==========================================================================
+   ENTERPRISE TYPOGRAPHY SYSTEM (Google / Material / GitHub SaaS Standard)
+   Primary: Roboto (400, 500, 700)
+   Code:    Roboto Mono (400, 500, 600, 700)
+   ========================================================================== */
+
+@layer utilities {
+  /* Hero Headings: 56–64px, weight 700 */
+  .type-hero {
+    font-family: var(--font-sans);
+    font-size: clamp(3.5rem, 5vw, 4rem);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  /* Main Page Headings: 28–36px, weight 700 */
+  .type-h1 {
+    font-family: var(--font-sans);
+    font-size: clamp(1.75rem, 2vw + 0.75rem, 2.25rem);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  /* Section Headings: 20–24px, weight 600 */
+  .type-h2 {
+    font-family: var(--font-sans);
+    font-size: clamp(1.25rem, 1vw + 0.875rem, 1.5rem);
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* Card Titles: 16–18px, weight 500 */
+  .type-card-title {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.35;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  /* Body Text: 14–16px, weight 400 */
+  .type-body {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem; /* 15px */
+    line-height: 1.55;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .type-body-sm {
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px */
+    line-height: 1.5;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+
+  /* Navigation & Buttons: 14px, weight 500 */
+  .type-nav {
+    font-family: var(--font-sans);
+    font-size: 0.875rem; /* 14px */
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  /* Labels & Metadata: 12–13px, weight 400–500 */
+  .type-label {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem; /* 13px */
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+
+  .type-meta {
+    font-family: var(--font-sans);
+    font-size: 0.75rem; /* 12px */
+    line-height: 1.35;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .type-badge {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem; /* 11px */
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Code & Technical Content: 13–14px, Roboto Mono */
+  .type-code {
+    font-family: var(--font-mono);
+    font-size: 0.84375rem; /* 13.5px */
+    line-height: 1.45;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .type-code-sm {
+    font-family: var(--font-mono);
+    font-size: 0.75rem; /* 12px */
+    line-height: 1.4;
+    font-weight: 400;
+    letter-spacing: 0;
   }
 }

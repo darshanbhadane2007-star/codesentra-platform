@@ -25,6 +25,7 @@ import { ShinyButton } from '../ui/ShinyButton'
 interface AppShellProps {
   user: UserSession
   onSignOut: () => void
+  onViewLanding?: () => void
   activePage: PageId
   onNavigate: (page: PageId) => void
   changesets: ChangesetAnalysis[]
@@ -62,6 +63,7 @@ function initialsOf(name: string) {
 export function AppShell({
   user,
   onSignOut,
+  onViewLanding,
   activePage,
   onNavigate,
   changesets,
@@ -159,7 +161,7 @@ export function AppShell({
       <div className="space-y-7">
         {navGroups.map((group) => (
           <div key={group.heading} className="space-y-2">
-            <div className="px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+            <div className="px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
               {group.heading}
             </div>
             <nav className="space-y-1">
@@ -171,29 +173,26 @@ export function AppShell({
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
-                    className={`group flex w-full items-center justify-between rounded-[12px] px-3 py-2.5 text-left text-[14px] font-semibold transition-all duration-150 cursor-pointer ${
-                      isActive
-                        ? 'bg-paper text-ink border border-line shadow-[inset_3px_0_0_var(--s7-sage),0_1px_2px_rgba(36,51,42,0.06)]'
-                        : 'text-ink-soft hover:text-ink hover:bg-paper/70 border border-transparent'
-                    }`}
+                    className={`group flex w-full items-center justify-between rounded-[12px] px-3 py-2.5 text-left text-[14px] font-medium tracking-[-0.01em] transition-all duration-150 cursor-pointer ${isActive
+                      ? 'bg-paper text-ink border border-line shadow-[inset_3px_0_0_var(--s7-sage),0_1px_2px_rgba(36,51,42,0.06)]'
+                      : 'text-ink-soft hover:text-ink hover:bg-paper/70 border border-transparent'
+                      }`}
                   >
                     <span className="flex items-center gap-2.5 truncate">
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isActive ? 'text-sage' : 'text-muted group-hover:text-ink'
-                        }`}
+                        className={`h-4 w-4 shrink-0 ${isActive ? 'text-sage' : 'text-muted group-hover:text-ink'
+                          }`}
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge !== undefined && (
                       <span
-                        className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-[0.06em] ${
-                          item.badgeTone === 'error'
-                            ? 'bg-danger/10 text-danger-ink border border-danger/35'
-                            : item.badgeTone === 'sage'
-                              ? 'bg-sage text-white border border-sage'
-                              : 'bg-paper text-muted border border-line'
-                        }`}
+                        className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium tracking-[0.04em] ${item.badgeTone === 'error'
+                          ? 'bg-danger/10 text-danger-ink border border-danger/35'
+                          : item.badgeTone === 'sage'
+                            ? 'bg-sage text-white border border-sage'
+                            : 'bg-paper text-muted border border-line'
+                          }`}
                       >
                         {item.badge}
                       </span>
@@ -208,10 +207,10 @@ export function AppShell({
 
       <div className="mt-8 rounded-[16px] bg-sage-deep p-4 space-y-2.5 text-[#f1f4ee]">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-pale">
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-sage-pale">
             Analyzer Engine
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#d6dfd2]">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#d6dfd2]">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage-pale opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-sage-pale" />
@@ -219,13 +218,13 @@ export function AppShell({
             Online
           </span>
         </div>
-        <div className="text-[13px] font-semibold text-[#f6f5ef]">AST + GraphGNN v4.2</div>
+        <div className="text-[13px] font-medium text-[#f6f5ef]">AST + GraphGNN v4.2</div>
         <div className="text-[12px] leading-relaxed text-[#dbe5d9]">
-          Repo: <span className="font-mono-code text-[#e8ede3]">{selectedChangeset.repo}</span>
+          Repo: <span className="font-mono text-[12px] text-[#e8ede3]">{selectedChangeset.repo}</span>
         </div>
         <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] text-[#dbe5d9]">
           <span>Index Freshness</span>
-          <span className="font-mono-code text-[#e8ede3]">1.4s · HEAD</span>
+          <span className="font-mono text-[12px] text-[#e8ede3]">1.4s · HEAD</span>
         </div>
       </div>
     </div>
@@ -321,11 +320,10 @@ export function AppShell({
                               onSelectChangeset(cs.id)
                               setPrMenuOpen(false)
                             }}
-                            className={`w-full rounded-[12px] p-3 text-left transition-colors cursor-pointer ${
-                              active
-                                ? 'bg-sage/10 border border-sage/40'
-                                : 'hover:bg-mist border border-transparent'
-                            }`}
+                            className={`w-full rounded-[12px] p-3 text-left transition-colors cursor-pointer ${active
+                              ? 'bg-sage/10 border border-sage/40'
+                              : 'hover:bg-mist border border-transparent'
+                              }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-[13px] font-bold text-ink">
@@ -369,6 +367,18 @@ export function AppShell({
                 className="w-full rounded-[12px] border border-line bg-paper py-2 pl-10 pr-3 text-[13px] text-ink placeholder-muted focus:border-sage focus:outline-none focus:ring-4 focus:ring-sage/10"
               />
             </div>
+
+            {onViewLanding && (
+              <button
+                type="button"
+                onClick={onViewLanding}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-[12px] border border-sage/40 bg-sage/10 px-3 py-2 text-[12px] font-semibold text-sage-deep hover:bg-sage/20 transition-colors cursor-pointer"
+                title="View the opening video landing page"
+              >
+                <span>🎬</span>
+                <span>Opening Video</span>
+              </button>
+            )}
 
             <PrimaryButton
               size="sm"

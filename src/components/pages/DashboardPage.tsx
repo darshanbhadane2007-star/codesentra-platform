@@ -71,31 +71,31 @@ export function DashboardPage({
                 <Sparkles className="h-3.5 w-3.5" />
                 AI Impact Engine · {changeset.prNumber}
               </Chip>
-              <span className="font-mono-code text-[13px] text-muted">
+              <span className="font-mono text-[13px] text-muted font-normal">
                 {changeset.branch} → {changeset.baseBranch} ({changeset.commitSha})
               </span>
             </div>
 
-            <h1 className="text-[38px] sm:text-[48px] font-extrabold tracking-[-0.025em] leading-[1.1] text-ink">
+            <h1 className="text-[28px] sm:text-[32px] lg:text-[36px] font-bold tracking-tight leading-[1.2] text-ink">
               Ship faster with{' '}
               <span className="text-sage">precision regression</span> intelligence.
             </h1>
 
-            <p className="text-[17px] leading-[28px] text-ink-soft max-w-2xl">
+            <p className="text-[15px] sm:text-[16px] leading-[26px] text-ink-soft max-w-2xl font-normal">
               {changeset.title}
             </p>
 
             <div className="rounded-[16px] border border-line bg-paper p-5 shadow-[inset_3px_0_0_var(--s7-sage)]">
               <div className="flex items-center justify-between gap-3 mb-2">
-                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                   AI Change Synthesis
                 </span>
-                <span className="text-[12px] text-muted">
-                  Author: <strong className="text-ink-soft">{changeset.author}</strong> ·{' '}
+                <span className="text-[12px] text-muted font-normal">
+                  Author: <strong className="text-ink-soft font-medium">{changeset.author}</strong> ·{' '}
                   {changeset.timestamp}
                 </span>
               </div>
-              <p className="text-[15px] leading-[24px] text-muted">{changeset.aiSummary}</p>
+              <p className="text-[14px] sm:text-[15px] leading-[24px] text-muted font-normal">{changeset.aiSummary}</p>
             </div>
           </div>
 
@@ -115,7 +115,7 @@ export function DashboardPage({
         <Card className="xl:col-span-5 flex flex-col justify-between space-y-6" padded="lg">
           <div className="space-y-5">
             <div className="flex items-center justify-between">
-              <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
                 Regression Compression
               </span>
               <RiskBadge level={changeset.overallRiskLevel} score={changeset.overallRiskScore} />
@@ -123,18 +123,18 @@ export function DashboardPage({
 
             <div className="flex items-baseline justify-between gap-4 border-b border-line pb-5">
               <div>
-                <div className="text-[44px] font-extrabold tracking-tight text-ink leading-none">
+                <div className="text-[40px] font-bold tracking-tight text-ink leading-none">
                   {timeSavedPct}%
                 </div>
-                <div className="mt-2 text-[14px] text-muted">
+                <div className="mt-2 text-[13px] sm:text-[14px] text-muted font-normal">
                   CI pipeline runtime saved vs. full suite
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[24px] font-bold text-sage-deep">
+                <div className="text-[24px] font-semibold text-sage-deep">
                   {changeset.predictedDefectCapturePct}%
                 </div>
-                <div className="text-[12px] text-muted">Predicted defect capture</div>
+                <div className="text-[12px] text-muted font-normal">Predicted defect capture</div>
               </div>
             </div>
 
@@ -142,8 +142,8 @@ export function DashboardPage({
             <div className="space-y-3">
               <div>
                 <div className="flex justify-between text-[13px] mb-1.5">
-                  <span className="text-muted">Full Regression Baseline</span>
-                  <span className="font-mono-code text-ink-soft">
+                  <span className="text-muted font-normal">Full Regression Baseline</span>
+                  <span className="font-mono text-[12.5px] text-ink-soft font-normal">
                     {changeset.totalRepoTests.toLocaleString()} tests · {changeset.fullSuiteMinutes}m
                   </span>
                 </div>
@@ -153,8 +153,8 @@ export function DashboardPage({
               </div>
               <div>
                 <div className="flex justify-between text-[13px] mb-1.5">
-                  <span className="text-ink font-semibold">AI-Selected Targeted Suite</span>
-                  <span className="font-mono-code text-sage-deep font-semibold">
+                  <span className="text-ink font-medium">AI-Selected Targeted Suite</span>
+                  <span className="font-mono text-[12.5px] text-sage-deep font-medium">
                     {selectedTests.length} tests · {selectedDurationMin.toFixed(1)}m
                   </span>
                 </div>
@@ -172,7 +172,7 @@ export function DashboardPage({
 
           {/* Quiet Outlined Stack Links (Subject7 pattern) */}
           <div className="space-y-2.5 pt-2">
-            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
               Deep-Dive Workflows
             </div>
             {[
@@ -199,10 +199,10 @@ export function DashboardPage({
                 className="group flex w-full items-center justify-between rounded-[12px] border border-line bg-mist hover:border-sage/50 hover:bg-paper px-4 py-3 text-left transition-colors cursor-pointer"
               >
                 <div>
-                  <div className="text-[14px] font-semibold text-ink group-hover:text-sage-ink">
+                  <div className="text-[14px] font-medium text-ink group-hover:text-sage-ink">
                     {row.label}
                   </div>
-                  <div className="text-[12px] text-muted">{row.meta}</div>
+                  <div className="text-[12px] text-muted font-normal">{row.meta}</div>
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted group-hover:text-ink group-hover:translate-x-0.5 transition-all" />
               </button>
@@ -215,15 +215,15 @@ export function DashboardPage({
       <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <Card padded="sm" className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
               Impacted Symbols
             </span>
             <Layers className="h-4 w-4 text-sage-deep" />
           </div>
-          <div className="text-[32px] font-bold text-ink leading-none">
+          <div className="text-[28px] sm:text-[32px] font-bold text-ink leading-none">
             {changeset.impactedEntities.length}
           </div>
-          <div className="text-[13px] text-muted">
+          <div className="text-[13px] text-muted font-normal">
             Across {new Set(changeset.impactedEntities.map((e) => e.module)).size} modules (0–2 hop
             AST)
           </div>
@@ -231,7 +231,7 @@ export function DashboardPage({
 
         <Card padded="sm" className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
               Predicted Risk
             </span>
             <ShieldAlert
@@ -241,34 +241,34 @@ export function DashboardPage({
             />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-[32px] font-bold text-ink leading-none">
+            <span className="text-[28px] sm:text-[32px] font-bold text-ink leading-none">
               {changeset.overallRiskScore}
             </span>
-            <span className="text-[14px] text-muted">/ 100</span>
+            <span className="text-[14px] text-muted font-normal">/ 100</span>
           </div>
-          <div className="text-[13px] text-muted">
+          <div className="text-[13px] text-muted font-normal">
             {changeset.mitigations.filter((m) => !m.completed).length} open AI mitigations
           </div>
         </Card>
 
         <Card padded="sm" className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
               Selected Tests
             </span>
             <Zap className="h-4 w-4 text-sage-deep" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-[32px] font-bold text-ink leading-none">
+            <span className="text-[28px] sm:text-[32px] font-bold text-ink leading-none">
               {selectedTests.length}
             </span>
-            <span className="text-[14px] text-muted">
+            <span className="text-[14px] text-muted font-normal">
               of {changeset.totalRepoTests.toLocaleString()}
             </span>
           </div>
-          <div className="text-[13px] text-muted">
+          <div className="text-[13px] text-muted font-normal">
             {failedCount > 0 ? (
-              <span className="text-danger-ink font-semibold">
+              <span className="text-danger-ink font-medium">
                 {failedCount} failing regression signal detected
               </span>
             ) : (
@@ -281,15 +281,15 @@ export function DashboardPage({
 
         <Card padded="sm" className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-bold uppercase tracking-[0.12em] text-muted">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
               Estimated Duration
             </span>
             <Clock className="h-4 w-4 text-sage-deep" />
           </div>
-          <div className="text-[32px] font-bold text-ink leading-none">
+          <div className="text-[28px] sm:text-[32px] font-bold text-ink leading-none">
             {selectedDurationMin.toFixed(1)}m
           </div>
-          <div className="text-[13px] text-muted">
+          <div className="text-[13px] text-muted font-normal">
             Down from {changeset.fullSuiteMinutes}m full suite
           </div>
         </Card>
@@ -320,13 +320,13 @@ export function DashboardPage({
 
         <Card className="md:col-span-2 xl:col-span-1 flex flex-col justify-between gap-6">
           <div className="space-y-3">
-            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
               Delivery Pulse
             </div>
-            <h2 className="text-[22px] font-bold leading-[1.25] text-ink">
+            <h2 className="text-[20px] sm:text-[22px] font-semibold leading-[1.3] text-ink">
               Selection is getting sharper every sprint.
             </h2>
-            <p className="text-[14px] leading-[22px] text-muted">
+            <p className="text-[14px] leading-[22px] text-muted font-normal">
               Hover either chart to read individual days, or switch the period from the pill in its
               top-right corner. Both lines update with the active changeset.
             </p>
@@ -335,9 +335,9 @@ export function DashboardPage({
           <dl className="divide-y divide-line border-y border-line">
             {pulseRows.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-3 py-3">
-                <dt className="text-[13px] text-ink-soft">{row.label}</dt>
+                <dt className="text-[13px] text-ink-soft font-normal">{row.label}</dt>
                 <dd className="flex shrink-0 items-baseline gap-2.5">
-                  <span className="text-[18px] font-bold text-ink">{row.value}</span>
+                  <span className="text-[18px] font-semibold text-ink">{row.value}</span>
                   <span
                     className={`inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold ${
                       row.up === null ? 'text-muted' : 'text-sage-deep'
@@ -364,10 +364,10 @@ export function DashboardPage({
         <Card className="lg:col-span-7 space-y-5">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                 Blast Radius Breakdown
               </div>
-              <h2 className="mt-1 text-[22px] font-bold text-ink">
+              <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
                 Highest-Impact Entities
               </h2>
             </div>
@@ -386,17 +386,17 @@ export function DashboardPage({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Activity className="h-4 w-4 text-sage-deep shrink-0" />
-                    <span className="font-mono-code text-[14px] font-semibold text-ink truncate">
+                    <span className="font-mono text-[13.5px] font-medium text-ink truncate">
                       {entity.name}
                     </span>
-                    <span className="rounded-full border border-line bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-muted">
+                    <span className="rounded-full border border-line bg-paper px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
                       {entity.hopDistance === 0 ? 'DIRECT' : `${entity.hopDistance}-HOP`}
                     </span>
                   </div>
                   <RiskBadge level={entity.severity} />
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
-                  <span className="font-mono-code truncate">{entity.filePath}</span>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted font-normal">
+                  <span className="font-mono text-[12px] truncate">{entity.filePath}</span>
                   <span className="text-ink-soft">
                     {Math.round(entity.confidence * 100)}% confidence · {entity.coveredByTests.length}{' '}
                     tests
@@ -411,10 +411,10 @@ export function DashboardPage({
         <Card className="lg:col-span-5 space-y-5">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                 Changeset Queue
               </div>
-              <h2 className="mt-1 text-[22px] font-bold text-ink">
+              <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
                 Recent Analyzed PRs
               </h2>
             </div>
@@ -440,19 +440,19 @@ export function DashboardPage({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <GitBranch className="h-4 w-4 text-sage-deep" />
-                      <span className="text-[14px] font-bold text-ink">{cs.prNumber}</span>
-                      <span className="font-mono-code text-[12px] text-muted">
+                      <span className="text-[14px] font-semibold text-ink">{cs.prNumber}</span>
+                      <span className="font-mono text-[12px] text-muted font-normal">
                         {cs.commitSha}
                       </span>
                     </div>
                     <RiskBadge level={cs.overallRiskLevel} score={cs.overallRiskScore} />
                   </div>
-                  <div className="mt-2 text-[14px] text-ink-soft line-clamp-2">{cs.title}</div>
-                  <div className="mt-3 flex items-center justify-between text-[12px] text-muted">
+                  <div className="mt-2 text-[14px] text-ink-soft font-normal line-clamp-2">{cs.title}</div>
+                  <div className="mt-3 flex items-center justify-between text-[12px] text-muted font-normal">
                     <span>
                       {cs.author} · {cs.timestamp}
                     </span>
-                    <span className="text-sage-deep font-semibold">
+                    <span className="text-sage-deep font-medium">
                       {active ? 'Active Context' : 'Switch →'}
                     </span>
                   </div>

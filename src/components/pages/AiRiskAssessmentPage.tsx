@@ -72,7 +72,7 @@ export function AiRiskAssessmentPage({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-4 flex flex-col items-center justify-between text-center space-y-5" padded="lg">
           <div className="flex w-full items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
               Composite Risk Index
             </span>
             <RiskBadge level={changeset.overallRiskLevel} />
@@ -102,10 +102,10 @@ export function AiRiskAssessmentPage({
               />
             </svg>
             <div className="absolute flex flex-col items-center">
-              <span className="text-[44px] font-extrabold leading-none text-ink">
+              <span className="text-[40px] font-bold leading-none text-ink">
                 {adjustedRisk}
               </span>
-              <span className="mt-1 text-[12px] font-bold uppercase tracking-[0.1em] text-muted">
+              <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
                 of 100
               </span>
             </div>
@@ -113,8 +113,8 @@ export function AiRiskAssessmentPage({
 
           <div className="w-full rounded-[14px] border border-line bg-mist p-4 text-left space-y-1.5">
             <div className="flex items-center justify-between text-[12px]">
-              <span className="text-muted">Mitigation Readiness</span>
-              <span className="font-bold text-ink">
+              <span className="text-muted font-normal">Mitigation Readiness</span>
+              <span className="font-medium text-ink">
                 {completedCount}/{changeset.mitigations.length} resolved
               </span>
             </div>
@@ -136,10 +136,10 @@ export function AiRiskAssessmentPage({
         <Card className="xl:col-span-8 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                 SHAP Feature Attribution
               </div>
-              <h2 className="mt-1 text-[22px] font-bold text-ink">
+              <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
                 Risk Signal Breakdown
               </h2>
             </div>
@@ -157,15 +157,15 @@ export function AiRiskAssessmentPage({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className="rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-sage-deep">
+                    <span className="rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                       {factor.category}
                     </span>
-                    <span className="text-[15px] font-bold text-ink">{factor.name}</span>
+                    <span className="text-[15px] font-medium text-ink">{factor.name}</span>
                   </div>
                   <div className="flex items-center gap-3 text-[12px]">
-                    <span className="text-muted">Weight: {factor.weightPct}%</span>
+                    <span className="text-muted font-normal">Weight: {factor.weightPct}%</span>
                     <span
-                      className={`font-mono-code font-bold ${
+                      className={`font-mono text-[13px] font-semibold ${
                         factor.score >= 75 ? 'text-danger-ink' : 'text-ink'
                       }`}
                     >
@@ -181,7 +181,7 @@ export function AiRiskAssessmentPage({
                     style={{ width: `${factor.score}%` }}
                   />
                 </div>
-                <p className="text-[13px] leading-[20px] text-muted">{factor.explanation}</p>
+                <p className="text-[13px] leading-[20px] text-muted font-normal">{factor.explanation}</p>
               </div>
             ))}
           </div>
@@ -193,10 +193,10 @@ export function AiRiskAssessmentPage({
         <Card className="lg:col-span-7 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                 Interactive Review Gate
               </div>
-              <h2 className="mt-1 text-[22px] font-bold text-ink">
+              <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
                 AI Recommended Mitigations
               </h2>
             </div>
@@ -225,7 +225,7 @@ export function AiRiskAssessmentPage({
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] ${
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] ${
                           item.priority === 'P0'
                             ? 'bg-danger/10 text-danger-ink border border-danger/35'
                             : item.priority === 'P1'
@@ -236,15 +236,15 @@ export function AiRiskAssessmentPage({
                         {item.priority}
                       </span>
                       <span
-                        className={`text-[14.5px] font-semibold ${
+                        className={`text-[14px] font-medium ${
                           checked ? 'line-through text-muted' : 'text-ink'
                         }`}
                       >
                         {item.title}
                       </span>
                     </div>
-                    <p className="text-[13px] text-muted">{item.detail}</p>
-                    <div className="font-mono-code text-[11px] text-sage-deep">
+                    <p className="text-[13px] text-muted font-normal">{item.detail}</p>
+                    <div className="font-mono text-[12px] text-sage-deep font-normal">
                       {item.targetFile}
                     </div>
                   </div>
@@ -257,10 +257,10 @@ export function AiRiskAssessmentPage({
         <Card className="lg:col-span-5 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                 Historical Context
               </div>
-              <h2 className="mt-1 text-[22px] font-bold text-ink">
+              <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
                 File Risk &amp; Trajectory
               </h2>
             </div>
@@ -269,7 +269,7 @@ export function AiRiskAssessmentPage({
 
           {/* Risk trajectory (PeakChart) */}
           <div className="space-y-3">
-            <p className="text-[13px] leading-[20px] text-muted">
+            <p className="text-[13px] leading-[20px] text-muted font-normal">
               Predicted risk index across consecutive repository PRs. The latest point tracks the
               mitigations you resolve on the left.
             </p>
@@ -286,7 +286,7 @@ export function AiRiskAssessmentPage({
 
           {/* Per-file risk list */}
           <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
               <FileWarning className="h-3.5 w-3.5 text-sage-deep" />
               Modified File Risk Matrix
             </div>
@@ -296,10 +296,10 @@ export function AiRiskAssessmentPage({
                 className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-mist px-4 py-3"
               >
                 <div className="min-w-0">
-                  <div className="font-mono-code text-[12.5px] font-semibold text-ink truncate">
+                  <div className="font-mono text-[12.5px] font-medium text-ink truncate">
                     {file.path}
                   </div>
-                  <div className="text-[11px] text-muted">
+                  <div className="text-[11px] text-muted font-normal">
                     +{file.additions} / -{file.deletions} lines · {file.symbols.length} symbols
                   </div>
                 </div>

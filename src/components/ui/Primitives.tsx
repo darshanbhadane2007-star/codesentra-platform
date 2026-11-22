@@ -18,7 +18,7 @@ export function Chip({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] leading-4 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] leading-4 ${styles[variant]} ${className}`}
     >
       {children}
     </span>
@@ -134,7 +134,7 @@ export function RiskBadge({ level, score }: { level: RiskLevel; score?: number }
   const item = RISK_CONFIG[level]
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] ${item.cls}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] ${item.cls}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
       {item.label}
@@ -164,7 +164,7 @@ export function TestStatusBadge({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] ${map[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] ${map[status]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot[status]}`} />
       {status}
@@ -189,12 +189,12 @@ export function SectionHeader({
     <div className="flex flex-col gap-4 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-3xl space-y-3">
         <Chip>{kicker}</Chip>
-        <h1 className="text-[32px] sm:text-[38px] font-bold tracking-[-0.02em] leading-[1.18] text-ink">
+        <h1 className="text-[28px] sm:text-[32px] lg:text-[36px] font-bold tracking-[-0.025em] leading-[1.2] text-ink">
           {title}{' '}
           {highlight && <span className="text-sage">{highlight}</span>}
         </h1>
         {description && (
-          <p className="text-[16px] leading-[24px] text-muted">{description}</p>
+          <p className="text-[14px] sm:text-[15px] leading-[22px] sm:leading-[24px] text-muted font-normal">{description}</p>
         )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-3 shrink-0">{actions}</div>}

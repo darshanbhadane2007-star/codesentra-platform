@@ -203,7 +203,6 @@ const NEAR_PARTICLES = Array.from({ length: 22 }, () => ({
 /* ---------- component ---------- */
 
 interface CinematicHeroProps {
-  /** Optional rendered video (e.g. an exported MP4 of this shot). Replaces the live scene when set. */
   videoSrc?: string
   className?: string
 }
@@ -214,6 +213,28 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
   const nearStageRef = useRef<HTMLDivElement>(null)
   const fxRef = useRef<HTMLCanvasElement>(null)
   const nearRef = useRef<HTMLCanvasElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    if (!videoSrc) return
+    const v = videoRef.current
+    if (v) {
+      v.defaultMuted = true
+      v.muted = true
+      v.play().catch(() => {
+        const unlock = () => {
+          if (videoRef.current) {
+            videoRef.current.muted = true
+            videoRef.current.play().catch(() => {})
+          }
+          window.removeEventListener('click', unlock)
+          window.removeEventListener('keydown', unlock)
+        }
+        window.addEventListener('click', unlock)
+        window.addEventListener('keydown', unlock)
+      })
+    }
+  }, [videoSrc])
 
   useEffect(() => {
     if (videoSrc) return
@@ -518,13 +539,29 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
     >
       {videoSrc ? (
         <video
-          className="absolute inset-0 h-full w-full object-cover"
+          ref={(node) => {
+            videoRef.current = node
+            if (node) {
+              node.defaultMuted = true
+              node.muted = true
+            }
+          }}
           src={videoSrc}
           poster={frameSrc}
           autoPlay
           muted
           loop
           playsInline
+          preload="auto"
+          onCanPlay={(e) => {
+            e.currentTarget.muted = true
+            e.currentTarget.play().catch(() => {})
+          }}
+          onLoadedData={(e) => {
+            e.currentTarget.muted = true
+            e.currentTarget.play().catch(() => {})
+          }}
+          className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
         <>

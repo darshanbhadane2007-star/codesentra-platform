@@ -129,34 +129,34 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
       {/* Executive KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card padded="sm" className="space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             <span>Weekly CI Time Saved</span>
             <TrendingDown className="h-4 w-4 text-sage-deep" />
           </div>
-          <div className="text-[32px] font-bold text-ink">{avgReduction}%</div>
-          <div className="text-[13px] text-muted">
+          <div className="text-[28px] sm:text-[32px] font-bold text-ink">{avgReduction}%</div>
+          <div className="text-[13px] text-muted font-normal">
             {latest.selectedSuiteMins}m avg vs {latest.fullSuiteMins}m full regression
           </div>
         </Card>
 
         <Card padded="sm" className="space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             <span>Defect Capture Rate</span>
             <ShieldCheck className="h-4 w-4 text-sage-deep" />
           </div>
-          <div className="text-[32px] font-bold text-sage-deep">{latest.defectCapturePct}%</div>
-          <div className="text-[13px] text-muted">
+          <div className="text-[28px] sm:text-[32px] font-bold text-sage-deep">{latest.defectCapturePct}%</div>
+          <div className="text-[13px] text-muted font-normal">
             Across {trendData.reduce((s, d) => s + d.prsAnalyzed, 0)} PRs over 6 weeks
           </div>
         </Card>
 
         <Card padded="sm" className="space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
             <span>Compute Hours Reclaimed</span>
             <BarChart3 className="h-4 w-4 text-sage-deep" />
           </div>
-          <div className="text-[32px] font-bold text-ink">584 hrs</div>
-          <div className="text-[13px] text-muted">
+          <div className="text-[28px] sm:text-[32px] font-bold text-ink">584 hrs</div>
+          <div className="text-[13px] text-muted font-normal">
             Estimated runner savings in current quarter
           </div>
         </Card>
@@ -166,13 +166,13 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
       <Card className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
               CI Telemetry
             </div>
-            <h2 className="mt-1 text-[22px] font-bold text-ink">
+            <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
               Regression Selection Performance
             </h2>
-            <p className="mt-1 text-[13.5px] text-muted">
+            <p className="mt-1 text-[13.5px] text-muted font-normal">
               Switch metrics to morph the chart; use the period pill on the chart for quarter and
               year views.
             </p>
@@ -189,7 +189,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                 role="tab"
                 aria-selected={metric === m}
                 onClick={() => setMetric(m)}
-                className={`rounded-[9px] px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                className={`rounded-[9px] px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
                   metric === m
                     ? 'bg-paper text-ink border border-line shadow-[0_1px_2px_rgba(36,51,42,0.08)]'
                     : 'border border-transparent text-muted hover:text-ink'
@@ -216,14 +216,14 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
 
           {/* Weekly ledger: the active metric's column is highlighted */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
               <span>Weekly Ledger · Full Suite vs. AI-Selected</span>
-              <span className="font-mono-code normal-case tracking-normal">runtime in mins</span>
+              <span className="font-mono normal-case tracking-normal text-[12px]">runtime in mins</span>
             </div>
             <div className="overflow-x-auto rounded-[16px] border border-line">
               <table className="w-full min-w-[520px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-line bg-mist text-[10.5px] font-bold uppercase tracking-[0.1em] text-muted">
+                  <tr className="border-b border-line bg-mist text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     <th className="px-4 py-3">Week</th>
                     <th className="px-3 py-3 text-right">Full</th>
                     <th className="px-3 py-3 text-right">AI</th>
@@ -243,16 +243,16 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                     const saved = Math.round(
                       ((pt.fullSuiteMins - pt.selectedSuiteMins) / pt.fullSuiteMins) * 100
                     )
-                    const hl = 'bg-sage/8 font-bold text-sage-ink'
+                    const hl = 'bg-sage/8 font-medium text-sage-ink'
                     return (
                       <tr key={pt.week} className="bg-paper">
-                        <td className="px-4 py-3 font-mono-code text-[12px] font-bold text-ink">
+                        <td className="px-4 py-3 font-mono text-[12px] font-medium text-ink">
                           {pt.week}
                         </td>
-                        <td className="px-3 py-3 text-right font-mono-code text-[12px] text-muted">
+                        <td className="px-3 py-3 text-right font-mono text-[12px] text-muted">
                           {pt.fullSuiteMins.toFixed(1)}
                         </td>
-                        <td className="px-3 py-3 text-right font-mono-code text-[12px] font-semibold text-sage-deep">
+                        <td className="px-3 py-3 text-right font-mono text-[12px] font-medium text-sage-deep">
                           {pt.selectedSuiteMins.toFixed(1)}
                         </td>
                         <td className={`px-4 py-3 ${metric === 'runtime' ? 'bg-sage/8' : ''}`}>
@@ -260,20 +260,20 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                             <div className="h-1.5 w-full min-w-[56px] overflow-hidden rounded-full bg-well">
                               <div className="h-full rounded-full bg-sage" style={{ width: `${saved}%` }} />
                             </div>
-                            <span className="font-mono-code text-[12px] font-semibold text-ink">
+                            <span className="font-mono text-[12px] font-medium text-ink">
                               {saved}%
                             </span>
                           </div>
                         </td>
                         <td
-                          className={`px-3 py-3 text-right font-mono-code text-[12px] ${
+                          className={`px-3 py-3 text-right font-mono text-[12px] ${
                             metric === 'capture' ? hl : 'text-ink-soft'
                           }`}
                         >
                           {pt.defectCapturePct.toFixed(1)}%
                         </td>
                         <td
-                          className={`px-4 py-3 text-right font-mono-code text-[12px] ${
+                          className={`px-4 py-3 text-right font-mono text-[12px] ${
                             metric === 'prs' ? hl : 'text-ink-soft'
                           }`}
                         >
@@ -292,10 +292,10 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                 { label: 'PRs / wk', value: String(latest.prsAnalyzed) },
               ].map((item) => (
                 <div key={item.label} className="rounded-[14px] border border-line bg-mist px-4 py-3">
-                  <div className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-muted">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     {item.label}
                   </div>
-                  <div className="mt-1 text-[20px] font-bold text-ink">{item.value}</div>
+                  <div className="mt-1 text-[20px] font-semibold text-ink">{item.value}</div>
                 </div>
               ))}
             </div>
@@ -309,14 +309,14 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-sage-deep">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                   Audit Export
                 </div>
-                <h2 className="mt-1 text-[20px] font-bold text-ink">Report Preview</h2>
+                <h2 className="mt-1 text-[20px] font-semibold text-ink">Report Preview</h2>
               </div>
               <FileText className="h-5 w-5 text-sage-deep" />
             </div>
-            <p className="text-[13.5px] leading-[21px] text-muted">
+            <p className="text-[13.5px] leading-[21px] text-muted font-normal">
               Bundle the active changeset, weekly telemetry, and module hotspots into a portable
               audit artifact for release reviews.
             </p>
@@ -326,7 +326,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                   key={fmt}
                   type="button"
                   onClick={() => setExportFormat(fmt)}
-                  className={`rounded-[10px] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
+                  className={`rounded-[10px] px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                     exportFormat === fmt
                       ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
                       : 'border border-line bg-mist text-muted hover:text-ink'
@@ -343,7 +343,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
           </SecondaryButton>
         </div>
 
-        <pre className="h-64 overflow-auto rounded-[14px] border border-line bg-mist p-4 font-mono-code text-[11.5px] leading-[18px] text-ink-soft">
+        <pre className="h-64 overflow-auto rounded-[14px] border border-line bg-mist p-4 font-mono text-[12px] leading-[18px] text-ink-soft">
           {buildReportPayload()}
         </pre>
       </Card>
@@ -353,18 +353,18 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-mist px-6 py-4">
           <div>
             <Chip>Module Hotspot Matrix</Chip>
-            <h2 className="mt-2 text-[20px] font-bold text-ink">
+            <h2 className="mt-2 text-[20px] font-semibold text-ink">
               30-Day Churn, Risk &amp; Selection Efficiency
             </h2>
           </div>
-          <div className="text-[12px] text-muted">
+          <div className="text-[12px] text-muted font-normal">
             {allChangesets.length} active PR audits tracked
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-line bg-paper text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+              <tr className="border-b border-line bg-paper text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                 <th className="px-6 py-3.5">Module</th>
                 <th className="px-4 py-3.5">Owner</th>
                 <th className="px-4 py-3.5">30d Changes</th>
@@ -376,11 +376,11 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
             <tbody className="divide-y divide-line">
               {hotspots.map((row) => (
                 <tr key={row.module} className="hover:bg-mist">
-                  <td className="px-6 py-4 font-mono-code text-[13.5px] font-semibold text-ink">
+                  <td className="px-6 py-4 font-mono text-[13.5px] font-medium text-ink">
                     {row.module}
                   </td>
-                  <td className="px-4 py-4 text-[13px] text-ink-soft">{row.owner}</td>
-                  <td className="px-4 py-4 font-mono-code text-[13px] text-ink">
+                  <td className="px-4 py-4 text-[13px] text-ink-soft font-normal">{row.owner}</td>
+                  <td className="px-4 py-4 font-mono text-[13px] text-ink">
                     {row.changes30d}
                   </td>
                   <td className="px-4 py-4">
@@ -389,7 +389,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                       score={row.avgRisk}
                     />
                   </td>
-                  <td className="px-4 py-4 font-mono-code text-[13px] text-ink-soft">
+                  <td className="px-4 py-4 font-mono text-[13px] text-ink-soft">
                     {row.defectDensity} / kLOC
                   </td>
                   <td className="px-4 py-4">
@@ -400,7 +400,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                           style={{ width: `${row.testReductionPct}%` }}
                         />
                       </div>
-                      <span className="font-mono-code text-[12.5px] font-bold text-sage-deep">
+                      <span className="font-mono text-[12.5px] font-medium text-sage-deep">
                         {row.testReductionPct}%
                       </span>
                     </div>
