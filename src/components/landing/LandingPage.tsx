@@ -17,6 +17,7 @@ import {
   Layers,
   Link as LinkIcon,
   LogIn,
+  Mail,
   Network,
   Play,
   Search,
@@ -24,6 +25,7 @@ import {
   ShieldAlert,
   Sparkles,
   Terminal,
+  UserPlus,
 } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
 
@@ -100,7 +102,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </div>
             </div>
 
-            {/* Right Action CTAs */}
+            {/* Right Action CTAs: Direct Sign in and Sign up */}
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -113,10 +115,10 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               <button
                 type="button"
                 onClick={() => onAuth('sign-up')}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-white hover:bg-[#F0F0F0] px-3.5 py-1.5 text-[13px] font-medium text-[#111111] transition-colors cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-white hover:bg-[#F0F0F0] px-4 py-1.5 text-[13px] font-semibold text-[#111111] transition-all hover:scale-[1.02] cursor-pointer shadow-xs"
               >
-                Start an Analysis
-                <ArrowRight className="h-3.5 w-3.5" />
+                <UserPlus className="h-3.5 w-3.5 text-[#111111]" />
+                Sign up
               </button>
             </div>
           </div>
@@ -131,17 +133,6 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           <p className="mt-4 max-w-2xl text-[18px] sm:text-[22px] font-normal text-[#F4F4F5] leading-relaxed tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
             Understand the impact of every code change.
           </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => onAuth('sign-up')}
-              className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-white hover:bg-[#F0F0F0] px-7 py-3 text-[14px] font-medium text-[#111111] transition-all hover:scale-[1.02] cursor-pointer shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
-            >
-              Start an Analysis
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
         </div>
 
         {/* Bottom Scroll Down Indicator */}

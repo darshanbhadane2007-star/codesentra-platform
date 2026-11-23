@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
+  Building2,
   Check,
   CircleAlert,
   Eye,
@@ -28,6 +29,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [organization, setOrganization] = useState('')
+  const [agreedToTerms, setAgreedToTerms] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
@@ -68,6 +71,11 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
       return
     }
 
+    if (isSignUp && !agreedToTerms) {
+      setErrorMessage('Please accept the Terms of Service to create your workspace.')
+      return
+    }
+
     setIsLoading(true)
 
     // Real, reliable authentication processing
@@ -76,7 +84,9 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
       const userSession: UserSession = {
         name: isSignUp ? name.trim() : trimmedEmail.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
         email: trimmedEmail,
-        organization: trimmedEmail.split('@')[1]?.split('.')[0]?.toUpperCase() + ' Engineering',
+        organization: isSignUp && organization.trim()
+          ? organization.trim()
+          : trimmedEmail.split('@')[1]?.split('.')[0]?.toUpperCase() + ' Engineering',
         method: 'password',
       }
       onAuthenticated(userSession, rememberMe)
@@ -229,22 +239,41 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           {/* Form Fields */}
           <form onSubmit={handleAuthSubmit} className="space-y-4">
             {isSignUp && (
-              <div className="space-y-1.5">
-                <label className="block text-[13px] font-medium text-[#A0A0A0]">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Alex Mercer"
-                    disabled={isLoading}
-                    className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-3 text-[13.5px] text-[#EDEDED] placeholder-[#85858F] focus:border-[#EDEDED] focus:outline-none transition-colors"
-                  />
+              <>
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] font-medium text-[#A0A0A0]">
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Alex Mercer"
+                      disabled={isLoading}
+                      className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-3 text-[13.5px] text-[#EDEDED] placeholder-[#85858F] focus:border-[#EDEDED] focus:outline-none transition-colors"
+                    />
+                  </div>
                 </div>
-              </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] font-medium text-[#A0A0A0]">
+                    Company / Organization
+                  </label>
+                  <div className="relative">
+                    <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
+                    <input
+                      type="text"
+                      value={organization}
+                      onChange={(e) => setOrganization(e.target.value)}
+                      placeholder="Acme Platform Engineering"
+                      disabled={isLoading}
+                      className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-3 text-[13.5px] text-[#EDEDED] placeholder-[#85858F] focus:border-[#EDEDED] focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+              </>
             )}
 
             <div className="space-y-1.5">
@@ -299,8 +328,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
               </div>
             </div>
 
-            {/* Keep me signed in */}
-            <div className="flex items-center justify-between pt-1">
+            {/* Keep me signed in & Terms */}
+            <div className="space-y-2.5 pt-1">
               <label className="flex items-center gap-2 cursor-pointer select-none text-[13px] text-[#878787] hover:text-[#A0A0A0]">
                 <input
                   type="checkbox"
@@ -310,6 +339,21 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 />
                 <span>Keep me signed in</span>
               </label>
+
+              {isSignUp && (
+                <label className="flex items-start gap-2 text-[12px] text-[#878787] cursor-pointer pt-0.5">
+                  <input
+                    type="checkbox"
+                    checked={agreedToTerms}
+                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                    className="mt-0.5 h-3.5 w-3.5 rounded border-[#2E2E2E] bg-[#0A0A0A] text-[#EDEDED] focus:ring-0 cursor-pointer accent-[#EDEDED]"
+                  />
+                  <span>
+                    I agree to the <span className="text-[#EDEDED] underline">Terms of Service</span> and{' '}
+                    <span className="text-[#EDEDED] underline">Privacy Policy</span>.
+                  </span>
+                </label>
+              )}
             </div>
 
             {/* Primary Submit CTA */}
