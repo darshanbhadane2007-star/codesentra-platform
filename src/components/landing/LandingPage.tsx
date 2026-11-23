@@ -76,10 +76,10 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           />
         </div>
 
-        {/* Navigation Bar inside Cinematic Hero (Minimal: Logo + Auth CTAs only) */}
-        <header className="relative z-30 border-b border-white/10 bg-black/25 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
-            {/* Brand Logo */}
+        {/* Navigation Bar inside Cinematic Hero (Edge-to-Edge: Logo on proper left, Auth CTAs on complete right) */}
+        <header className="relative z-30 w-full border-b border-white/10 bg-black/25 backdrop-blur-md">
+          <div className="flex h-16 w-full items-center justify-between px-6 sm:px-10 lg:px-12">
+            {/* Brand Logo - Proper Left Side */}
             <div className="flex items-center gap-2.5 select-none">
               <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-white text-black shadow-sm">
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
@@ -102,7 +102,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </div>
             </div>
 
-            {/* Right Action CTAs: Direct Sign in and Sign up */}
+            {/* Right Action CTAs: Direct Sign in and Sign up - Complete Right Side */}
             <div className="flex items-center gap-3">
               <button
                 type="button"
