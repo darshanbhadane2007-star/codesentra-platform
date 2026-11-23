@@ -98,20 +98,6 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
     }, 600)
   }
 
-  const handleQuickDemoLogin = () => {
-    setIsLoading(true)
-    setTimeout(() => {
-      setIsLoading(false)
-      const demoUser: UserSession = {
-        name: 'Elena Vance',
-        email: 'elena.vance@acme.dev',
-        organization: 'Acme Platform Engineering',
-        method: 'passkey',
-      }
-      onAuthenticated(demoUser, true)
-    }, 400)
-  }
-
   const handleForgotPassword = () => {
     const trimmedEmail = email.trim()
     if (!trimmedEmail || !EMAIL_RE.test(trimmedEmail)) {
@@ -345,18 +331,6 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
               )}
             </button>
           </form>
-
-          {/* Quick Demo Access (For instant review without typing) */}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={handleQuickDemoLogin}
-              disabled={isLoading}
-              className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] hover:bg-[#111111] hover:border-[#454545] py-2 px-3 text-label-12-mono text-[#EDEDED] flex items-center justify-center gap-2 cursor-pointer transition-colors"
-            >
-              <span>⚡ One-Click Lead Architect Demo Login</span>
-            </button>
-          </div>
 
           {/* Switch Mode (Sign-in vs Sign-up) */}
           <div className="text-center pt-2 text-[13px] text-[#878787]">

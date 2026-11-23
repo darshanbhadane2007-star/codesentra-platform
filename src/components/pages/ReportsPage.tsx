@@ -74,7 +74,7 @@ export function ReportsPage({
       )
       return [header, ...rows].join('\n')
     }
-    return `# Subject7 Pulse AI — Impact & Regression Report
+    return `# CodeSentra AI — Impact & Regression Report
 
 **Changeset:** ${changeset.prNumber} (\`${changeset.branch}\`)  
 **Commit:** \`${changeset.commitSha}\` · **Author:** ${changeset.author}  
@@ -97,7 +97,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `subject7-${changeset.id}-report.${ext}`
+    a.download = `codesentra-${changeset.id}-report.${ext}`
     a.click()
     URL.revokeObjectURL(url)
     setDownloadedRecently(true)

@@ -77,7 +77,7 @@ export function RegressionTestSelectionPage({
         kicker={`AI Test Selector · ${changeset.prNumber}`}
         title="Regression Test"
         highlight="Selection"
-        description="Adjust confidence thresholds or manually override test cases. Subject7 ranks tests by AST proximity, co-failure history, and semantic impact."
+        description="Adjust confidence thresholds or manually override test cases. CodeSentra AI ranks tests by AST proximity, co-failure history, and semantic impact."
         actions={
           <>
             {Object.keys(manualOverrides).length > 0 && (

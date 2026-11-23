@@ -62,7 +62,7 @@ export function DashboardPage({
 
   return (
     <div className="space-y-10">
-      {/* Subject7 Editorial Split Hero */}
+      {/* CodeSentra Editorial Split Hero */}
       <section className="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:items-stretch">
         <div className="xl:col-span-7 flex flex-col justify-between space-y-6 py-2">
           <div className="space-y-5">
@@ -85,7 +85,7 @@ export function DashboardPage({
               {changeset.title}
             </p>
 
-            <div className="rounded-[16px] border border-line bg-paper p-5 shadow-[inset_3px_0_0_var(--s7-sage)]">
+            <div className="rounded-[16px] border border-line bg-paper p-5 shadow-[inset_3px_0_0_#4169E1]">
               <div className="flex items-center justify-between gap-3 mb-2">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
                   AI Change Synthesis
@@ -111,7 +111,7 @@ export function DashboardPage({
           </div>
         </div>
 
-        {/* Featured Right Panel (Subject7 Card Treatment) */}
+        {/* Featured Right Panel */}
         <Card className="xl:col-span-5 flex flex-col justify-between space-y-6" padded="lg">
           <div className="space-y-5">
             <div className="flex items-center justify-between">
@@ -170,7 +170,7 @@ export function DashboardPage({
             </div>
           </div>
 
-          {/* Quiet Outlined Stack Links (Subject7 pattern) */}
+          {/* Deep-Dive Navigation Links */}
           <div className="space-y-2.5 pt-2">
             <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
               Deep-Dive Workflows

@@ -16,24 +16,24 @@ interface DependencyVisualizationPageProps {
 }
 
 const LAYER_META: Record<GraphLayer, { label: string; ringColor: string; badge: string }> = {
-  changed: { label: 'Modified Source', ringColor: '#47614c', badge: '0-HOP EDIT' },
-  hop1: { label: '1-Hop Callers', ringColor: '#8ea791', badge: '1-HOP' },
-  hop2: { label: '2-Hop Downstream', ringColor: '#b8c0b0', badge: '2-HOP' },
-  datastore: { label: 'State / Queue', ringColor: '#b07a2a', badge: 'DATASTORE' },
-  tests: { label: 'Selected Tests', ringColor: '#364238', badge: 'REGRESSION' },
+  changed: { label: 'Modified Source', ringColor: '#4169E1', badge: '0-HOP EDIT' },
+  hop1: { label: '1-Hop Callers', ringColor: '#38BDF8', badge: '1-HOP' },
+  hop2: { label: '2-Hop Downstream', ringColor: '#818CF8', badge: '2-HOP' },
+  datastore: { label: 'State / Queue', ringColor: '#F59E0B', badge: 'DATASTORE' },
+  tests: { label: 'Selected Tests', ringColor: '#22A06B', badge: 'REGRESSION' },
 }
 
 const GRAPH = {
-  grid: '#e3e7dc',
-  guide: '#8a948a',
-  edge: '#c9cfc0',
-  edgeActive: '#47614c',
-  node: '#fdfdf9',
-  nodeSelected: '#e8efe4',
-  critical: '#b34a3c',
-  ink: '#1b251e',
-  muted: '#5f6a60',
-  sageInk: '#2f4535',
+  grid: '#1A1A1A',
+  guide: '#666666',
+  edge: '#2E2E2E',
+  edgeActive: '#4169E1',
+  node: '#111111',
+  nodeSelected: '#1A1A1E',
+  critical: '#DC5555',
+  ink: '#EDEDED',
+  muted: '#878787',
+  sageInk: '#60A5FA',
 }
 
 export function DependencyVisualizationPage({
@@ -308,7 +308,7 @@ export function DependencyVisualizationPage({
                               : meta.ringColor
                         }
                         strokeWidth={isSelected ? 2.4 : 1.3}
-                        style={{ filter: isSelected ? 'drop-shadow(0 6px 10px rgba(36,51,42,0.16))' : 'drop-shadow(0 1px 1.5px rgba(36,51,42,0.08))' }}
+                        style={{ filter: isSelected ? 'drop-shadow(0 4px 12px rgba(65,105,225,0.35))' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' }}
                       />
                       <rect x="0" y="14" width="3" height="36" rx="1.5" fill={isCritical ? GRAPH.critical : meta.ringColor} />
                       <text
