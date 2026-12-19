@@ -1,0 +1,1 @@
+{"buildCommand":"echo prebuilt","outputDirectory":"public","functions":{"api/index.py":{"includeFiles":"{app/**,ml/**}"}},"rewrites":[{"source":"/api/(.*)","destination":"/api/index"},{"source":"/(.*)","destination":"/index.html"}]}
