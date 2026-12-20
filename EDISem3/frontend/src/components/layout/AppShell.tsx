@@ -353,7 +353,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={onViewLanding}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#000000] px-2.5 h-8 text-button-12 font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] hover:border-[#454545] transition-colors cursor-pointer"
+                className="hidden lg:inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#000000] px-2.5 h-8 text-button-12 font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] hover:border-[#454545] transition-colors cursor-pointer"
                 title="View the public website"
               >
                 <span>Public Site</span>
@@ -363,7 +363,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => onNavigate('import-project')}
-              className="hidden md:inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#000000] px-2.5 h-8 text-button-12 font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] hover:border-[#454545] transition-colors cursor-pointer"
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#000000] px-2.5 h-8 text-button-12 font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] hover:border-[#454545] transition-colors cursor-pointer"
               title="Import a new repository or project archive"
             >
               <HardDriveUpload className="h-3.5 w-3.5 text-[#EDEDED]" />
@@ -376,10 +376,10 @@ export function AppShell({
               disabled={isRunningTests || selectedTestCount === 0}
             >
               <Play className="h-3 w-3 fill-current" />
-              <span className="hidden sm:inline">
+              <span className="hidden lg:inline">
                 {isRunningTests ? 'Running Suite...' : `Preview run (${selectedTestCount})`}
               </span>
-              <span className="sm:hidden">{isRunningTests ? 'Running' : selectedTestCount}</span>
+              <span className="lg:hidden">{isRunningTests ? 'Running' : selectedTestCount}</span>
             </PrimaryButton>
 
             {/* Account menu */}
