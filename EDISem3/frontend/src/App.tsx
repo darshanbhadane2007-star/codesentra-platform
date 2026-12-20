@@ -1,3 +1,4 @@
+import { RepositoryReview } from './components/pages/RepositoryReview'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage } from './components/auth/AuthPage'
 import { LandingPage } from './components/landing/LandingPage'
@@ -42,7 +43,7 @@ function readStoredSession(): UserSession | null {
 function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
   const analysis = project.metadata?.analysis
   if (analysis) {
-    const diffFiles = (analysis.changedFiles || []).slice(0, 60).map((f: any, idx: number) => ({
+    const diffFiles = (analysis.changedFiles || []).map((f: any, idx: number) => ({
       id: `cf-${idx}`,
       path: f.path,
       module: f.path.split('/').slice(0, -1).join('/') || 'root',
@@ -64,7 +65,7 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
         name: t.path.split('/').pop() || t.path,
         filePath: t.path,
         suite: t.language || project.language,
-        confidence: Math.min(1, conf > 1 ? conf / 100 : conf),
+        confidence: Math.min(1, conf / 100),
         estimatedSec: 2, targetModule: t.path, historicalFailRate: 0, lastDurationSec: 0, linkedEntities: [],
         lastRunStatus: 'skipped' as const,
         reason: (t.reasons || []).join(' ') || `ML score ${mlPct ?? conf}%`,
@@ -78,6 +79,7 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
 
     return {
       ...CHANGESETS[0], impactedEntities: [], graphNodes: [], graphEdges: [], mitigations: [], riskFactors: [], riskHistory: [],
+      analysis,
       id: project.id,
       prNumber: project.metadata?.prNumber ? `PR #${project.metadata.prNumber}` : `${project.baseRef}..${project.targetRef}`,
       title: `ML Impact Analysis: ${project.name}`,
@@ -86,7 +88,7 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
       commitSha: analysis.resolvedTarget?.slice(0, 7) || project.metadata?.commitSha || 'HEAD',
       author: project.userId.split('@')[0] || 'developer',
       authorRole: 'GitHub Repository',
-      timestamp: 'Just now',
+      timestamp: new Date(project.createdAt).toLocaleDateString(),
       repo: analysis.repository || project.name,
       aiSummary: `Analyzed ${analysis.changedFilesCount} changed file(s) (+${analysis.linesAdded}/-${analysis.linesDeleted}) across ${analysis.totalTestsDiscovered} discovered tests. JIT Defect Risk: ${riskScore}% (${riskLevel}) via ${analysis.defectRisk?.modelUsed || 'RF'}. Test Selector: ${analysis.mlSummary?.model_used || 'RF'}.`,
       overallRiskScore: riskScore,
@@ -237,7 +239,6 @@ export default function App() {
       totalRepoTests: 0,
       diffFiles: [],
       tests: [],
-      mitigations: [],
     }),
     [session?.name]
   )
@@ -264,6 +265,7 @@ export default function App() {
   const handleProjectImported = (project: ProjectRecord) => {
     const cs = projectToChangeset(project)
     setAllChangesets((prev) => [cs, ...prev.filter((c) => c.id !== cs.id)])
+    setManualOverrides({})
     setSelectedChangesetId(cs.id)
     if (project.sourceType !== 'local_git') setActivePage(cs.diffFiles.length ? 'code-comparison' : 'dashboard')
   }
@@ -271,6 +273,7 @@ export default function App() {
   const handleSelectProject = (project: ProjectRecord) => {
     const cs = projectToChangeset(project)
     setAllChangesets((prev) => [cs, ...prev.filter((c) => c.id !== cs.id)])
+    setManualOverrides({})
     setSelectedChangesetId(cs.id)
     setActivePage(cs.diffFiles.length ? 'code-comparison' : 'dashboard')
   }
@@ -358,6 +361,12 @@ export default function App() {
     setSession(null)
   }
 
+  useEffect(() => {
+    const expired = () => { handleSignOut(); setAuthView('sign-in') }
+    window.addEventListener('session-expired', expired)
+    return () => window.removeEventListener('session-expired', expired)
+  }, [])
+
   if (!session) {
     if (authView === 'landing') {
       return (
@@ -405,7 +414,10 @@ export default function App() {
       globalQuery={globalQuery}
       onGlobalQueryChange={setGlobalQuery}
     >
-      {needsData ? <section className="p-6 border border-line rounded-xl">
+      {session.method !== 'passkey' && selectedChangeset.analysis && ['code-comparison','test-selection','ai-risk','reports'].includes(activePage) ?
+        <RepositoryReview project={selectedChangeset} page={activePage} chosen={selectedTests}
+          query={globalQuery} threshold={threshold} setThreshold={setThreshold} toggle={handleToggleManualOverride}
+          reset={()=>setManualOverrides({})} navigate={setActivePage}/> : needsData ? <section className="p-6 border border-line rounded-xl">
         <h1 className="text-xl font-semibold">No results for this view</h1>
         <p className="my-4 text-muted">This project has no saved {activePage === 'test-results' ? 'test run' : 'analysis'} for this view. Choose another project or review your import.</p>
         <button onClick={()=>setActivePage('projects')} className="text-sage">View projects →</button>
@@ -418,6 +430,7 @@ export default function App() {
           user={session}
           onNavigate={setActivePage}
           onSelectProject={handleSelectProject}
+          onDeleted={id=>{ setAllChangesets(items=>items.filter(c=>c.id!==id)); setManualOverrides({}) }}
         />
       )}
       {activePage === 'import-project' && (

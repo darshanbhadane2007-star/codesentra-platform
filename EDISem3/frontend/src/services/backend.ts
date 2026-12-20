@@ -23,9 +23,12 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   try {
     response = await fetch(`/api${path}`, { ...init, headers })
   } catch {
-    throw new Error('Could not reach the backend. Start the API server and try again.')
+    throw new Error('Could not reach the backend. Check your connection and try again.')
   }
   if (!response.ok) {
+    if (response.status === 401 && path === '/projects' && token && getApiToken() === token) {
+      window.dispatchEvent(new Event('session-expired'))
+    }
     const payload = await response.json().catch(() => null)
     const detail = payload?.detail
     const message = typeof detail === 'string' ? detail : `Backend request failed (${response.status}).`
@@ -49,3 +52,4 @@ export async function authenticate(
     body: JSON.stringify(input),
   })
 }
+

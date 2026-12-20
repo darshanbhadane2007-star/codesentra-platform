@@ -23,7 +23,7 @@ async def state(request, call_next):
             await asyncio.to_thread(store.load)
             initialize_database()
             result=await call_next(request)
-            if result.status_code<400 and (request.method!='GET' or path.endswith('/callback')):
+            if result.status_code<400 and ((request.method!='GET' and path!='/api/github/analyze' and not path.startswith('/api/ml/')) or path.endswith('/callback')):
                 await asyncio.to_thread(store.save)
             result.headers['Cache-Control']='no-store'
             return result

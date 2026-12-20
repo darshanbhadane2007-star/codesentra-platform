@@ -74,7 +74,8 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
   // --------------------------------------------------------------------------
   // TAB 1: GitHub Connect State
   // --------------------------------------------------------------------------
-  const [githubToken, setGithubToken] = useState(() => localStorage.getItem('s7.github_token') || '')
+  const [githubToken, setGithubToken] = useState('')
+  useEffect(() => { localStorage.removeItem('s7.github_token') }, [])
   const [oauthLogin, setOauthLogin] = useState<string | null>(null)
   const [isConnected, setIsConnected] = useState(Boolean(githubToken))
   const [userRepos, setUserRepos] = useState<GitHubRepository[]>([])
@@ -191,7 +192,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
       setConnectError('Please enter a GitHub personal access token or sign in with GitHub OAuth.')
       return
     }
-    localStorage.setItem('s7.github_token', githubToken.trim())
+
     setIsConnected(true)
     await loadUserRepositories(githubToken.trim())
   }
@@ -254,6 +255,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
     const repo = repoRes.data
     setUrlRepoData(repo)
     setUrlBaseRef(repo.defaultBranch || 'main')
+    setUrlTargetRef(repo.defaultBranch || 'main')
 
     // Fetch branches and recent commits in parallel
     const [branchesRes, commitsRes] = await Promise.all([
@@ -263,8 +265,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
     if (branchesRes.success && branchesRes.data) {
       setUrlBranches(branchesRes.data)
-      const target = branchesRes.data.find((b) => b.name !== repo.defaultBranch)
-      setUrlTargetRef(target ? target.name : branchesRes.data[0]?.name || 'HEAD')
+
     }
     if (commitsRes.success && commitsRes.data) {
       setUrlCommits(commitsRes.data)
@@ -722,7 +723,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                 desc: 'Upload baseline & target project archives directly',
                 icon: HardDriveUpload,
               },
-            ].map((tab) => {
+            ].filter(tab=>import.meta.env.DEV || tab.id !== 'local_git').map((tab) => {
               const Icon = tab.icon
               const active = activeTab === tab.id
               return (
@@ -1461,3 +1462,4 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
     </div>
   )
 }
+

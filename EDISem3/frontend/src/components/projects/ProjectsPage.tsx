@@ -34,12 +34,13 @@ function GithubIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
 interface ProjectsPageProps {
   user: UserSession
   onNavigate: (page: PageId) => void
+  onDeleted: (id:string)=>void
   onSelectProject: (project: ProjectRecord) => void
 }
 
 type FilterSource = 'all' | ProjectSourceType
 
-export function ProjectsPage({ user, onNavigate, onSelectProject }: ProjectsPageProps) {
+export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: ProjectsPageProps) {
   const [projects, setProjects] = useState<ProjectRecord[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -85,6 +86,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject }: ProjectsPage
     try {
       const result = await deleteProjectRecord(id)
       if (!result.success) throw new Error(result.error || 'Could not delete project.')
+      onDeleted(id)
       setProjects((prev) => prev.filter((p) => p.id !== id))
     } catch (err: any) {
       alert(`Failed to delete project: ${err.message}`)
@@ -453,3 +455,4 @@ export function ProjectsPage({ user, onNavigate, onSelectProject }: ProjectsPage
     </div>
   )
 }
+

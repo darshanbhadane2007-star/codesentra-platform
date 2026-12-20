@@ -143,6 +143,7 @@ export interface RegressionTestCase {
 }
 
 export interface ChangesetAnalysis {
+  analysis?: Record<string, any>
   id: string
   prNumber: string
   title: string
@@ -201,3 +202,4 @@ export interface ChartSeries {
 }
 
 export type ReportMetric = 'runtime' | 'capture' | 'prs'
+

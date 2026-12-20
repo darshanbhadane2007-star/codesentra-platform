@@ -8,8 +8,7 @@ import json
 import os
 import re
 import secrets
-import shutil
-import subprocess
+import requests
 import sys
 import time
 import urllib.error
@@ -24,7 +23,6 @@ from fastapi import HTTPException, status
 from app.core.config import settings
 from app.core.security import create_access_token
 from app.db.database import get_connection
-from app.services.local_git import _changed_files, _test_candidates
 
 _ML_ROOT = Path(__file__).resolve().parents[2] / "ml"
 if str(_ML_ROOT) not in sys.path:
@@ -292,91 +290,87 @@ def list_repo_branches(user_id: str, owner: str, repo: str) -> list[dict[str, An
     ]
 
 
-def _run_git(args: list[str], cwd: Path | None = None, token: str | None = None, timeout: int = 120) -> str:
-    env = os.environ.copy()
-    env["GIT_TERMINAL_PROMPT"] = "0"
-    cmd = ["git"]
+def _read_repo(path: str, token: str | None) -> dict[str, Any]:
+    headers = {"Accept": "application/vnd.github+json"}
     if token:
-        # Pass token via Authorization header in git config without writing it to disk
-        import base64
-
-        basic = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
-        cmd.extend(["-c", f"http.extraheader=AUTHORIZATION: basic {basic}"])
-    cmd.extend(args)
+        headers["Authorization"] = f"Bearer {token}"
     try:
-        res = subprocess.run(
-            cmd,
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            check=False,
-            env=env,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise HTTPException(status_code=504, detail=f"Git operation timed out or failed: {exc}") from exc
-    if res.returncode:
-        detail = res.stderr.strip().splitlines()
-        raise HTTPException(
-            status_code=422,
-            detail=detail[-1] if detail else "Git operation failed on the repository.",
-        )
-    return res.stdout
+        with requests.get(GITHUB_API_URL + path, headers=headers, stream=True,
+                          allow_redirects=False, timeout=(3, 9)) as response:
+            if response.status_code in (403, 429):
+                raise HTTPException(429, "GitHub denied access or reached its request limit. Retry later.")
+            if response.status_code in (404, 409, 422):
+                raise HTTPException(422, "Check the repository URL, permissions and branch names. Empty repositories cannot be compared.")
+            if response.status_code != 200:
+                raise HTTPException(502, "GitHub could not complete this comparison.")
+            data = bytearray()
+            for chunk in response.iter_content(65536):
+                data.extend(chunk)
+                if len(data) > 6_000_000:
+                    raise HTTPException(413, "Repository response too large. Choose a smaller comparison.")
+            result = json.loads(data)
+            if not isinstance(result, dict):
+                raise ValueError
+            if 'next' in response.links and '/commits/' in path:
+                raise HTTPException(413, "This commit has too many files. Choose a smaller comparison.")
+            return result
+    except (requests.RequestException, ValueError) as exc:
+        raise HTTPException(502, "GitHub did not return a usable response. Please retry.") from exc
 
 
-def analyze_github_repo(
-    user_id: str,
-    owner: str,
-    repo: str,
-    base_ref: str,
-    target_ref: str,
-) -> dict[str, Any]:
-    """Clone/fetch the GitHub repo, diff refs, discover tests, and score with trained ML models."""
-    if not _OWNER_REPO_RE.match(owner) or not _OWNER_REPO_RE.match(repo):
-        raise HTTPException(status_code=422, detail="Invalid repository owner or name.")
+def _discover(tree, changes):
+    languages = {"js":"JavaScript", "jsx":"JavaScript", "ts":"TypeScript", "tsx":"TypeScript",
+                 "java":"Java", "py":"Python", "go":"Go", "rb":"Ruby", "cs":"C#", "kt":"Kotlin",
+                 "php":"PHP", "rs":"Rust", "cpp":"C++"}
+    paths = {f["path"] for f in changes}
+    modules = {Path(p).stem.lower() for p in paths}
+    tests = []
+    for item in tree:
+        if item.get("type") != "blob":
+            continue
+        path = Path(item["path"])
+        lang = languages.get(path.suffix[1:])
+        if not lang or set(path.parts) & {"node_modules","vendor",".venv","venv","dist","build"}:
+            continue
+        name = path.stem
+        if not (re.search(r"^(test_|spec_)|([._-](tests?|spec)|Tests?|Spec)$", name)
+                or {"test", "tests", "__tests__", "spec"} & set(path.parts[:-1])):
+            continue
+        module = re.sub(r"^(test_|spec_)|([._-]?(tests?|spec))$", "", name.lower())
+        score, reason = (100, "Test file changed.") if str(path) in paths else (
+            (80, "Filename matches a changed module.") if module in modules else (0, "Test file found by naming convention."))
+        tests.append(dict(path=str(path), language=lang, confidence=score, reasons=[reason]))
+    tests.sort(key=lambda t: (-t["confidence"], t["path"]))
+    return tests[:100], len(tests)
 
+
+def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, target_ref: str) -> dict[str, Any]:
+    """Resolve immutable commits via GitHub REST. Never clone or execute uploaded code."""
+    if any(not _OWNER_REPO_RE.fullmatch(p) or p in (".", "..") for p in (owner, repo)):
+        raise HTTPException(422, "Invalid repository owner or name.")
+    for ref in (base_ref, target_ref):
+        if not ref or len(ref) > 255 or ".." in ref or ref.startswith(".") or "..." in ref:
+            raise HTTPException(422, "Invalid branch or commit.")
     token = _get_user_token(user_id)
-    clone_url = f"https://github.com/{owner}/{repo}.git"
-    dest_dir = settings.github_repos_dir / user_id / f"{owner}__{repo}"
-    dest_dir.parent.mkdir(parents=True, exist_ok=True)
-
-    # Fresh shallow clone (depth 30) so branch comparisons & HEAD~1 work cleanly
-    if dest_dir.exists():
-        shutil.rmtree(dest_dir, ignore_errors=True)
-    _run_git(["clone", "--depth", "30", "--no-single-branch", clone_url, str(dest_dir)], token=token)
-
-    def _resolve_ref(ref: str) -> str:
-        for candidate in (f"origin/{ref}", ref):
-            chk = subprocess.run(
-                ["git", "-C", str(dest_dir), "rev-parse", "--verify", f"{candidate}^{{commit}}"],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            if chk.returncode == 0:
-                return chk.stdout.strip()
-        raise HTTPException(status_code=422, detail=f"Could not resolve Git ref '{ref}' in {owner}/{repo}.")
-
-    resolved_target = _resolve_ref(target_ref)
+    prefix = f"/repos/{owner}/{repo}"
+    commit = _read_repo(prefix + "/commits/" + urllib.parse.quote(target_ref, safe=""), token)
+    resolved_target = commit["sha"]
     if base_ref == target_ref:
-        # Compare target against its parent commit when same branch is selected
-        parent_chk = subprocess.run(
-            ["git", "-C", str(dest_dir), "rev-parse", "--verify", f"{resolved_target}~1"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        resolved_base = parent_chk.stdout.strip() if parent_chk.returncode == 0 else resolved_target
+        resolved_base = (commit.get("parents") or [commit])[0]["sha"]
+        result = commit
     else:
-        resolved_base = _resolve_ref(base_ref)
-
-    # Checkout target commit so AST & test discovery inspect the target state
-    _run_git(["checkout", "--quiet", "--detach", resolved_target], cwd=dest_dir)
-
-    changes = _changed_files(dest_dir, resolved_base, resolved_target)
-    candidates, total_tests_discovered = _test_candidates(dest_dir, changes)
+        base = urllib.parse.quote(base_ref, safe="")
+        result = _read_repo(f"{prefix}/compare/{base}...{resolved_target}", token)
+        resolved_base = result["base_commit"]["sha"]
+        if len(result["files"]) >= 300:
+            raise HTTPException(413, "GitHub limits comparisons to 300 files. Choose a smaller comparison.")
+    changes = [dict(path=f["filename"], status={"added":"A","removed":"D","renamed":"R"}.get(f["status"],"M"),
+                    additions=f.get("additions",0), deletions=f.get("deletions",0))
+               for f in result["files"]]
+    tree = _read_repo(f"{prefix}/git/trees/{resolved_target}?recursive=1", token)
+    if tree.get("truncated"):
+        raise HTTPException(413, "GitHub truncated the file list. Choose a smaller repository.")
+    candidates, total_tests_discovered = _discover(tree["tree"], changes)
 
     additions = sum(c.get("additions", 0) for c in changes)
     deletions = sum(c.get("deletions", 0) for c in changes)
@@ -411,7 +405,7 @@ def analyze_github_repo(
             "changed_files_count": len(changed_paths),
             "lines_added": additions,
             "lines_deleted": deletions,
-            "static_import_overlap_pct": float(cand.get("confidence", 0)),
+            "static_import_overlap_pct": 0.0,
             "changed_module_paths": changed_paths[:50],
         }
         for cand in candidates
@@ -451,7 +445,7 @@ def analyze_github_repo(
         "linesAdded": additions,
         "linesDeleted": deletions,
         "totalTestsDiscovered": total_tests_discovered,
-        "selectedTestsCount": len(enriched_tests),
+        "selectedTestsCount": sum(bool(t["mlSelected"]) for t in enriched_tests),
         "candidateTests": enriched_tests,
         "defectRisk": {
             "modelUsed": risk_resp["model_used"],
