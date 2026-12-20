@@ -51,8 +51,8 @@ interface NavItem {
 
 const METHOD_LABEL: Record<UserSession['method'], string> = {
   password: 'Email & password',
-  sso: 'SAML single sign-on',
-  passkey: 'Passkey',
+  sso: 'Social sign-in',
+  passkey: 'Demo',
 }
 
 function initialsOf(name: string) {
@@ -94,7 +94,7 @@ export function AppShell({
       ],
     },
     {
-      heading: 'Repositories & Projects',
+      heading: 'Repositories',
       items: [
         {
           id: 'projects',
@@ -109,32 +109,32 @@ export function AppShell({
       ],
     },
     {
-      heading: 'Change Intelligence',
+      heading: 'Review',
       items: [
         {
           id: 'code-comparison',
-          label: 'Code Comparison',
+          label: 'Code changes',
           icon: FileDiff,
           badge: selectedChangeset.diffFiles.length,
           badgeTone: 'neutral',
         },
         {
           id: 'impact-analysis',
-          label: 'Impact Analysis',
+          label: 'Impact analysis',
           icon: Activity,
           badge: selectedChangeset.impactedEntities.length,
           badgeTone: 'neutral',
         },
         {
           id: 'dependency-graph',
-          label: 'Dependency Visualization',
+          label: 'Dependencies',
           icon: Network,
           badge: selectedChangeset.graphNodes.length,
           badgeTone: 'neutral',
         },
         {
           id: 'ai-risk',
-          label: 'AI Risk Assessment',
+          label: 'Risk assessment',
           icon: ShieldAlert,
           badge: selectedChangeset.overallRiskScore,
           badgeTone: selectedChangeset.overallRiskScore >= 70 ? 'error' : 'sage',
@@ -142,20 +142,20 @@ export function AppShell({
       ],
     },
     {
-      heading: 'Regression & Delivery',
+      heading: 'Testing',
       items: [
         {
           id: 'test-selection',
-          label: 'Regression Test Selection',
+          label: 'Test selection',
           icon: CheckSquare,
           badge: selectedTestCount,
           badgeTone: 'sage',
         },
         {
           id: 'test-results',
-          label: 'Test Execution Results',
+          label: 'Test results',
           icon: Terminal,
-          badge: isRunningTests ? 'RUN' : failedTestCount > 0 ? `${failedTestCount} FAIL` : 'PASS',
+          badge: isRunningTests ? 'RUN' : failedTestCount > 0 ? `${failedTestCount} FAIL` : undefined,
           badgeTone: isRunningTests ? 'sage' : failedTestCount > 0 ? 'error' : 'neutral',
         },
         {
@@ -224,30 +224,15 @@ export function AppShell({
         ))}
       </div>
 
-      <div className="mt-6 rounded-[6px] bg-[#0A0A0A] border border-[#1F1F1F] p-3 space-y-2 text-[#A0A0A0]">
-        <div className="flex items-center justify-between">
-          <span className="text-label-12-mono uppercase tracking-[0.05em] text-[#878787]">
-            Analysis Engine
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-label-12 font-medium text-[#22A06B]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#22A06B]" />
-            Active
-          </span>
-        </div>
-        <div className="text-label-13 font-medium text-[#EDEDED]">CodeSentra AST-RTS v4.2</div>
-        <div className="text-copy-13 leading-relaxed text-[#878787]">
-          Target: <span className="font-mono text-[12px] text-[#A0A0A0]">{selectedChangeset.repo}</span>
-        </div>
-        <div className="flex items-center justify-between border-t border-[#1F1F1F] pt-2 text-label-12-mono text-[#878787]">
-          <span>Index State</span>
-          <span className="text-[#0071F6]">SYNCHRONIZED</span>
-        </div>
+      <div className="mt-6 border-t border-line pt-4 px-2 text-xs text-muted break-words">
+        {user.method === 'passkey' ? 'Demo · Sample repository' : 'Current project'}
+        <p className="mt-2 text-ink">{selectedChangeset.repo}</p>
       </div>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-[#000000] text-[#EDEDED] flex flex-col font-sans">
+    <div className="workspace min-h-screen bg-[#000000] text-[#EDEDED] flex flex-col font-sans">
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-[#1F1F1F] bg-[#000000]/95 backdrop-blur-md">
         <div className="flex h-[56px] items-center justify-between gap-4 px-4 lg:px-6">
@@ -281,7 +266,7 @@ export function AppShell({
               <div className="flex items-center gap-2">
                 <span className="text-label-16 font-semibold tracking-tight text-[#EDEDED]">CodeSentra</span>
                 <span className="hidden sm:inline-block rounded-[4px] bg-[#111111] border border-[#2E2E2E] px-1.5 py-0.2 text-label-12-mono font-medium text-[#A0A0A0]">
-                  AI
+                  {user.method === "passkey" ? "Demo" : "Workspace"}
                 </span>
               </div>
             </button>
@@ -306,7 +291,7 @@ export function AppShell({
                     </span>
                   </div>
                 </div>
-                <RiskBadge level={selectedChangeset.overallRiskLevel} />
+                {!!selectedChangeset.diffFiles.length && <RiskBadge level={selectedChangeset.overallRiskLevel} />}
                 <ChevronDown className="h-3.5 w-3.5 text-[#878787]" />
               </button>
 
@@ -375,7 +360,7 @@ export function AppShell({
                 type="text"
                 value={globalQuery}
                 onChange={(e) => onGlobalQueryChange(e.target.value)}
-                placeholder="Filter symbols, tests..."
+                placeholder="Filter files and tests"
                 className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-1 pl-8 pr-2.5 text-copy-13 text-[#EDEDED] placeholder-[#666666] focus:border-[#EDEDED] focus:outline-none transition-colors"
               />
             </div>
@@ -408,7 +393,7 @@ export function AppShell({
             >
               <Play className="h-3 w-3 fill-current" />
               <span className="hidden sm:inline">
-                {isRunningTests ? 'Running Suite...' : `Run Selected (${selectedTestCount})`}
+                {isRunningTests ? 'Running Suite...' : `Preview run (${selectedTestCount})`}
               </span>
               <span className="sm:hidden">{isRunningTests ? 'Running' : selectedTestCount}</span>
             </PrimaryButton>
@@ -494,7 +479,7 @@ export function AppShell({
               ))}
             </select>
           </div>
-          <RiskBadge level={selectedChangeset.overallRiskLevel} score={selectedChangeset.overallRiskScore} />
+          {!!selectedChangeset.diffFiles.length && <RiskBadge level={selectedChangeset.overallRiskLevel} score={selectedChangeset.overallRiskScore} />}
         </div>
       </header>
 
@@ -538,3 +523,4 @@ export function AppShell({
     </div>
   )
 }
+

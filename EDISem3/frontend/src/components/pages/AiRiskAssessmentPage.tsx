@@ -52,10 +52,10 @@ export function AiRiskAssessmentPage({
   return (
     <div className="space-y-8">
       <SectionHeader
-        kicker={`Explainable ML Risk Scoring · ${changeset.prNumber}`}
-        title="AI Risk"
+        kicker={`Review · ${changeset.prNumber}`}
+        title="Risk"
         highlight="Assessment"
-        description="Quantify merge risk from complexity deltas, historical defect density, AST fan-out, and uncovered branch heuristics."
+        description="Review the risk score and open checks before merging."
         actions={
           <>
             <SecondaryButton size="sm" onClick={() => onNavigate('test-selection')}>
@@ -312,3 +312,4 @@ export function AiRiskAssessmentPage({
     </div>
   )
 }
+

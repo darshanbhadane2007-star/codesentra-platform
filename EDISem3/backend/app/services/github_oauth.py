@@ -43,7 +43,7 @@ _STATE_TTL_SECONDS = 600
 
 def _sign_state(subject: str) -> str:
     ts = str(int(time.time()))
-    payload = f"{subject}|{ts}"
+    payload = f"{subject}:{secrets.token_hex(16)}|{ts}"
     sig = hmac.new(
         settings.jwt_secret.encode("utf-8"),
         payload.encode("utf-8"),
@@ -70,7 +70,7 @@ def _verify_state(state: str) -> str:
         raise HTTPException(status_code=400, detail="Invalid OAuth state timestamp.") from exc
     if age < 0 or age > _STATE_TTL_SECONDS:
         raise HTTPException(status_code=400, detail="OAuth session expired. Please try connecting again.")
-    return subject
+    return subject.rsplit(":",1)[0]
 
 
 def _http_json(
@@ -125,9 +125,6 @@ def build_authorize_url(user_id: str | None = None) -> str:
 
 
 def _resolve_github_email(access_token: str, gh_user: dict[str, Any], login: str) -> str:
-    email = gh_user.get("email")
-    if isinstance(email, str) and "@" in email:
-        return email.strip().lower()
     try:
         emails = _http_json(f"{GITHUB_API_URL}/user/emails", token=access_token)
         if isinstance(emails, list):
@@ -139,7 +136,7 @@ def _resolve_github_email(access_token: str, gh_user: dict[str, Any], login: str
                     return str(item["email"]).strip().lower()
     except HTTPException:
         pass
-    return f"{login.lower()}@users.noreply.github.com"
+    raise HTTPException(403, "Verify an email on GitHub before signing in.")
 
 
 def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
@@ -171,9 +168,11 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
         display_name = str(gh_user.get("name") or login)
         org = str(gh_user.get("company") or "GitHub")
         with get_connection() as connection:
-            existing = connection.execute(
-                "SELECT id FROM users WHERE email = ?", (email,)
-            ).fetchone()
+            github_id = str(gh_user["id"])
+            connection.execute("CREATE TABLE IF NOT EXISTS github_accounts (github_id TEXT PRIMARY KEY, user_id TEXT UNIQUE REFERENCES users(id) ON DELETE CASCADE)")
+            existing = connection.execute("SELECT user_id AS id FROM github_accounts WHERE github_id=?", (github_id,)).fetchone()
+            if not existing and connection.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
+                raise HTTPException(409, "Email already registered. Use the original sign-in method.")
             if existing:
                 user_id = str(existing["id"])
             else:
@@ -182,6 +181,7 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
                     "INSERT INTO users (id, name, email, organization, password_hash) VALUES (?, ?, ?, ?, ?)",
                     (user_id, display_name, email, org, f"github-oauth:{secrets.token_hex(16)}"),
                 )
+                connection.execute("INSERT INTO github_accounts VALUES (?,?)",(github_id,user_id))
         auth_jwt = create_access_token(user_id)
     elif subject.startswith("connect:"):
         user_id = subject.split(":", 1)[1]
@@ -461,3 +461,4 @@ def analyze_github_repo(
         },
         "mlSummary": ml_meta,
     }
+

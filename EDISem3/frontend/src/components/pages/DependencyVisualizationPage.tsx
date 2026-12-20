@@ -88,10 +88,10 @@ export function DependencyVisualizationPage({
   return (
     <div className="space-y-8">
       <SectionHeader
-        kicker={`AST + Runtime Call Graph · ${changeset.prNumber}`}
+        kicker={`Dependencies · ${changeset.prNumber}`}
         title="Dependency"
         highlight="Visualization"
-        description="Explore interactive code-to-test blast radius topology across modified symbols, API boundaries, shared datastores, and selected regression suites."
+        description="Follow the links between changed files, callers and tests."
         actions={
           <SecondaryButton size="sm" onClick={() => onNavigate('test-selection')}>
             Open Test Selection <ArrowRight className="h-3.5 w-3.5" />
@@ -448,3 +448,4 @@ export function DependencyVisualizationPage({
     </div>
   )
 }
+

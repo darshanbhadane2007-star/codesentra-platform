@@ -90,10 +90,10 @@ export function CodeComparisonPage({
   return (
     <div className="space-y-8">
       <SectionHeader
-        kicker={`AST Diff Intelligence · ${changeset.prNumber}`}
+        kicker={`Files · ${changeset.prNumber}`}
         title="Code"
         highlight="Comparison"
-        description="Inspect line-level code mutations, modified AST symbol signatures, and AI semantic annotations linked directly to impacted regression tests."
+        description="Compare files and review changes line by line."
         actions={
           <div className="flex items-center gap-2 rounded-[12px] border border-line bg-paper p-1">
             <button
@@ -425,3 +425,4 @@ export function CodeComparisonPage({
     </div>
   )
 }
+

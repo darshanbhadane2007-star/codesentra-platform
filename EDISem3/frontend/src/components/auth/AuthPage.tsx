@@ -1,3 +1,4 @@
+import { startGitHubSignUpOrLogin } from '../../services/githubService'
 import React, { useState } from 'react'
 import {
   ArrowLeft,
@@ -92,6 +93,11 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
     }
   }
 
+  const [githubReady, setGithubReady] = useState<boolean | null>(null)
+  React.useEffect(() => {
+    apiRequest<{enabled:boolean}>('/auth/github/available')
+      .then(info => setGithubReady(info.enabled)).catch(() => setGithubReady(false))
+  }, [])
   const [pendingGoogle, setPendingGoogle] = useState('')
   const [linkPassword, setLinkPassword] = useState('')
   const googleButton = React.useRef<HTMLDivElement>(null)
@@ -206,12 +212,12 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
               </svg>
             </div>
             <h1 className="text-[22px] font-bold tracking-tight text-[#EDEDED] font-sans">
-              {isSignUp ? 'Create your CodeSentra AI workspace' : 'Sign in to your CodeSentra AI workspace'}
+              {isSignUp ? 'Create your workspace' : 'Sign in to CodeSentra'}
             </h1>
             <p className="text-[13.5px] leading-relaxed text-[#878787]">
               {isSignUp
-                ? 'Join your team and begin intelligent regression test selection.'
-                : 'Enter your credentials to access change impact analysis and test selection.'}
+                ? 'Import a repository and choose tests for your next change.'
+                : 'Open your projects and review changes.'}
             </p>
           </div>
 
@@ -231,6 +237,16 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           )}
 
           <div className="flex flex-col items-center gap-3">
+            <button type="button" disabled={!githubReady || isLoading}
+              onClick={async () => {
+                setIsLoading(true)
+                try { await startGitHubSignUpOrLogin() }
+                catch { setErrorMessage('GitHub could not connect. Try Google or email.'); setIsLoading(false) }
+              }}
+              className="flex items-center gap-2 justify-center h-10 w-full max-w-[400px] rounded border border-zinc-600 bg-zinc-900 text-sm text-white cursor-pointer disabled:cursor-default disabled:text-zinc-400">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+              Continue with GitHub {githubReady===false && <span className="text-xs">· Unavailable</span>}
+            </button>
             <div className="w-full flex justify-center text-sm text-zinc-400" ref={googleButton}>Loading Google sign-in…</div>
             {pendingGoogle && (
               <form className="grid gap-3 text-sm text-white" onSubmit={e => {
@@ -432,7 +448,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
       {/* Subtle Footer */}
       <div className="w-full max-w-7xl mx-auto px-6 py-6 text-center text-[12px] text-[#878787] border-t border-[#2E2E2E]/50">
-        Protected by CodeSentra Zero-Trust Architecture · SOC 2 Type II Compliant
+        CodeSentra · Repository analysis and test selection
       </div>
     </div>
   )

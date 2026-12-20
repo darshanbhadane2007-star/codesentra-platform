@@ -107,10 +107,10 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
   return (
     <div className="space-y-8">
       <SectionHeader
-        kicker="Engineering Intelligence & Audit"
+        kicker="Reports"
         title="Impact &amp; CI"
         highlight="Reports"
-        description="Measure cumulative CI compute savings, regression defect capture efficiency, and high-churn module hotspots across releases."
+        description="Compare test coverage and run times across changes."
         actions={
           <PrimaryButton size="sm" onClick={handleDownload}>
             {downloadedRecently ? (
@@ -414,3 +414,4 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
     </div>
   )
 }
+
