@@ -176,23 +176,10 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           className="inline-flex items-center gap-2 text-[13px] font-medium text-[#878787] hover:text-[#EDEDED] transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Public Website
+          Back to home
         </button>
 
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-[#111111] border border-[#2E2E2E] text-[#EDEDED]">
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
-              <path
-                d="M4 12h4l2.5-6 3.5 12 2.5-6H20"
-                stroke="currentColor"
-                strokeWidth="2.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <span className="text-[14px] font-bold text-[#EDEDED]">CodeSentra AI</span>
-        </div>
+        <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto shrink-0 w-36 sm:w-44" />
       </div>
 
       {/* Main Architectural Login Card (Hirael Login 01 Structure) */}
@@ -200,17 +187,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
         <div className="rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-8 shadow-2xl space-y-6">
           {/* Header & Typography (Strictly Roboto) */}
           <div className="space-y-2 text-center">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] bg-[#111111] border border-[#2E2E2E] text-[#EDEDED] mb-2 shadow-inner">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-                <path
-                  d="M4 12h4l2.5-6 3.5 12 2.5-6H20"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <img src="/mark.svg" alt="" width="56" height="56" className="mx-auto mb-4 rounded-xl" />
             <h1 className="text-[22px] font-bold tracking-tight text-[#EDEDED] font-sans">
               {isSignUp ? 'Create your workspace' : 'Sign in to CodeSentra'}
             </h1>

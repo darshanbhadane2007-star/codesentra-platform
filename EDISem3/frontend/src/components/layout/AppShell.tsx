@@ -252,23 +252,7 @@ export function AppShell({
               onClick={() => handleNavClick('dashboard')}
               className="flex items-center gap-2.5 text-left cursor-pointer select-none"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#111111] border border-[#2E2E2E]">
-                <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#EDEDED]" fill="none">
-                  <path
-                    d="M4 12h4l2.5-6 3.5 12 2.5-6H20"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-label-16 font-semibold tracking-tight text-[#EDEDED]">CodeSentra</span>
-                <span className="hidden sm:inline-block rounded-[4px] bg-[#111111] border border-[#2E2E2E] px-1.5 py-0.2 text-label-12-mono font-medium text-[#A0A0A0]">
-                  {user.method === "passkey" ? "Demo" : "Workspace"}
-                </span>
-              </div>
+              <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto shrink-0 w-[clamp(108px,34vw,158px)]" />
             </button>
 
             {/* Divider + PR Switcher */}
@@ -501,7 +485,7 @@ export function AppShell({
             />
             <aside className="relative z-10 w-[260px] max-w-[85vw] bg-[#000000] border-r border-[#1F1F1F] overflow-y-auto">
               <div className="flex items-center justify-between border-b border-[#1F1F1F] px-4 py-3">
-                <span className="text-label-14 font-semibold text-[#EDEDED]">CodeSentra AI</span>
+                <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto shrink-0 w-36" />
                 <button
                   type="button"
                   onClick={() => setMobileNavOpen(false)}
