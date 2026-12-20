@@ -31,7 +31,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [organization, setOrganization] = useState('')
-  const [agreedToTerms, setAgreedToTerms] = useState(true)
+  const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
@@ -91,10 +91,30 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
   }
 
   const [githubReady, setGithubReady] = useState<boolean | null>(null)
+  const [reloadProviders, retryProviders] = useState(0)
+  const [googleFailed, setGoogleFailed] = useState(false)
   React.useEffect(() => {
-    apiRequest<{enabled:boolean}>('/auth/github/available')
-      .then(info => setGithubReady(info.enabled)).catch(() => setGithubReady(false))
+    const reason = new URLSearchParams(window.location.search).get('github_error')
+    if (reason) {
+      const messages: Record<string, string> = {
+        cancelled: 'GitHub sign-in was cancelled. You can try again.',
+        existing: 'This email already has an account. Use the original sign-in method.',
+        verify: 'Verify your GitHub email before signing in.',
+      }
+      setErrorMessage(messages[reason] ?? 'GitHub sign-in failed. Please try again.')
+      window.history.replaceState(null, '', '/login')
+    }
   }, [])
+  React.useEffect(() => {
+    let active = true
+    const check = () => apiRequest<{enabled:boolean}>('/auth/github/available', {
+      cache: 'no-store', signal: AbortSignal.timeout(10000),
+    }).then(info => { if (active) setGithubReady(info.enabled === true) })
+      .catch(() => { if (active) setGithubReady(false) })
+    void check()
+    window.addEventListener('online', check)
+    return () => { active = false; window.removeEventListener('online', check) }
+  }, [reloadProviders])
   const [pendingGoogle, setPendingGoogle] = useState('')
   const [linkPassword, setLinkPassword] = useState('')
   const googleButton = React.useRef<HTMLDivElement>(null)
@@ -124,34 +144,58 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
   React.useEffect(() => {
     const el = googleButton.current
     if (!el) return
-    const render = () => {
-      const id = (window as any).google?.accounts?.id
-      if (!id) return
-      id.initialize({
-        client_id: '964529799745-6nbnil9ho0oo1kn1qba2lhe9fm3c2st0.apps.googleusercontent.com',
-        callback: ({ credential }: { credential: string }) => googleLogin.current(credential),
-      })
+    let timer = 0
+    let attempt = 0
+    let script: HTMLScriptElement | null = null
+    const detach = () => {
+      window.clearTimeout(timer)
+      script?.removeEventListener('load', render)
+      script?.removeEventListener('error', failed)
+    }
+    function failed() {
+      detach()
+      if (!el) return
+      script?.remove()
       el.replaceChildren()
-      id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'continue_with',
-        width: Math.min(400, el.clientWidth) })
+      if (++attempt < 2) {
+        el.textContent = 'Reconnecting to Google…'
+        timer = window.setTimeout(load, 1200)
+      } else setGoogleFailed(true)
     }
-    const failed = () => { el.textContent = 'Google unavailable. Use email below or reload.' }
-    let script = document.querySelector<HTMLScriptElement>('#google-identity')
-    if (!script) {
-      script = document.createElement('script')
-      script.id = 'google-identity'
-      script.src = 'https://accounts.google.com/gsi/client'
-      script.async = true
-      document.head.appendChild(script)
+    function render() {
+      if (!el) return
+      const id = (window as any).google?.accounts?.id
+      if (!id) return failed()
+      detach()
+      try {
+        id.initialize({
+          client_id: '964529799745-6nbnil9ho0oo1kn1qba2lhe9fm3c2st0.apps.googleusercontent.com',
+          callback: ({ credential }: { credential: string }) => googleLogin.current(credential),
+        })
+        el.replaceChildren()
+        id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'continue_with',
+          width: Math.min(400, el.clientWidth) })
+      } catch { failed() }
     }
-    script.addEventListener('load', render)
-    script.addEventListener('error', failed)
-    render()
-    return () => {
-      script.removeEventListener('load', render)
-      script.removeEventListener('error', failed)
+    function load() {
+      if (!el) return
+      setGoogleFailed(false)
+      if ((window as any).google?.accounts?.id) return render()
+      el.textContent = 'Loading Google sign-in…'
+      script = document.querySelector<HTMLScriptElement>('#google-identity') ?? document.createElement('script')
+      script.addEventListener('load', render)
+      script.addEventListener('error', failed)
+      timer = window.setTimeout(failed, 12000)
+      if (!script.isConnected) {
+        script.id = 'google-identity'
+        script.src = 'https://accounts.google.com/gsi/client'
+        script.async = true
+        document.head.appendChild(script)
+      }
     }
-  }, [])
+    load()
+    return detach
+  }, [reloadProviders])
 
   return (
     <div className="min-h-screen w-full bg-[#000000] text-[#A0A0A0] font-sans flex flex-col justify-between selection:bg-white/20 selection:text-white">
@@ -197,6 +241,11 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             <button type="button" disabled={!githubReady || isLoading}
               onClick={async () => {
                 setIsLoading(true)
+                if (isSignUp && !agreedToTerms) {
+                  setIsLoading(false)
+                  setErrorMessage('Please accept the Terms of Service first.')
+                  return
+                }
                 try { await startGitHubSignUpOrLogin() }
                 catch { setErrorMessage('GitHub could not connect. Try Google or email.'); setIsLoading(false) }
               }}
@@ -204,7 +253,11 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
               Continue with GitHub {githubReady===false && <span className="text-xs">· Unavailable</span>}
             </button>
-            <div className="w-full flex justify-center text-sm text-zinc-400" ref={googleButton}>Loading Google sign-in…</div>
+            <div className="w-full flex justify-center text-sm text-zinc-400" ref={googleButton} />
+            {googleFailed && <div role="status" className="text-sm text-center">
+              Google could not load. <button type="button" className="underline text-white"
+                onClick={() => retryProviders(v => v + 1)}>Retry Google</button>
+            </div>}
             {pendingGoogle && (
               <form className="grid gap-3 text-sm text-white" onSubmit={e => {
                 e.preventDefault()
