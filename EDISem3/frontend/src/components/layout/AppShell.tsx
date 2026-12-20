@@ -454,11 +454,11 @@ export function AppShell({
               aria-label="Select Pull Request"
               value={selectedChangeset.id}
               onChange={(e) => onSelectChangeset(e.target.value)}
-              className="bg-transparent text-label-13 font-semibold text-[#EDEDED] focus:outline-none truncate"
+              className="min-w-0 max-w-[42vw] bg-transparent text-label-13 font-semibold text-[#EDEDED] focus:outline-none truncate"
             >
               {changesets.map((cs) => (
                 <option key={cs.id} value={cs.id} className="bg-[#000000] text-[#EDEDED]">
-                  {cs.prNumber} — {cs.branch}
+                  {cs.prNumber}
                 </option>
               ))}
             </select>
