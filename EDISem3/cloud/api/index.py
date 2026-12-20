@@ -1,5 +1,5 @@
-import os, asyncio
-from store import active_store as store
+import os, asyncio, json, time, uuid
+from store import active_store as store, ConcurrentUpdate
 os.environ.update(GITHUB_REDIRECT_URI='https://codesentra-darshan.vercel.app/api/auth/github/callback',GITHUB_SCOPES='read:user user:email',DATABASE_PATH=str(store.path), ARCHIVE_DIR=str(store.root/'uploads'),MAX_ARCHIVE_BYTES='3000000',CORS_ORIGINS='https://codesentra-darshan.vercel.app',FRONTEND_URL='https://codesentra-darshan.vercel.app',LOCAL_REPOSITORY_ROOTS=str(store.root/'disabled'))
 assert len(os.environ['JWT_SECRET'])>=32
 from app.main import app
@@ -9,7 +9,29 @@ lock=asyncio.Lock()
 
 @app.middleware('http')
 async def state(request, call_next):
-    if int(request.headers.get('content-length') or 0)>3200000:
+    started = time.monotonic()
+    request_id = uuid.uuid4().hex
+    try:
+        result = await dispatch(request, call_next)
+    except ConcurrentUpdate:
+        result = JSONResponse({'detail':'Data changed in another session. Refresh and check your changes before retrying.'},409)
+    except Exception as exc:
+        print(json.dumps(dict(event='request_failed', request_id=request_id, error=type(exc).__name__)))
+        result = JSONResponse({'detail':'Service temporarily unavailable. Refresh before retrying.'},503)
+    elapsed = round((time.monotonic() - started) * 1000, 1)
+    result.headers.update({'Cache-Control':'private, no-store','X-Request-ID': request_id,
+                           'Server-Timing': f'app;dur={elapsed}'})
+    route = getattr(request.scope.get('route'), 'path', 'middleware')
+    print(json.dumps(dict(event='request', request_id=request_id, route=route,
+                          method=request.method, status=result.status_code, duration_ms=elapsed)))
+    return result
+
+
+async def dispatch(request, call_next):
+    length = request.headers.get('content-length', '0')
+    if not length.isascii() or not length.isdigit() or len(length)>18:
+        return JSONResponse({'detail':'Invalid content length.'},400)
+    if int(length)>3200000:
         return JSONResponse({'detail':'3 MB maximum upload'},413)
     path=request.url.path
     if '/local-git' in path:
@@ -19,14 +41,13 @@ async def state(request, call_next):
     if path.startswith('/api/auth/github') and not (os.getenv('GITHUB_CLIENT_ID') and os.getenv('GITHUB_CLIENT_SECRET')):
         return JSONResponse({'detail':'GitHub OAuth has not been configured. Use email and password.'},503)
     async with lock:
-        try:
-            await asyncio.to_thread(store.load)
-            initialize_database()
-            result=await call_next(request)
-            if result.status_code<400 and ((request.method!='GET' and path!='/api/github/analyze' and not path.startswith('/api/ml/')) or path.endswith('/callback')):
-                await asyncio.to_thread(store.save)
-            result.headers['Cache-Control']='no-store'
-            return result
-        except Exception as e:
-            print('API issue:',type(e).__name__)
-            return JSONResponse({'detail':'Service temporarily unavailable. Refresh before retrying.'},503)
+        await asyncio.to_thread(store.load)
+        await asyncio.to_thread(initialize_database)
+        result=await call_next(request)
+        if result.status_code < 400 and (
+            (request.method in {'POST','PUT','PATCH','DELETE'}
+             and path != '/api/github/analyze' and not path.startswith('/api/ml/'))
+            or path.endswith('/callback')
+        ):
+            await asyncio.to_thread(store.save)
+        return result

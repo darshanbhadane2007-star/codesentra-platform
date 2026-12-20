@@ -27,6 +27,7 @@ function readStoredSession(): UserSession | null {
     const raw = window.localStorage.getItem(SESSION_KEY) ?? window.sessionStorage.getItem(SESSION_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<UserSession>
+    if (parsed.method !== 'passkey' && (typeof parsed.accessToken !== 'string' || !parsed.accessToken)) return null
     if (typeof parsed.name !== 'string' || typeof parsed.email !== 'string') return null
     return {
       name: parsed.name,
@@ -110,9 +111,9 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
     commitSha: project.metadata?.commitSha || '—',
     author: project.userId.split('@')[0] || 'developer',
     authorRole: 'Integration Contributor',
-    timestamp: 'Just now',
+    timestamp: new Date(project.createdAt).toLocaleDateString(),
     repo: project.repoUrl ? project.repoUrl.replace(/^https?:\/\/github\.com\//, '') : project.name,
-    aiSummary: `Differential analysis for ${project.name} comparing baseline ${project.baseRef} to ${project.targetRef}. AST parser indexed ${project.filesCount || 8} files across ${project.language}.`,
+    aiSummary: `Differential analysis for ${project.name} comparing baseline ${project.baseRef} to ${project.targetRef}. No comparison results have been saved.`,
     tests: [], diffFiles: [], totalRepoTests: 0, overallRiskScore: 0,
     overallRiskLevel: 'low',
   }
@@ -130,12 +131,14 @@ export default function App() {
     return null
   })
   // Signed-out visitors start on the cinematic landing page, then pick Log in or Sign up.
-  const [authView, setAuthView] = useState<'landing' | AuthMode>(window.location.pathname === '/login' ? 'sign-in' : 'landing')
+  const [authView, setAuthView] = useState<'landing' | AuthMode>(window.location.pathname === '/signup' ? 'sign-up' : ['/login','/workspace'].includes(window.location.pathname) ? 'sign-in' : 'landing')
   const [activePage, setActivePage] = useState<PageId>(() =>
     typeof window !== 'undefined' && window.location.search.includes('github_connected=1')
       ? 'import-project'
       : 'dashboard'
   )
+  const [projectError, setProjectError] = useState('')
+  const [attempt, retry] = useState(0)
   const [allChangesets, setAllChangesets] = useState<ChangesetAnalysis[]>([])
   const [selectedChangesetId, setSelectedChangesetId] = useState<string>('')
   const [threshold, setThreshold] = useState<number>(0.72)
@@ -180,6 +183,8 @@ export default function App() {
         }
         window.localStorage.setItem(SESSION_KEY, JSON.stringify(realSession))
         setActivePage('import-project')
+        window.sessionStorage.removeItem(SESSION_KEY)
+        window.history.replaceState(null, '', '/workspace')
         setSession(realSession)
       })
       .catch(() => {
@@ -192,6 +197,7 @@ export default function App() {
 
   // Load real saved projects from backend whenever user signs in (no static mock data for real users)
   useEffect(() => {
+    setProjectError('')
     if (!session) {
       setAllChangesets([])
       setSelectedChangesetId('')
@@ -205,7 +211,11 @@ export default function App() {
     }
     let active = true
     listProjectRecords(session.email).then((res) => {
-      if (!active || !res.success) return
+      if (!active) return
+      if (!res.success) {
+        setProjectError(res.error || 'Project list unavailable.')
+        return
+      }
       const mapped = res.data.map(projectToChangeset)
       setAllChangesets(mapped)
       if (mapped.length > 0) {
@@ -217,7 +227,7 @@ export default function App() {
     return () => {
       active = false
     }
-  }, [session?.email, session?.accessToken])
+  }, [session?.email, session?.accessToken, attempt])
 
   const emptyChangeset: ChangesetAnalysis = useMemo(
     () => ({
@@ -355,6 +365,9 @@ export default function App() {
       timerRef.current = null
     }
     setIsRunningTests(false)
+    setGlobalQuery('')
+    setManualOverrides({})
+    setCompletedMitigations({})
     setRunProgressPct(100)
     window.history.replaceState(null, '', '/')
     setAuthView('landing')
@@ -362,7 +375,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    const expired = () => { handleSignOut(); setAuthView('sign-in') }
+    const expired = () => { handleSignOut(); window.history.replaceState(null, '', '/login'); setAuthView('sign-in') }
     window.addEventListener('session-expired', expired)
     return () => window.removeEventListener('session-expired', expired)
   }, [])
@@ -371,7 +384,10 @@ export default function App() {
     if (authView === 'landing') {
       return (
         <LandingPage
-          onAuth={setAuthView}
+          onAuth={mode => {
+            window.history.replaceState(null, '', mode === 'sign-up' ? '/signup' : '/login')
+            setAuthView(mode)
+          }}
           onExploreDemo={() => {
             const demoUser: UserSession = {
               name: 'Elena Vance',
@@ -389,7 +405,7 @@ export default function App() {
         key={authView}
         initialMode={authView}
         onAuthenticated={handleAuthenticated}
-        onBack={() => setAuthView('landing')}
+        onBack={() => { window.history.replaceState(null, '', '/'); setAuthView('landing') }}
       />
     )
   }
@@ -401,7 +417,7 @@ export default function App() {
     <AppShell
       user={session}
       onSignOut={handleSignOut}
-      onViewLanding={() => setSession(null)}
+      onViewLanding={() => { window.history.replaceState(null, '', '/'); setAuthView('landing'); setSession(null) }}
       activePage={activePage}
       onNavigate={setActivePage}
       changesets={allChangesets}
@@ -414,6 +430,13 @@ export default function App() {
       globalQuery={globalQuery}
       onGlobalQueryChange={setGlobalQuery}
     >
+      {projectError && (
+        <section role="alert" className="mb-5 border border-line p-4">
+          <h2>Could not load your projects</h2>
+          <p className="my-2 text-sm">{projectError}</p>
+          <button className="underline" onClick={() => retry(value => value + 1)}>Try again</button>
+        </section>
+      )}
       {session.method !== 'passkey' && selectedChangeset.analysis && ['code-comparison','test-selection','ai-risk','reports'].includes(activePage) ?
         <RepositoryReview project={selectedChangeset} page={activePage} chosen={selectedTests}
           query={globalQuery} threshold={threshold} setThreshold={setThreshold} toggle={handleToggleManualOverride}

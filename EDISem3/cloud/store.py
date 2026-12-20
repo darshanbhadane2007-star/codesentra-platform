@@ -2,6 +2,9 @@
 import os, re, requests, tempfile
 from pathlib import Path
 
+class ConcurrentUpdate(RuntimeError):
+    """Another request committed first. Reload before making changes."""
+
 class Snapshot:
     def __init__(self):
         self.root = Path(tempfile.mkdtemp())
@@ -42,9 +45,11 @@ class Snapshot:
             canonical=meta.json()['etag']
             current=requests.get(self.base+key+'?cache=0',headers=self.auth,timeout=12)
             if current.status_code!=200 or current.content!=self.before:
-                raise RuntimeError('Concurrent update')
+                raise ConcurrentUpdate('Concurrent update')
             headers['x-if-match']=canonical
             r=requests.put('https://vercel.com/api/blob/',params={'pathname':key},headers=headers,data=data,timeout=20,allow_redirects=False)
+        if r.status_code in (409,412) and key == self.key:
+            raise ConcurrentUpdate('Concurrent update')
         if r.status_code not in (200,201):raise RuntimeError('Storage write declined: '+str(r.status_code))
 
     def save(self):

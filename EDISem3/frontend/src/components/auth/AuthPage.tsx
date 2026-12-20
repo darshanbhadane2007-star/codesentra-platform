@@ -12,7 +12,6 @@ import {
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
   User,
 } from 'lucide-react'
 import type { AuthMode, UserSession } from '../../types/auth'
@@ -37,14 +36,12 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
   const [rememberMe, setRememberMe] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   const isSignUp = mode === 'sign-up'
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage(null)
-    setSuccessMessage(null)
 
     const trimmedEmail = email.trim().toLowerCase()
 
@@ -156,16 +153,6 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
     }
   }, [])
 
-  const handleForgotPassword = () => {
-    const trimmedEmail = email.trim()
-    if (!trimmedEmail || !EMAIL_RE.test(trimmedEmail)) {
-      setErrorMessage('Enter your work email above to receive a password reset link.')
-      return
-    }
-    setErrorMessage(null)
-    setSuccessMessage(`Password reset instructions have been sent to ${trimmedEmail}.`)
-  }
-
   return (
     <div className="min-h-screen w-full bg-[#000000] text-[#A0A0A0] font-sans flex flex-col justify-between selection:bg-white/20 selection:text-white">
       {/* Top Bar with Back Navigation */}
@@ -198,18 +185,11 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             </p>
           </div>
 
-          {/* Error & Success Feedback */}
+          {/* Authentication feedback */}
           {errorMessage && (
-            <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3 text-[12.5px] text-[#DC5555] flex items-start gap-2">
+            <div role="alert" className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3 text-[12.5px] text-[#DC5555] flex items-start gap-2">
               <CircleAlert className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {successMessage && (
-            <div className="rounded-[6px] border border-[#22A06B]/30 bg-[#22A06B]/10 p-3 text-[12.5px] text-[#22A06B] flex items-start gap-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{successMessage}</span>
             </div>
           )}
 
@@ -310,15 +290,6 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <label className="block text-[13px] font-medium text-[#A0A0A0]">
                   Password
                 </label>
-                {!isSignUp && (
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    className="text-[12px] font-medium text-[#EDEDED] hover:underline transition-colors cursor-pointer"
-                  >
-                    Forgot password?
-                  </button>
-                )}
               </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
@@ -396,7 +367,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <button
                   type="button"
                   onClick={() => {
-                    setMode('sign-in')
+                    window.history.replaceState(null, '', '/login'); setMode('sign-in')
                     setErrorMessage(null)
                   }}
                   className="font-medium text-[#EDEDED] hover:underline cursor-pointer"
@@ -410,7 +381,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <button
                   type="button"
                   onClick={() => {
-                    setMode('sign-up')
+                    window.history.replaceState(null, '', '/signup'); setMode('sign-up')
                     setErrorMessage(null)
                   }}
                   className="font-medium text-[#EDEDED] hover:underline cursor-pointer"

@@ -21,12 +21,15 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
   let response: Response
   try {
-    response = await fetch(`/api${path}`, { ...init, headers })
-  } catch {
+    response = await fetch(`/api${path}`, { ...init, headers, signal: init.signal ?? AbortSignal.timeout(50000) })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new Error('Request timed out. Refresh to check for saved changes before retrying.')
+    }
     throw new Error('Could not reach the backend. Check your connection and try again.')
   }
   if (!response.ok) {
-    if (response.status === 401 && path === '/projects' && token && getApiToken() === token) {
+    if (response.status === 401 && !['/auth/login', '/auth/signup', '/auth/google'].includes(path) && token && getApiToken() === token) {
       window.dispatchEvent(new Event('session-expired'))
     }
     const payload = await response.json().catch(() => null)
