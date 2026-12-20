@@ -133,7 +133,7 @@ export default function App() {
     return null
   })
   // Signed-out visitors start on the cinematic landing page, then pick Log in or Sign up.
-  const [authView, setAuthView] = useState<'landing' | AuthMode>('landing')
+  const [authView, setAuthView] = useState<'landing' | AuthMode>(window.location.pathname === '/login' ? 'sign-in' : 'landing')
   const [activePage, setActivePage] = useState<PageId>(() =>
     typeof window !== 'undefined' && window.location.search.includes('github_connected=1')
       ? 'import-project'
@@ -491,3 +491,4 @@ export default function App() {
     </AppShell>
   )
 }
+

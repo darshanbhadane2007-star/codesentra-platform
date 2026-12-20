@@ -1,3 +1,4 @@
+from app.api.routes import google_login
 from fastapi import APIRouter, status
 
 from app.api.dependencies import CurrentUser
@@ -6,6 +7,7 @@ from app.services.auth import AuthService
 
 
 router = APIRouter()
+router.include_router(google_login.router)
 service = AuthService()
 
 
@@ -22,3 +24,4 @@ def sign_in(payload: LoginRequest) -> AuthResponse:
 @router.get("/me", response_model=UserProfile)
 def get_me(user: CurrentUser) -> UserProfile:
     return UserProfile(**user)
+
