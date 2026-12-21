@@ -13,7 +13,7 @@ concurrency:
 jobs:
   advise:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,3 +34,63 @@ jobs:
           path: ${{ runner.temp }}/codesentra-plan.json
           retention-days: 7
           if-no-files-found: error
+      - name: Restore coverage for the exact base revision
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/prior/links.json
+          key: coverage-map-v1-${{ github.event.pull_request.base.sha || github.event.before }}
+      - name: Build disposable test image
+        run: |
+          docker build -t advisor-ci - <<'DOCKER'
+          FROM python:3.12-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+          RUN pip install --no-cache-dir 'fastapi>=0.115,<0.120' python-multipart email-validator python-dotenv 'PyJWT[crypto]>=2.10.1,<3' pytest pytest-cov httpx requests
+          DOCKER
+      - name: Execute priority tests then all remaining backend tests
+        env:
+          REV: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          mkdir -p "$RUNNER_TEMP/prior" "$RUNNER_TEMP/outcomes"
+          cp "$RUNNER_TEMP/codesentra-plan.json" "$work/plan.json"
+          cp tools/verify_plan.py "$work/"
+          echo '{}' > "$work/prior.json"
+          if [ -f "$RUNNER_TEMP/prior/links.json" ]; then cp "$RUNNER_TEMP/prior/links.json" "$work/prior.json"; fi
+          git archive "$REV" EDISem3/backend/app EDISem3/backend/tests EDISem3/ml/codesentra_ml > "$work/src.tar"
+          volume=$(docker volume create)
+          trap 'docker volume rm "$volume" >/dev/null' EXIT
+          docker run --rm --network none -v "$volume:/reports" advisor-ci chown 65534:65534 /reports
+          rc=0
+          tar -C "$work" -cf - src.tar plan.json prior.json verify_plan.py | timeout 220 docker run --rm -i --network none --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --read-only --memory 1g --cpus 2 --pids-limit 128 --tmpfs /tmp:rw,nosuid,nodev,size=512m -e HOME=/tmp -v "$volume:/reports" advisor-ci sh -ec '
+            cd /tmp && tar xf - && tar xf src.tar
+            cp verify_plan.py plan.json prior.json EDISem3/backend/
+            cd EDISem3/backend
+            python verify_plan.py
+          ' || rc=$?
+          for file in execution.json junit.xml links.json; do
+            if [ "$file" = links.json ] && [ "$rc" != 0 ]; then continue; fi
+            docker run --rm --network none --user 65534:65534 --cap-drop ALL -v "$volume:/reports:ro" advisor-ci sh -ec 'test -f "/reports/$1" && test ! -L "/reports/$1" && cat "/reports/$1"' sh "$file" > "$RUNNER_TEMP/outcomes/$file"
+          done
+          python3 -I - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import os,json,pathlib
+          r=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"outcomes/execution.json").read_text())
+          print("## Backend execution")
+          for key in ("total","prioritized","passed","failed","skipped","missed","seconds"):
+              print(f"- {key.capitalize()} — {float(r[key]):g}")
+          print("- Failure recall —", "unavailable" if r["recall"] is None else f"{float(r['recall']):.1%}")
+          print("- Used prior coverage —",bool(r["base_coverage_used"]))
+          PY
+          if [ "$rc" = 0 ]; then cp "$RUNNER_TEMP/outcomes/links.json" "$RUNNER_TEMP/prior/"; fi
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: codesentra-execution
+          path: ${{ runner.temp }}/outcomes/
+          retention-days: 7
+      - uses: actions/cache/save@v4
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/deploy/cloud'
+        with:
+          key: coverage-map-v1-${{ github.sha }}
+          path: ${{ runner.temp }}/prior/links.json
