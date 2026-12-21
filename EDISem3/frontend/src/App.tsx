@@ -5,21 +5,20 @@ import { LandingPage } from './components/landing/LandingPage'
 import { AppShell } from './components/layout/AppShell'
 import { AiRiskAssessmentPage } from './components/pages/AiRiskAssessmentPage'
 import { CodeComparisonPage } from './components/pages/CodeComparisonPage'
-import { DashboardPage } from './components/pages/DashboardPage'
 import { DependencyVisualizationPage } from './components/pages/DependencyVisualizationPage'
 import { ImpactAnalysisPage } from './components/pages/ImpactAnalysisPage'
 import { RegressionTestSelectionPage } from './components/pages/RegressionTestSelectionPage'
 import { ReportsPage } from './components/pages/ReportsPage'
-import { TestExecutionResultsPage } from './components/pages/TestExecutionResultsPage'
-import { ImportProjectPage } from './components/projects/ImportProjectPage'
 import { ProjectsPage } from './components/projects/ProjectsPage'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
-import { apiRequest } from './services/backend'
+import { ApiError, apiRequest } from './services/backend'
 import { listProjectRecords } from './services/backendStore'
 import type { ChangesetAnalysis, PageId } from './types/analysis'
 import type { AuthMode, UserSession } from './types/auth'
 import type { ProjectRecord } from './types/project'
 
+const DashboardPage = React.lazy(() => import('./components/pages/DashboardPage').then(m => ({default: m.DashboardPage})))
+const ImportProjectPage = React.lazy(() => import('./components/projects/ImportProjectPage').then(m => ({default: m.ImportProjectPage})))
 const SESSION_KEY = 's7.pulse.session'
 
 function readStoredSession(): UserSession | null {
@@ -53,12 +52,12 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
       additions: f.additions || 0,
       deletions: f.deletions || 0,
       riskLevel: analysis.defectRisk?.riskLevel || 'medium',
-      riskScore: Math.round((analysis.defectRisk?.riskScore || 0.5) * 100),
+      riskScore: Math.round((analysis.defectRisk?.riskScore ?? 0.5) * 100),
       symbols: [],
       lines: [],
     }))
 
-    const tests = (analysis.candidateTests || []).slice(0, 100).map((t: any, idx: number) => {
+    const tests = (analysis.candidateTests || []).map((t: any, idx: number) => {
       const mlPct = typeof t.mlScore === 'number' ? Math.round(t.mlScore * 100) : null
       const conf = mlPct !== null ? Math.max(mlPct, t.confidence || 0) : (t.confidence || 0)
       return {
@@ -82,6 +81,7 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
       ...CHANGESETS[0], impactedEntities: [], graphNodes: [], graphEdges: [], mitigations: [], riskFactors: [], riskHistory: [],
       analysis,
       id: project.id,
+      repositoryUrl: ['github_oauth','github_url'].includes(project.sourceType) ? project.repoUrl : undefined,
       prNumber: project.metadata?.prNumber ? `PR #${project.metadata.prNumber}` : `${project.baseRef}..${project.targetRef}`,
       title: `ML Impact Analysis: ${project.name}`,
       branch: project.targetRef || 'HEAD',
@@ -104,6 +104,7 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
   return {
     ...CHANGESETS[0], impactedEntities: [], graphNodes: [], graphEdges: [], mitigations: [], riskFactors: [], riskHistory: [],
     id: project.id,
+    repositoryUrl: ['github_oauth','github_url'].includes(project.sourceType) ? project.repoUrl : undefined,
     prNumber: project.metadata?.prNumber ? `PR #${project.metadata.prNumber}` : project.name,
     title: `Diff comparison: ${project.baseRef} ... ${project.targetRef}`,
     branch: project.targetRef || 'feature/update',
@@ -146,54 +147,73 @@ export default function App() {
   const [completedMitigations, setCompletedMitigations] = useState<Record<string, boolean>>({})
   const [globalQuery, setGlobalQuery] = useState('')
 
-  const [isRunningTests, setIsRunningTests] = useState(false)
-  const [runProgressPct, setRunProgressPct] = useState(100)
-  const [runCount, setRunCount] = useState(1)
-  const timerRef = useRef<number | null>(null)
-
-  // Complete GitHub OAuth Sign-Up / Sign-In redirect (#github_auth=<jwt>)
+  const isRunningTests = false
+  // Only accept a callback initiated in this tab. Validate before persisting.
+  const restoring = useRef(false)
+  const authGeneration = useRef(0)
   useEffect(() => {
-    const hash = window.location.hash
-    if (!hash.includes('github_auth=')) return
-    const params = new URLSearchParams(hash.replace(/^#/, ''))
-    const token = params.get('github_auth')
+    const token = new URLSearchParams(location.hash.slice(1)).get('github_auth')
     if (!token) return
-
-    window.history.replaceState(null, '', window.location.pathname + window.location.search)
-    const tempSession: UserSession = {
-      name: 'GitHub User',
-      email: 'github@users.noreply.github.com',
-      organization: 'GitHub',
-      method: 'sso',
-      accessToken: token,
-    }
+    history.replaceState(null, '', location.pathname + location.search)
+    let remember: string | null = null
     try {
-      window.localStorage.setItem(SESSION_KEY, JSON.stringify(tempSession))
-    } catch {
-      // ignore
-    }
-    apiRequest<{ name: string; email: string; organization: string }>('/auth/me')
-      .then((me) => {
-        const realSession: UserSession = {
-          name: me.name,
-          email: me.email,
-          organization: me.organization || 'GitHub',
-          method: 'sso',
-          accessToken: token,
-        }
-        window.localStorage.setItem(SESSION_KEY, JSON.stringify(realSession))
+      remember = sessionStorage.getItem('codesentra.github.remember')
+      sessionStorage.removeItem('codesentra.github.remember')
+    } catch { return }
+    if (remember === null) return
+    const generation = ++authGeneration.current
+    void (async () => {
+      try {
+        const response = await fetch('/api/auth/me', {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store', signal: AbortSignal.timeout(15000),
+        })
+        if (!response.ok) throw new Error()
+        const me = await response.json()
+        if (!me.email || !me.name) throw new Error()
+        if (generation !== authGeneration.current) return
+        handleAuthenticated({ name: me.name, email: me.email, organization: me.organization || '',
+          method: 'sso', accessToken: token }, remember === 'true')
         setActivePage('import-project')
-        window.sessionStorage.removeItem(SESSION_KEY)
-        window.history.replaceState(null, '', '/workspace')
-        setSession(realSession)
-      })
-      .catch(() => {
-        setActivePage('import-project')
-        window.localStorage.removeItem(SESSION_KEY)
-        setSession(null)
-        setAuthView('sign-in')
-      })
+      } catch {
+        if (generation === authGeneration.current) location.replace('/login?github_error=failed')
+      }
+    })()
   }, [])
+
+  // Keep the video homepage available. Resume only on a sign-in request.
+  const resumeLogin = async () => {
+    if (restoring.current) return
+    const saved = readStoredSession()
+    if (!saved?.accessToken || saved.method === 'passkey') return
+    const generation = ++authGeneration.current
+    restoring.current = true
+    try {
+      const me = await apiRequest<Pick<UserSession, 'name' | 'email' | 'organization'>>('/auth/me')
+      if (generation !== authGeneration.current || readStoredSession()?.accessToken !== saved.accessToken) return
+      handleAuthenticated({ ...saved, name: me.name, email: me.email, organization: me.organization },
+        localStorage.getItem(SESSION_KEY) !== null)
+    } catch (error) {
+      // The API client handles expired tokens. Keep stored credentials on network failures.
+      if (error instanceof ApiError && error.status === 401) setAuthView('sign-in')
+    } finally {
+      restoring.current = false
+    }
+  }
+
+  useEffect(() => {
+    if (authView === 'sign-in' && !session && !new URLSearchParams(location.search).has('github_error')) {
+      void resumeLogin()
+    }
+    const sync = (event: StorageEvent) => {
+      if (event.key !== SESSION_KEY && event.key !== null) return
+      if (session?.accessToken && readStoredSession()?.accessToken !== session.accessToken) {
+        location.replace('/workspace')
+      }
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [authView, session])
 
   // Load real saved projects from backend whenever user signs in (no static mock data for real users)
   useEffect(() => {
@@ -264,12 +284,6 @@ export default function App() {
     setSelectedChangesetId(id)
     setThreshold(next.recommendedThreshold)
     setManualOverrides({})
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-    setIsRunningTests(false)
-    setRunProgressPct(100)
   }
 
   const handleProjectImported = (project: ProjectRecord) => {
@@ -289,9 +303,10 @@ export default function App() {
   }
 
   const selectedTests = useMemo(() => {
+    const fallback = !!selectedChangeset.analysis && !selectedChangeset.tests.some(t => t.confidence >= threshold)
     return selectedChangeset.tests.filter((t) => {
       if (manualOverrides[t.id] !== undefined) return manualOverrides[t.id]
-      return t.confidence >= threshold
+      return fallback || t.confidence >= threshold
     })
   }, [selectedChangeset, threshold, manualOverrides])
 
@@ -313,33 +328,10 @@ export default function App() {
     }))
   }
 
-  const handleRunSelectedTests = () => {
-    if (selectedTests.length === 0) return
-    if (timerRef.current) window.clearInterval(timerRef.current)
-    setActivePage('test-results')
-    setIsRunningTests(true)
-    setRunProgressPct(8)
-    setRunCount((c) => c + 1)
-
-    let current = 8
-    timerRef.current = window.setInterval(() => {
-      current = Math.min(100, current + 18)
-      setRunProgressPct(current)
-      if (current >= 100) {
-        if (timerRef.current) window.clearInterval(timerRef.current)
-        timerRef.current = null
-        setIsRunningTests(false)
-      }
-    }, 260)
-  }
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current)
-    }
-  }, [])
+  const handleRunSelectedTests = () => setActivePage(session?.method === 'passkey' ? 'test-selection' : 'test-results')
 
   const handleAuthenticated = (next: UserSession, remember: boolean) => {
+    authGeneration.current++
     try {
       const target = remember ? window.localStorage : window.sessionStorage
       const other = remember ? window.sessionStorage : window.localStorage
@@ -353,29 +345,32 @@ export default function App() {
     setSession(next)
   }
 
-  const handleSignOut = () => {
+  const handleSignOut = (revoke = true) => {
+    if (revoke && session?.accessToken) {
+      void fetch('/api/auth/logout', {method:'POST', keepalive:true,
+        headers:{Authorization:'Bearer '+session.accessToken}})
+        .then(r=>{if(!r.ok && r.status!==401) throw Error()})
+        .catch(()=>window.alert('Signed out on this device. Server revocation could not be confirmed.'))
+    }
+    setAllChangesets([])
+    setSelectedChangesetId('')
+    authGeneration.current++
     try {
       window.localStorage.removeItem(SESSION_KEY)
       window.sessionStorage.removeItem(SESSION_KEY)
     } catch {
       // ignore
     }
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-    setIsRunningTests(false)
     setGlobalQuery('')
     setManualOverrides({})
     setCompletedMitigations({})
-    setRunProgressPct(100)
     window.history.replaceState(null, '', '/')
     setAuthView('landing')
     setSession(null)
   }
 
   useEffect(() => {
-    const expired = () => { handleSignOut(); window.history.replaceState(null, '', '/login'); setAuthView('sign-in') }
+    const expired = () => { handleSignOut(false); window.history.replaceState(null, '', '/login'); setAuthView('sign-in') }
     window.addEventListener('session-expired', expired)
     return () => window.removeEventListener('session-expired', expired)
   }, [])
@@ -405,7 +400,7 @@ export default function App() {
         key={authView}
         initialMode={authView}
         onAuthenticated={handleAuthenticated}
-        onBack={() => { window.history.replaceState(null, '', '/'); setAuthView('landing') }}
+        onBack={() => { authGeneration.current++; window.history.replaceState(null, '', '/'); setAuthView('landing') }}
       />
     )
   }
@@ -416,20 +411,21 @@ export default function App() {
   return (
     <AppShell
       user={session}
-      onSignOut={handleSignOut}
+      onSignOut={()=>handleSignOut()}
       onViewLanding={() => { window.history.replaceState(null, '', '/'); setAuthView('landing'); setSession(null) }}
       activePage={activePage}
       onNavigate={setActivePage}
       changesets={allChangesets}
       selectedChangeset={selectedChangeset}
       onSelectChangeset={handleSelectChangeset}
-      selectedTestCount={session.method === 'passkey' ? selectedTests.length : 0}
+      selectedTestCount={selectedTests.length}
       failedTestCount={failedTestCount}
       isRunningTests={isRunningTests}
       onRunSelectedTests={handleRunSelectedTests}
       globalQuery={globalQuery}
       onGlobalQueryChange={setGlobalQuery}
     >
+      <React.Suspense fallback={<p role="status" className="p-4 text-muted">Loading workspace…</p>}>
       {projectError && (
         <section role="alert" className="mb-5 border border-line p-4">
           <h2>Could not load your projects</h2>
@@ -437,8 +433,8 @@ export default function App() {
           <button className="underline" onClick={() => retry(value => value + 1)}>Try again</button>
         </section>
       )}
-      {session.method !== 'passkey' && selectedChangeset.analysis && ['code-comparison','test-selection','ai-risk','reports'].includes(activePage) ?
-        <RepositoryReview project={selectedChangeset} page={activePage} chosen={selectedTests}
+      {session.method !== 'passkey' && selectedChangeset.analysis && ['code-comparison','test-selection','ai-risk','reports','test-results'].includes(activePage) ?
+        <RepositoryReview key={selectedChangeset.id} project={selectedChangeset} page={activePage} chosen={selectedTests}
           query={globalQuery} threshold={threshold} setThreshold={setThreshold} toggle={handleToggleManualOverride}
           reset={()=>setManualOverrides({})} navigate={setActivePage}/> : needsData ? <section className="p-6 border border-line rounded-xl">
         <h1 className="text-xl font-semibold">No results for this view</h1>
@@ -446,7 +442,7 @@ export default function App() {
         <button onClick={()=>setActivePage('projects')} className="text-sage">View projects →</button>
       </section> : <>
       {activePage !== 'dashboard' && !['projects','import-project'].includes(activePage) && (
-        <p className="text-sm text-muted mb-5">{session.method === 'passkey' ? 'Sample data · Test runs are simulated.' : 'Preview · Test runs and report projections are simulated.'}</p>
+        <p className="text-sm text-muted mb-5">{session.method === 'passkey' ? 'Sample data · No tests executed.' : 'No recorded execution.'}</p>
       )}
       {activePage === 'projects' && (
         <ProjectsPage
@@ -515,17 +511,7 @@ export default function App() {
           onRunSelectedTests={handleRunSelectedTests}
         />
       )}
-      {activePage === 'test-results' && (
-        <TestExecutionResultsPage
-          changeset={selectedChangeset}
-          selectedTests={selectedTests}
-          isRunning={isRunningTests}
-          runProgressPct={runProgressPct}
-          runCount={runCount}
-          onRunSelectedTests={handleRunSelectedTests}
-          onNavigate={setActivePage}
-        />
-      )}
+      {activePage === 'test-results' && <p>Demo data has no execution history. Import a repository to prepare a test run.</p>}
       {activePage === 'reports' && (
         <ReportsPage
           changeset={selectedChangeset}
@@ -535,6 +521,7 @@ export default function App() {
         />
       )}
     </>}
+      </React.Suspense>
     </AppShell>
   )
 }

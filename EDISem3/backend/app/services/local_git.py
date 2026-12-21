@@ -205,7 +205,7 @@ def _changed_files(repo: Path, base_ref: str, target_ref: str) -> list[dict[str,
                     additions = 0
             changes[path] = {"path": path, "status": "untracked", "additions": additions, "deletions": 0}
 
-    return sorted(changes.values(), key=lambda item: item["path"].lower())[:5000]
+    return sorted(changes.values(), key=lambda item: item["path"].lower())
 
 
 def _imports_from_test(path: Path, relative_path: str) -> set[str]:
@@ -252,7 +252,6 @@ def _test_candidates(repo: Path, changes: list[dict[str, Any]]) -> tuple[list[di
 
     candidates: list[dict[str, Any]] = []
     discovered = 0
-    scanned = 0
     for root, dirs, files in os.walk(repo, followlinks=False):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith(".")]
         for filename in files:
@@ -260,9 +259,6 @@ def _test_candidates(repo: Path, changes: list[dict[str, Any]]) -> tuple[list[di
             if not _is_test_file(relative):
                 continue
             discovered += 1
-            scanned += 1
-            if scanned > 10_000:
-                break
             test_path = Path(root) / filename
             if test_path.is_symlink():
                 continue
@@ -287,7 +283,9 @@ def _test_candidates(repo: Path, changes: list[dict[str, Any]]) -> tuple[list[di
             name_matches = sorted(changed_stems & path_stems)
             if name_matches:
                 reasons.append("Test path shares a changed module name: " + ", ".join(name_matches[:4]))
-            if reasons:
+            if not reasons:
+                candidates.append({"testId": relative, "score": 0.0, "evidence": ["Discovered by convention"], "impactType": "unmatched"})
+            else:
                 score = 1.0 if direct or relative in {change["path"] for change in changes} else 0.55
                 candidates.append({
                     "testId": relative,
@@ -295,10 +293,8 @@ def _test_candidates(repo: Path, changes: list[dict[str, Any]]) -> tuple[list[di
                     "evidence": reasons,
                     "impactType": "direct_import" if direct else "path_match",
                 })
-        if scanned > 10_000:
-            break
     candidates.sort(key=lambda item: (-item["score"], item["testId"].lower()))
-    return candidates[:200], discovered
+    return candidates, discovered
 
 
 class LocalGitService:

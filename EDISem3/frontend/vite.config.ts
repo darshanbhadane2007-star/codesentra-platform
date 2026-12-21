@@ -1,9 +1,10 @@
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import path from 'node:path'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
-import siteConfiguration from './.figma/make/site.json'
+import siteConfiguration from './.figma/make/site.json' with { type: 'json' }
 
 
 // Vite config — https://vitejs.dev/config/
@@ -19,7 +20,8 @@ export default defineConfig(({ mode }) => {
       minify: !emitSourcemaps,
     },
     plugins: [
-react(),
+      react(),
+      geistFonts(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
       figmaErrorOverlayReplay(),
@@ -28,7 +30,7 @@ react(),
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
     server: {
@@ -50,6 +52,32 @@ react(),
     },
   }
 })
+
+// The public font files can be Git LFS pointers in a clean checkout.
+function geistFonts(): Plugin {
+  const fonts = new Map<string, Buffer>()
+  for (const [family, name] of [['geist-sans', 'Geist'], ['geist-mono', 'GeistMono']]) {
+    const file = name + '-Variable.woff2'
+    const source = new URL('./node_modules/geist/dist/fonts/' + family + '/' + file, import.meta.url)
+    fonts.set('/fonts/' + file, readFileSync(source))
+  }
+  return {
+    name: 'codesentra-geist',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const font = fonts.get((req.url ?? '').split('?')[0])
+        if (!font) return next()
+        res.setHeader('Content-Type', 'font/woff2')
+        res.end(font)
+      })
+    },
+    generateBundle() {
+      for (const [url, source] of fonts) {
+        this.emitFile({ type: 'asset', fileName: url.slice(1), source })
+      }
+    },
+  }
+}
 
 type FigmaSiteConfiguration = {
   title?: string
@@ -90,7 +118,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     return html.replace(`<!-- ${slotName} -->`, content)
   }
 
-  const title = config.title ?? "Figma Make App"
+  const title = config.title ?? "CodeSentra AI · Review changes and select regression tests"
   const description = config.description ?? ''
   const favicon = config.icons?.icon ?? ''
   const socialImage = config.openGraph?.image ?? ''

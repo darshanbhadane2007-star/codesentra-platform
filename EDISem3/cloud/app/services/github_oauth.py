@@ -185,6 +185,9 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
             "redirect_uri": settings.github_redirect_uri,
         },
     )
+    return finish_authorization(subject,token_resp)
+
+def finish_authorization(subject, token_resp):
     access_token = token_resp.get("access_token")
     if not access_token:
         err = token_resp.get("error_description") or token_resp.get("error") or "No access token returned."
@@ -258,7 +261,7 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
 
 
 def get_github_status(user_id: str) -> dict[str, Any]:
-    if not oauth_enabled():
+    if not settings.github_client_id:
         return {"connected": False, "authorizationAvailable": False}
     with get_connection() as connection:
         row = connection.execute(
@@ -396,7 +399,7 @@ def _discover(tree, changes):
             (80, "Filename matches a changed module.") if module in modules else (0, "Test file found by naming convention."))
         tests.append(dict(path=str(path), language=lang, confidence=score, reasons=[reason]))
     tests.sort(key=lambda t: (-t["confidence"], t["path"]))
-    return tests[:100], len(tests)
+    return tests, len(tests)
 
 
 def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, target_ref: str) -> dict[str, Any]:
@@ -419,6 +422,9 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
         resolved_base = result["base_commit"]["sha"]
         if len(result["files"]) >= 300:
             raise HTTPException(413, "GitHub limits comparisons to 300 files. Choose a smaller comparison.")
+    patches = [f.get("patch") for f in result["files"]]
+    missing = sum(patch is None for patch in patches)
+    hunks = sum(len(re.findall(r"^@@ ", patch or "", re.M)) for patch in patches)
     changes = [dict(path=f["filename"], status={"added":"A","removed":"D","renamed":"R"}.get(f["status"],"M"),
                     additions=f.get("additions",0), deletions=f.get("deletions",0))
                for f in result["files"]]
@@ -437,21 +443,13 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
     test_files_changed = sum(1 for p in changed_paths if "test" in p.lower())
     test_ratio = test_files_changed / len(changed_paths) if changed_paths else 0.0
 
-    risk_resp = predict_defect_risk(
-        [
-            {
-                "commit_id": resolved_target[:10],
-                "nfiles": len(changed_paths),
-                "la": additions,
-                "ld": deletions,
-                "hunks": max(1, len(changed_paths)),
-                "ndirs": len(dirs),
-                "nexts": len(exts),
-                "test_ratio": round(test_ratio, 3),
-            }
-        ]
-    )
-    risk_pred = risk_resp["predictions"][0]
+    from app.services.attribution import explain
+    risk_resp, attribution = explain(predict_defect_risk, {
+        "commit_id": resolved_target[:10], "nfiles": len(changed_paths),
+        "la": additions, "ld": deletions, "hunks": hunks,
+        "ndirs": len(dirs), "nexts": len(exts), "test_ratio": round(test_ratio, 3),
+    })
+    risk_pred = risk_resp["predictions"][-1]
 
     # Score every discovered test candidate with our trained Random Forest
     ml_candidates = [
@@ -461,7 +459,7 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
             "lines_added": additions,
             "lines_deleted": deletions,
             "static_import_overlap_pct": 0.0,
-            "changed_module_paths": changed_paths[:50],
+            "changed_module_paths": changed_paths,
         }
         for cand in candidates
     ]
@@ -469,13 +467,14 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
     ml_scores_by_id: dict[str, dict[str, Any]] = {}
     ml_meta: dict[str, Any] = {"model_used": "heuristic", "data_limitations": []}
     if ml_candidates:
-        pred_res = ml_predict(ml_candidates, target="regression").to_dict()
+        for offset in range(0, len(ml_candidates), 128):
+            pred_res = ml_predict(ml_candidates[offset:offset+128], target="regression").to_dict()
+            ml_scores_by_id.update({p["test_id"]: p for p in pred_res["predictions"]})
         ml_meta = {
             "model_used": pred_res["model_used"],
             "label_meaning": pred_res["label_meaning"],
             "data_limitations": pred_res["data_limitations"],
         }
-        ml_scores_by_id = {p["test_id"]: p for p in pred_res["predictions"]}
 
     enriched_tests = []
     for cand in candidates:
@@ -496,6 +495,7 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
         "resolvedBase": resolved_base,
         "resolvedTarget": resolved_target,
         "changedFiles": changes,
+        "hunks": hunks, "missingPatches": missing,
         "changedFilesCount": len(changes),
         "linesAdded": additions,
         "linesDeleted": deletions,
@@ -504,6 +504,7 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
         "candidateTests": enriched_tests,
         "defectRisk": {
             "modelUsed": risk_resp["model_used"],
+            "attribution": attribution,
             "riskScore": risk_pred["risk_score"],
             "riskLevel": risk_pred["risk_level"],
             "dataLimitations": risk_resp["data_limitations"],

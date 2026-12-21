@@ -1,3 +1,4 @@
+import { BorderBeam } from '@/components/ui/border-beam'
 import React, { useEffect, useState } from 'react'
 import {
   AlertCircle,
@@ -524,10 +525,10 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
     <div className="space-y-8">
       {/* Page Header */}
       <SectionHeader
-        kicker="Project Integration & Ingestion"
+        kicker="Repository sources"
         title="Import"
         highlight="Project"
-        description="Connect repositories through GitHub OAuth, import public GitHub repositories, or upload local project archives for regression impact analysis."
+        description="Choose a source to compare revisions and select regression tests."
         actions={
           <SecondaryButton size="sm" onClick={() => onNavigate('projects')}>
             <Layers className="h-4 w-4" />
@@ -536,25 +537,9 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
         }
       />
 
-      {/* Backend Integration Status Banner */}
-      <div className="rounded-[8px] border border-[#2E2E2E] bg-[#000000] p-4 flex flex-wrap items-center justify-between gap-4 text-[13px]">
-        <div className="flex items-center gap-3">
-          <div
-            className={`h-2.5 w-2.5 rounded-full ${user.accessToken ? 'bg-[#22A06B]' : 'bg-[#F5A623]'}`}
-          />
-          <div>
-            <span className="font-semibold text-[#EDEDED]">{user.accessToken ? 'Backend API: ' : 'Demo storage: '}</span>
-            <span className="text-[#878787]">
-              {user.accessToken
-                ? 'Connected to the CodeSentra API with SQLite and private archive storage'
-                : 'Project records stay in this browser until you sign in with an account'}
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 font-mono text-[11px] text-[#878787]">
-          <span>Storage: </span>
-          <span className="text-[#38BDF8]">private local archive storage</span>
-        </div>
+      <div className="flex items-center gap-2 text-[13px] text-[#a5afbe]">
+        <Lock size={14} className="shrink-0 text-[#79c0ff]" aria-hidden />
+        {user.accessToken ? 'Saved projects are private to your account.' : 'Sign in to save projects to your account.'}
       </div>
 
       {generalError && (
@@ -673,18 +658,18 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
         /* IMPORT WIZARD TABS */
         <div className="space-y-6">
           {/* Navigation Tab Selector */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="cs-source-grid grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
             {[
               {
                 id: 'github_url',
                 title: 'Import GitHub URL',
-                desc: 'Instant import of any public repository by pasting URL',
+                desc: 'Paste a public repository URL.',
                 icon: Globe,
               },
               {
                 id: 'github_connect',
                 title: 'Connect GitHub',
-                desc: 'Access repositories allowed by your GitHub authorization',
+                desc: 'Choose from your GitHub repositories.',
                 icon: GithubIcon,
               },
               {
@@ -696,18 +681,19 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               {
                 id: 'local_upload',
                 title: 'Upload Project ZIP',
-                desc: 'Upload baseline & target project archives directly',
+                desc: 'Compare two project archives.',
                 icon: HardDriveUpload,
               },
             ].filter(tab=>import.meta.env.DEV || tab.id !== 'local_git').map((tab) => {
               const Icon = tab.icon
               const active = activeTab === tab.id
               return (
+                <BorderBeam key={tab.id} active={active} size="md" colorVariant="colorful" duration={5.5} glowSize={0.72} brightness={1.6} borderRadius={12} style={{width:'100%',height:'100%',minWidth:0}}>
                 <button
-                  key={tab.id}
+                  aria-pressed={active}
                   type="button"
                   onClick={() => setActiveTab(tab.id as ImportTab)}
-                  className={`flex flex-col text-left rounded-[6px] p-4 border transition-colors cursor-pointer select-none ${
+                  className={`cs-source flex w-full h-full flex-col text-left rounded-xl p-4 border transition-colors cursor-pointer select-none ${
                     active
                       ? 'border-[#454545] bg-[#161616]'
                       : 'border-[#2E2E2E] bg-[#000000] hover:border-[#454545] hover:bg-[#0A0A0A]'
@@ -726,6 +712,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                   <div className="mt-3 text-label-14 font-semibold text-[#EDEDED]">{tab.title}</div>
                   <div className="mt-1 text-copy-13 text-[#878787] leading-relaxed">{tab.desc}</div>
                 </button>
+                </BorderBeam>
               )
             })}
           </div>
@@ -734,7 +721,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               TAB 1: GITHUB URL IMPORT
           ==================================================================== */}
           {activeTab === 'github_url' && (
-            <Card padded="lg" className="space-y-6">
+            <Card padded="lg" className="cs-import-panel space-y-6">
               <div className="space-y-1">
                 <h3 className="text-[17px] font-bold text-[#EDEDED]">Import by Public GitHub URL</h3>
                 <p className="text-[13.5px] text-[#878787]">
@@ -752,17 +739,17 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               {/* URL Input Box */}
               <div className="space-y-2">
                 <label className="block text-[13px] font-medium text-[#A0A0A0]">
-                  Repository URL or Path
+                  Repository URL or owner/repository
                 </label>
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="relative min-w-0 flex-1">
                     <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
                     <input
                       type="text"
                       value={publicUrlInput}
                       onChange={(e) => setPublicUrlInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleInspectPublicUrl()}
-                      placeholder="https://github.com/facebook/react or owner/repository"
+                      aria-label="Repository URL or owner/repository" placeholder="https://github.com/owner/repository"
                       className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2.5 pl-10 pr-3 text-[14px] font-mono text-[#EDEDED] placeholder-[#64748B] focus:border-[#EDEDED] focus:outline-none"
                     />
                   </div>
@@ -779,7 +766,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     Inspect
                   </PrimaryButton>
                 </div>
-                <div className="flex items-center gap-2 text-[12px] text-[#64748B]">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#9198a1]">
                   <span>Examples:</span>
                   <button
                     type="button"
@@ -927,7 +914,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               TAB 2: GITHUB CONNECT (AUTHORIZED REPOSITORIES)
           ==================================================================== */}
           {activeTab === 'github_connect' && (
-            <Card padded="lg" className="space-y-6">
+            <Card padded="lg" className="cs-import-panel space-y-6">
               <div className="space-y-1">
                 <h3 className="text-[17px] font-bold text-[#EDEDED]">Connect GitHub Account</h3>
                 <p className="text-[13.5px] text-[#878787]">
@@ -1152,7 +1139,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
           )}
 
           {activeTab === 'local_git' && (
-            <Card padded="lg" className="space-y-6">
+            <Card padded="lg" className="cs-import-panel space-y-6">
               <div className="space-y-1">
                 <h3 className="text-[17px] font-bold text-[#EDEDED]">Track a Local Git Repository</h3>
                 <p className="text-[13.5px] text-[#878787]">
@@ -1223,7 +1210,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               TAB 3: LOCAL PROJECT ZIP UPLOAD
           ==================================================================== */}
           {activeTab === 'local_upload' && (
-            <Card padded="lg" className="space-y-6">
+            <Card padded="lg" className="cs-import-panel space-y-6">
               <div className="space-y-1">
                 <h3 className="text-[17px] font-bold text-[#EDEDED]">Upload Local Project Archive</h3>
                 <p className="text-[13.5px] text-[#878787]">

@@ -219,11 +219,10 @@ def predict_defect_risk(
     model_path: Path | None = None,
 ) -> dict[str, Any]:
     """Predict commit defect risk scores for one or more code changes."""
-    import joblib
-    import numpy as np
-
     resolved = Path(model_path) if model_path else _DEFAULT_RISK_MODEL_PATH
     if resolved.is_file():
+        import joblib
+        import numpy as np
         artifact = json.loads(resolved.read_text(encoding="utf-8"))
         raw = base64.b64decode(artifact["model_b64"])
         pipe = joblib.load(io.BytesIO(raw))
@@ -260,3 +259,4 @@ def predict_defect_risk(
         "predictions": results,
         "data_limitations": limitations,
     }
+

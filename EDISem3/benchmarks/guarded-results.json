@@ -1,0 +1,276 @@
+{
+  "jsonschema": {
+    "version": "4.26.0",
+    "mutation": [
+      "_utils",
+      "equal"
+    ],
+    "methods": {
+      "full": {
+        "seconds": 2.1340097850002167,
+        "tests": 108,
+        "failures": 30,
+        "files": [
+          "test_types.py",
+          "test_format.py",
+          "test_utils.py",
+          "test_exceptions.py"
+        ]
+      },
+      "hybrid": {
+        "seconds": 2.905916834999516,
+        "analysis": 0.024234932999661396,
+        "tests": 100,
+        "files": [
+          "test_types.py",
+          "test_utils.py",
+          "test_exceptions.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.07407407407407407,
+        "saving": -0.36171673411479754
+      },
+      "dependency": {
+        "seconds": 2.047603705000256,
+        "analysis": 0.0390227450002385,
+        "tests": 26,
+        "files": [
+          "test_utils.py"
+        ],
+        "recall": 0.8666666666666667,
+        "reduction": 0.7592592592592593,
+        "saving": 0.040490011155198125
+      },
+      "random": {
+        "seconds": 2.6092678439999872,
+        "analysis": 6.294800004980061e-05,
+        "tests": 82,
+        "files": [
+          "test_types.py",
+          "test_exceptions.py",
+          "test_format.py"
+        ],
+        "recall": 0.13333333333333333,
+        "reduction": 0.2407407407407407,
+        "saving": -0.22270659785176306
+      }
+    }
+  },
+  "referencing": {
+    "version": "0.37.0",
+    "mutation": [
+      "retrieval",
+      "to_cached_resource"
+    ],
+    "methods": {
+      "full": {
+        "seconds": 1.4947879599999396,
+        "tests": 97,
+        "failures": 4,
+        "files": [
+          "test_exceptions.py",
+          "test_jsonschema.py",
+          "test_retrieval.py"
+        ]
+      },
+      "hybrid": {
+        "seconds": 2.0291769969999223,
+        "analysis": 0.016969036999853415,
+        "tests": 4,
+        "files": [
+          "test_retrieval.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.9587628865979382,
+        "saving": -0.35750156630911323
+      },
+      "dependency": {
+        "seconds": 1.7399788329998955,
+        "analysis": 0.013632011000026978,
+        "tests": 4,
+        "files": [
+          "test_retrieval.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.9587628865979382,
+        "saving": -0.16403053781619015
+      },
+      "random": {
+        "seconds": 1.1093134970001302,
+        "analysis": 0.00015011000004960806,
+        "tests": 4,
+        "files": [
+          "test_retrieval.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.9587628865979382,
+        "saving": 0.25787902586519695
+      }
+    }
+  },
+  "mpmath": {
+    "version": "1.3.0",
+    "mutation": [
+      "calculus/differentiation",
+      "diff"
+    ],
+    "methods": {
+      "full": {
+        "seconds": 3.282361872000365,
+        "tests": 9,
+        "failures": 3,
+        "files": [
+          "test_diff.py",
+          "test_pickle.py",
+          "test_str.py",
+          "test_compatibility.py"
+        ]
+      },
+      "hybrid": {
+        "seconds": 0.006774956999834103,
+        "analysis": 0.006774956999834103,
+        "tests": 0,
+        "files": [],
+        "recall": 0.0,
+        "reduction": 1.0,
+        "saving": 0.9979359506160406
+      },
+      "dependency": {
+        "seconds": 0.13635286899989296,
+        "analysis": 0.13635286899989296,
+        "tests": 0,
+        "files": [],
+        "recall": 0.0,
+        "reduction": 1.0,
+        "saving": 0.9584589163787735
+      },
+      "random": {
+        "seconds": 0.00393787999973938,
+        "analysis": 0.00393787999973938,
+        "tests": 0,
+        "files": [],
+        "recall": 0.0,
+        "reduction": 1.0,
+        "saving": 0.9988002907195179
+      },
+      "fallback": {
+        "seconds": 3.234349521999775,
+        "tests": 9,
+        "files": [
+          "test_diff.py",
+          "test_pickle.py",
+          "test_str.py",
+          "test_compatibility.py"
+        ],
+        "failures": 3,
+        "recall": 1.0
+      }
+    }
+  },
+  "sklearn": {
+    "version": "1.8.0",
+    "mutation": [
+      "kernel_ridge",
+      "fit"
+    ],
+    "methods": {
+      "full": {
+        "seconds": 11.903708950999771,
+        "tests": 20,
+        "failures": 10,
+        "files": [
+          "test_kernel_ridge.py",
+          "test_config.py",
+          "test_check_build.py",
+          "test_init.py"
+        ]
+      },
+      "hybrid": {
+        "seconds": 8.260527432000345,
+        "analysis": 0.005708050000066578,
+        "tests": 10,
+        "files": [
+          "test_kernel_ridge.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.5,
+        "saving": 0.30605431752373635
+      },
+      "dependency": {
+        "seconds": 8.575616473999617,
+        "analysis": 0.00597578999986581,
+        "tests": 10,
+        "files": [
+          "test_kernel_ridge.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.5,
+        "saving": 0.2795844967900223
+      },
+      "random": {
+        "seconds": 7.56453648500019,
+        "analysis": 2.799200001391e-05,
+        "tests": 10,
+        "files": [
+          "test_kernel_ridge.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.5,
+        "saving": 0.3645227284925462
+      }
+    }
+  },
+  "matplotlib": {
+    "version": "3.10.8",
+    "mutation": [
+      "bezier",
+      "inside_circle"
+    ],
+    "methods": {
+      "full": {
+        "seconds": 4.299189826999736,
+        "tests": 16,
+        "failures": 1,
+        "files": [
+          "test_container.py",
+          "test_bezier.py",
+          "test_textpath.py",
+          "test_backend_tools.py"
+        ]
+      },
+      "hybrid": {
+        "seconds": 3.8433858009998403,
+        "analysis": 0.00736572999994678,
+        "tests": 1,
+        "files": [
+          "test_bezier.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.9375,
+        "saving": 0.10602091192562824
+      },
+      "dependency": {
+        "seconds": 2.762969143999726,
+        "analysis": 0.004493025000101625,
+        "tests": 1,
+        "files": [
+          "test_bezier.py"
+        ],
+        "recall": 1.0,
+        "reduction": 0.9375,
+        "saving": 0.3573279489433684
+      },
+      "random": {
+        "seconds": 4.104888820000269,
+        "analysis": 2.957500009870273e-05,
+        "tests": 3,
+        "files": [
+          "test_container.py"
+        ],
+        "recall": 0.0,
+        "reduction": 0.8125,
+        "saving": 0.0451947959541632
+      }
+    }
+  }
+}

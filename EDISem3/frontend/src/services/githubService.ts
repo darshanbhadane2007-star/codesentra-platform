@@ -261,15 +261,44 @@ export interface GitHubAnalysisResponse {
   }
 }
 
-export async function startGitHubSignUpOrLogin(): Promise<void> {
-  const { authorizeUrl } = await apiRequest<{ authorizeUrl: string }>('/auth/github/signup')
-  window.location.href = authorizeUrl
+async function authorizeGitHub(connect:boolean) {
+  const info=await apiRequest<{mode?:string}>('/auth/github/available')
+  if(info.mode!=='device'){
+    const {authorizeUrl}=await apiRequest<{authorizeUrl:string}>(connect?'/auth/github/login':'/auth/github/signup')
+    window.location.href=authorizeUrl
+    return
+  }
+  const auth=await apiRequest<{nonce:string,code:string,interval:number,expires:number}>(
+    '/auth/github/device/'+(connect?'connect':'start'),{method:'POST'})
+  const modal=document.createElement('dialog')
+  modal.style.cssText='margin:auto;background:#0d1117;color:#f0f6fc;padding:24px;border:1px solid #3d444d;border-radius:12px;width:min(400px,92vw);font:15px/1.6 system-ui'
+  modal.innerHTML='<h2 style="font-size:20px;font-weight:600">Authorize with GitHub</h2><p>Enter this one-time code on GitHub. Keep this tab open and return after approval.</p><strong style="display:block;font:24px monospace;letter-spacing:2px;margin:18px 0"></strong><a href="https://github.com/login/device" target="_blank" rel="noopener noreferrer" style="color:#58a6ff;text-decoration:underline">Open GitHub ↗</a><button style="float:right">Cancel</button><p role="status" style="margin-top:18px;color:#9198a1">Waiting for approval…</p>'
+  modal.querySelector('strong')!.textContent=auth.code
+  modal.querySelector('button')!.onclick=()=>modal.close()
+  document.body.append(modal)
+  modal.showModal()
+  const end=Date.now()+auth.expires*1000
+  let wait=auth.interval
+  try {
+    while(modal.open && Date.now()<end){
+      await new Promise(resolve=>setTimeout(resolve,wait*1000))
+      if(!modal.open)break
+      const result=await apiRequest<{redirect?:string,slow?:boolean}>('/auth/github/device/poll',
+        {method:'POST',body:JSON.stringify({nonce:auth.nonce})})
+      if(result.slow)wait+=5
+      if(result.redirect && modal.open){
+        const url=new URL(result.redirect)
+        if(url.origin!==location.origin)throw Error('Unexpected sign-in origin.')
+        window.location.assign(url.href)
+        return
+      }
+    }
+    throw Error(modal.open?'GitHub code expired. Try again.':'GitHub sign-in cancelled.')
+  } finally {modal.remove()}
 }
 
-export async function startGitHubOAuth(): Promise<void> {
-  const { authorizeUrl } = await apiRequest<{ authorizeUrl: string }>('/auth/github/login')
-  window.location.href = authorizeUrl
-}
+export async function startGitHubSignUpOrLogin() { return authorizeGitHub(false) }
+export async function startGitHubOAuth() { return authorizeGitHub(true) }
 
 export async function getGitHubOAuthStatus(): Promise<GitHubOAuthStatus> {
   return apiRequest<GitHubOAuthStatus>('/github/status')

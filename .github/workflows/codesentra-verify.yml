@@ -1,0 +1,77 @@
+name: CodeSentra regression
+on:
+  push:
+    branches: [deploy/cloud]
+  pull_request:
+    branches: [main, deploy/cloud]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          lfs: false
+      - name: Prepare disposable Python test image
+        run: |
+          docker build -t codesentra-ci - <<'DOCKER'
+          FROM python:3.12-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+          RUN pip install --no-cache-dir 'fastapi>=0.115,<0.120' python-multipart email-validator python-dotenv 'PyJWT[crypto]>=2.10.1,<3' pytest pytest-cov httpx requests
+          DOCKER
+      - name: Verify the downloadable runner against passing and failing tests
+        run: |
+          set -eo pipefail
+          runner="$PWD/EDISem3/frontend/public/codesentra-run.py"
+          image=$(docker image inspect codesentra-ci --format '{{.Id}}')
+          cd "$(mktemp -d)"
+          git init -q
+          git config user.email qa@example.invalid
+          git config user.name QA
+          echo "def test_add(): assert 2+2==4" > test_pass.py
+          echo "def test_failure(): assert False" > test_fail.py
+          git add test_pass.py test_fail.py
+          git commit -qm fixture
+          for f in test_pass.py test_fail.py; do
+            printf '{"files":["%s"],"target":"%s"}' "$f" "$(git rev-parse HEAD)" > plan.json
+            python "$runner" plan.json "$image" || test "$f" = test_fail.py
+          done
+          python -c 'import glob,json; rows=[json.load(open(f)) for f in glob.glob("codesentra-*.json")]; assert len(rows)==2 and {r["status"] for r in rows}=={"passed","failed"}'
+      - name: Run backend suite in a network-isolated container
+        run: |
+          set -eo pipefail
+          echo "Commit $GITHUB_SHA · run $GITHUB_RUN_ID · attempt $GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+          report_volume=$(docker volume create)
+          trap 'docker volume rm "$report_volume" >/dev/null' EXIT
+          docker run --network none --rm -v "$report_volume:/reports" codesentra-ci chown 65534:65534 /reports
+          GIT_LFS_SKIP_SMUDGE=1 git archive HEAD EDISem3/backend/app EDISem3/backend/tests EDISem3/ml/codesentra_ml EDISem3/cloud | docker run -v "$report_volume:/reports" --rm -i --network none --read-only --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --pids-limit 128 --tmpfs /tmp:rw,nosuid,nodev,size=512m -e HOME=/tmp codesentra-ci sh -ec '
+            cd /tmp && tar -xf - && cd EDISem3/backend
+            python -m pytest -q tests --cov=app --cov-branch --cov-report=term-missing --cov-report=xml:/reports/coverage.xml --junitxml=/reports/tests.xml
+            cd .. && mkdir stage && cp -r backend/app ml stage/
+            cp -r cloud/app cloud/api cloud/store.py stage/
+            export PYTHONPATH=$PWD/stage
+            python cloud/tests/verify_isolated.py
+            python cloud/tests/test_large_review.py
+          '
+          mkdir -p "$RUNNER_TEMP/verified-reports"
+          for report in coverage.xml tests.xml; do
+            docker run --rm --network none --user 65534:65534 --cap-drop ALL -v "$report_volume:/reports:ro" codesentra-ci sh -ec 'test -f "/reports/$1" && test ! -L "/reports/$1" && cat "/reports/$1"' sh "$report" > "$RUNNER_TEMP/verified-reports/$report"
+          done
+      - name: Archive commit-specific line, branch and test results
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-reports/*.xml
+          if-no-files-found: error
+          retention-days: 7
+      - name: Summarize changed paths
+        if: always()
+        run: git diff --shortstat HEAD^ HEAD >> "$GITHUB_STEP_SUMMARY"
