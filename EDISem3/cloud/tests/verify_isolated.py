@@ -24,3 +24,10 @@ with TestClient(app) as c:
   assert r.json()[0]['path']=='app.py', r.text
  assert c.delete(url[:-9],headers=a).status_code==204
  print('Local overlay: signup/login, readiness, save, isolated access, diff, delete passed')
+ assert c.post('/api/projects',headers=b,json=dict(name='foreign',sourceType='local_upload',storagePath='other/x_baseline_12345678_x.zip')).status_code==422
+ assert c.post('/api/projects',headers=b,json=dict(name='bad',sourceType='github_url',metadata={'userId':'foreign'})).status_code==422
+ assert c.post('/api/auth/logout',headers=a).status_code==204
+ assert c.get('/api/auth/me',headers=a).status_code==401
+ assert c.get('/api/projects',headers=a).status_code==401
+ assert c.get('/api/auth/me',headers=b).status_code==200
+ print('Archive ownership, metadata rejection and token revocation passed')

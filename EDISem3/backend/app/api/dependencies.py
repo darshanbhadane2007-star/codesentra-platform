@@ -1,3 +1,4 @@
+import hashlib
 from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, status
@@ -17,6 +18,9 @@ def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Sign in to continue.")
     user_id = get_token_subject(credentials.credentials)
     with get_connection() as connection:
+        digest = hashlib.sha256(credentials.credentials.encode()).hexdigest()
+        if connection.execute("SELECT 1 FROM revoked_sessions WHERE digest=?", (digest,)).fetchone():
+            raise HTTPException(status_code=401, detail="Session signed out.")
         row = connection.execute(
             "SELECT id, name, email, organization FROM users WHERE id = ?", (user_id,)
         ).fetchone()

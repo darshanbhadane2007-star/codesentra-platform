@@ -344,7 +344,15 @@ export default function App() {
     setSession(next)
   }
 
-  const handleSignOut = () => {
+  const handleSignOut = (revoke = true) => {
+    if (revoke && session?.accessToken) {
+      void fetch('/api/auth/logout', {method:'POST', keepalive:true,
+        headers:{Authorization:'Bearer '+session.accessToken}})
+        .then(r=>{if(!r.ok && r.status!==401) throw Error()})
+        .catch(()=>window.alert('Signed out on this device. Server revocation could not be confirmed.'))
+    }
+    setAllChangesets([])
+    setSelectedChangesetId('')
     authGeneration.current++
     try {
       window.localStorage.removeItem(SESSION_KEY)
@@ -361,7 +369,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    const expired = () => { handleSignOut(); window.history.replaceState(null, '', '/login'); setAuthView('sign-in') }
+    const expired = () => { handleSignOut(false); window.history.replaceState(null, '', '/login'); setAuthView('sign-in') }
     window.addEventListener('session-expired', expired)
     return () => window.removeEventListener('session-expired', expired)
   }, [])
@@ -402,7 +410,7 @@ export default function App() {
   return (
     <AppShell
       user={session}
-      onSignOut={handleSignOut}
+      onSignOut={()=>handleSignOut()}
       onViewLanding={() => { window.history.replaceState(null, '', '/'); setAuthView('landing'); setSession(null) }}
       activePage={activePage}
       onNavigate={setActivePage}

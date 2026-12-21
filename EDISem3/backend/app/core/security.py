@@ -30,7 +30,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
 
 
 def create_access_token(user_id: str) -> str:
-    claims = {"sub": user_id, "exp": int(time.time()) + settings.token_ttl_seconds}
+    claims = {"sub": user_id, "jti": secrets.token_urlsafe(24), "exp": int(time.time()) + settings.token_ttl_seconds}
     payload = base64.urlsafe_b64encode(json.dumps(claims, separators=(",", ":")).encode()).rstrip(b"=").decode()
     signature = hmac.new(settings.jwt_secret.encode(), payload.encode(), hashlib.sha256).digest()
     encoded_signature = base64.urlsafe_b64encode(signature).rstrip(b"=").decode()
@@ -47,7 +47,7 @@ def get_token_subject(token: str) -> str:
             raise ValueError("Invalid token signature")
         decoded = base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
         claims = json.loads(decoded)
-        if int(claims["exp"]) < int(time.time()):
+        if int(claims["exp"]) <= int(time.time()):
             raise ValueError("Expired token")
         return str(claims["sub"])
     except (ValueError, KeyError, TypeError, json.JSONDecodeError):

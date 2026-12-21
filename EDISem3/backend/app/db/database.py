@@ -23,6 +23,10 @@ def initialize_database() -> None:
               password_hash TEXT NOT NULL,
               created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
             );
+            CREATE TABLE IF NOT EXISTS revoked_sessions (
+              digest TEXT PRIMARY KEY, expires INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS revoked_expiry ON revoked_sessions(expires);
             CREATE TABLE IF NOT EXISTS projects (
               id TEXT PRIMARY KEY,
               user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

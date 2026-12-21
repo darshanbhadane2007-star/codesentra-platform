@@ -1,0 +1,45 @@
+name: CodeSentra regression
+on:
+  push:
+    branches: [deploy/cloud]
+  pull_request:
+    branches: [main, deploy/cloud]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          lfs: false
+      - name: Prepare disposable Python test image
+        run: |
+          docker build -t codesentra-ci - <<'DOCKER'
+          FROM python:3.12-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+          RUN pip install --no-cache-dir 'fastapi>=0.115,<0.120' python-multipart email-validator python-dotenv 'PyJWT[crypto]>=2.10.1,<3' pytest pytest-cov httpx requests
+          DOCKER
+      - name: Run backend suite in a network-isolated container
+        run: |
+          set -eo pipefail
+          echo "Commit $GITHUB_SHA · run $GITHUB_RUN_ID · attempt $GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+          git archive HEAD EDISem3/backend EDISem3/ml EDISem3/cloud | docker run --rm -i --network none --read-only --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 2 --pids-limit 128 --tmpfs /tmp:rw,nosuid,nodev,size=512m -e HOME=/tmp codesentra-ci sh -ec '
+            cd /tmp && tar -xf - && cd EDISem3/backend
+            python -m pytest -q tests --cov=app --cov-branch --cov-report=term-missing
+            cd .. && mkdir stage && cp -r backend/app ml stage/
+            cp -r cloud/app cloud/api cloud/store.py stage/
+            export PYTHONPATH=$PWD/stage
+            python cloud/tests/verify_isolated.py
+            python cloud/tests/test_large_review.py
+          '
+      - name: Summarize changed paths
+        if: always()
+        run: git diff --shortstat HEAD^ HEAD >> "$GITHUB_STEP_SUMMARY"

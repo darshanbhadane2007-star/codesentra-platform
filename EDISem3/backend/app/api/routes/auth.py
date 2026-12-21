@@ -1,3 +1,10 @@
+import hashlib
+import time
+from fastapi import Depends, Response
+from fastapi.security import HTTPAuthorizationCredentials
+from app.api.dependencies import bearer_scheme
+from app.core.config import settings
+from app.db.database import get_connection
 from app.api.routes import google_login
 from fastapi import APIRouter, status
 
@@ -25,3 +32,14 @@ def sign_in(payload: LoginRequest) -> AuthResponse:
 def get_me(user: CurrentUser) -> UserProfile:
     return UserProfile(**user)
 
+
+
+@router.post("/logout", status_code=204)
+def logout(user: CurrentUser, credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)):
+    digest = hashlib.sha256(credentials.credentials.encode()).hexdigest()
+    now = int(time.time())
+    with get_connection() as db:
+        db.execute("DELETE FROM revoked_sessions WHERE expires <= ?", (now,))
+        db.execute("INSERT OR IGNORE INTO revoked_sessions VALUES (?, ?)",
+                   (digest, now + settings.token_ttl_seconds))
+    return Response(status_code=204)

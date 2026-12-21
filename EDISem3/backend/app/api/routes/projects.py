@@ -29,7 +29,7 @@ def delete_project(project_id: str, user: CurrentUser) -> Response:
 @router.get("/{project_id}/analysis")
 def saved_analysis(project_id: str, user: CurrentUser):
     from fastapi import HTTPException
-    for project in service.list_for_user(user["id"]):
-        if project["id"] == project_id and project["metadata"].get("analysis"):
-            return project["metadata"]["analysis"]
+    project = ProjectRepository().get_for_user(project_id, user["id"])
+    if project and project["metadata"].get("analysis"):
+        return project["metadata"]["analysis"]
     raise HTTPException(404, "Analysis unavailable")
