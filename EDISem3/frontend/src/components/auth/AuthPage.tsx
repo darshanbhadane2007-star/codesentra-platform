@@ -1,3 +1,4 @@
+import { startGitHubSignUpOrLogin } from '../../services/githubService'
 import React, { useState } from 'react'
 import {
   ArrowLeft,
@@ -11,12 +12,10 @@ import {
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
   User,
 } from 'lucide-react'
 import type { AuthMode, UserSession } from '../../types/auth'
-import { authenticate } from '../../services/backend'
-import { startGitHubSignUpOrLogin } from '../../services/githubService'
+import { apiRequest, authenticate, type AuthResponse } from '../../services/backend'
 
 interface AuthPageProps {
   initialMode?: AuthMode
@@ -32,19 +31,17 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [organization, setOrganization] = useState('')
-  const [agreedToTerms, setAgreedToTerms] = useState(true)
+  const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   const isSignUp = mode === 'sign-up'
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage(null)
-    setSuccessMessage(null)
 
     const trimmedEmail = email.trim().toLowerCase()
 
@@ -93,32 +90,112 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
     }
   }
 
-  const handleOAuthLogin = async (provider: 'github' | 'google') => {
-    setErrorMessage(null)
-    if (provider === 'github') {
-      setIsLoading(true)
-      try {
-        await startGitHubSignUpOrLogin()
-      } catch (error) {
-        setIsLoading(false)
-        setErrorMessage(
-          error instanceof Error ? error.message : 'Unable to start GitHub OAuth sign-in.'
-        )
+  const [githubReady, setGithubReady] = useState<boolean | null>(null)
+  const [reloadProviders, retryProviders] = useState(0)
+  const [googleFailed, setGoogleFailed] = useState(false)
+  React.useEffect(() => {
+    const reason = new URLSearchParams(window.location.search).get('github_error')
+    if (reason) {
+      const messages: Record<string, string> = {
+        cancelled: 'GitHub sign-in was cancelled. You can try again.',
+        existing: 'This email already has an account. Use the original sign-in method.',
+        verify: 'Verify your GitHub email before signing in.',
       }
+      setErrorMessage(messages[reason] ?? 'GitHub sign-in failed. Please try again.')
+      window.history.replaceState(null, '', '/login')
+    }
+  }, [])
+  React.useEffect(() => {
+    let active = true
+    const check = () => apiRequest<{enabled:boolean}>('/auth/github/available', {
+      cache: 'no-store', signal: AbortSignal.timeout(10000),
+    }).then(info => { if (active) setGithubReady(info.enabled === true) })
+      .catch(() => { if (active) setGithubReady(false) })
+    void check()
+    window.addEventListener('online', check)
+    return () => { active = false; window.removeEventListener('online', check) }
+  }, [reloadProviders])
+  const [pendingGoogle, setPendingGoogle] = useState('')
+  const [linkPassword, setLinkPassword] = useState('')
+  const googleButton = React.useRef<HTMLDivElement>(null)
+  const googleLogin = React.useRef(async (_credential: string, _password?: string) => {})
+  googleLogin.current = async (credential, password) => {
+    if (isLoading) return
+    if (isSignUp && !agreedToTerms) {
+      setErrorMessage('Please accept the Terms of Service first.')
       return
     }
-    setErrorMessage('Google SSO is not configured yet. Please use GitHub or email/password.')
+    setErrorMessage(null)
+    setIsLoading(true)
+    try {
+      const result = await apiRequest<AuthResponse>('/auth/google', {
+        method: 'POST', body: JSON.stringify({ credential, password }),
+      })
+      onAuthenticated({ ...result.user, method: 'sso', accessToken: result.accessToken }, rememberMe)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Google sign-in failed.'
+      if (message.startsWith('Confirm your existing')) setPendingGoogle(credential)
+      else setErrorMessage(message)
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  const handleForgotPassword = () => {
-    const trimmedEmail = email.trim()
-    if (!trimmedEmail || !EMAIL_RE.test(trimmedEmail)) {
-      setErrorMessage('Enter your work email above to receive a password reset link.')
-      return
+  React.useEffect(() => {
+    const el = googleButton.current
+    if (!el) return
+    let timer = 0
+    let attempt = 0
+    let script: HTMLScriptElement | null = null
+    const detach = () => {
+      window.clearTimeout(timer)
+      script?.removeEventListener('load', render)
+      script?.removeEventListener('error', failed)
     }
-    setErrorMessage(null)
-    setSuccessMessage(`Password reset instructions have been sent to ${trimmedEmail}.`)
-  }
+    function failed() {
+      detach()
+      if (!el) return
+      script?.remove()
+      el.replaceChildren()
+      if (++attempt < 2) {
+        el.textContent = 'Reconnecting to Google…'
+        timer = window.setTimeout(load, 1200)
+      } else setGoogleFailed(true)
+    }
+    function render() {
+      if (!el) return
+      const id = (window as any).google?.accounts?.id
+      if (!id) return failed()
+      detach()
+      try {
+        id.initialize({
+          client_id: '964529799745-6nbnil9ho0oo1kn1qba2lhe9fm3c2st0.apps.googleusercontent.com',
+          callback: ({ credential }: { credential: string }) => googleLogin.current(credential),
+        })
+        el.replaceChildren()
+        id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'continue_with',
+          width: Math.min(400, el.clientWidth) })
+      } catch { failed() }
+    }
+    function load() {
+      if (!el) return
+      setGoogleFailed(false)
+      if ((window as any).google?.accounts?.id) return render()
+      el.textContent = 'Loading Google sign-in…'
+      script = document.querySelector<HTMLScriptElement>('#google-identity') ?? document.createElement('script')
+      script.addEventListener('load', render)
+      script.addEventListener('error', failed)
+      timer = window.setTimeout(failed, 12000)
+      if (!script.isConnected) {
+        script.id = 'google-identity'
+        script.src = 'https://accounts.google.com/gsi/client'
+        script.async = true
+        document.head.appendChild(script)
+      }
+    }
+    load()
+    return detach
+  }, [reloadProviders])
 
   return (
     <div className="min-h-screen w-full bg-[#000000] text-[#A0A0A0] font-sans flex flex-col justify-between selection:bg-white/20 selection:text-white">
@@ -130,23 +207,10 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           className="inline-flex items-center gap-2 text-[13px] font-medium text-[#878787] hover:text-[#EDEDED] transition-colors cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Public Website
+          Back to home
         </button>
 
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-[#111111] border border-[#2E2E2E] text-[#EDEDED]">
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
-              <path
-                d="M4 12h4l2.5-6 3.5 12 2.5-6H20"
-                stroke="currentColor"
-                strokeWidth="2.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <span className="text-[14px] font-bold text-[#EDEDED]">CodeSentra AI</span>
-        </div>
+        <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto shrink-0 w-36 sm:w-44" />
       </div>
 
       {/* Main Architectural Login Card (Hirael Login 01 Structure) */}
@@ -154,81 +218,60 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
         <div className="rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-8 shadow-2xl space-y-6">
           {/* Header & Typography (Strictly Roboto) */}
           <div className="space-y-2 text-center">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] bg-[#111111] border border-[#2E2E2E] text-[#EDEDED] mb-2 shadow-inner">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-                <path
-                  d="M4 12h4l2.5-6 3.5 12 2.5-6H20"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <img src="/mark.svg" alt="" width="56" height="56" className="mx-auto mb-4 rounded-xl" />
             <h1 className="text-[22px] font-bold tracking-tight text-[#EDEDED] font-sans">
-              {isSignUp ? 'Create your CodeSentra AI workspace' : 'Sign in to your CodeSentra AI workspace'}
+              {isSignUp ? 'Create your workspace' : 'Sign in to CodeSentra'}
             </h1>
             <p className="text-[13.5px] leading-relaxed text-[#878787]">
               {isSignUp
-                ? 'Join your team and begin intelligent regression test selection.'
-                : 'Enter your credentials to access change impact analysis and test selection.'}
+                ? 'Import a repository and choose tests for your next change.'
+                : 'Open your projects and review changes.'}
             </p>
           </div>
 
-          {/* Error & Success Feedback */}
+          {/* Authentication feedback */}
           {errorMessage && (
-            <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3 text-[12.5px] text-[#DC5555] flex items-start gap-2">
+            <div role="alert" className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3 text-[12.5px] text-[#DC5555] flex items-start gap-2">
               <CircleAlert className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {successMessage && (
-            <div className="rounded-[6px] border border-[#22A06B]/30 bg-[#22A06B]/10 p-3 text-[12.5px] text-[#22A06B] flex items-start gap-2">
-              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{successMessage}</span>
-            </div>
-          )}
-
-          {/* Social OAuth Connectors */}
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => handleOAuthLogin('github')}
-              disabled={isLoading}
-              className="inline-flex items-center justify-center gap-2 rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] hover:bg-[#1C1C1F] hover:border-[#3F3F46] py-2.5 px-3 text-[13px] font-medium text-[#EDEDED] transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-                <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-              </svg>
-              GitHub
+          <div className="flex flex-col items-center gap-3">
+            <button type="button" disabled={!githubReady || isLoading}
+              onClick={async () => {
+                setIsLoading(true)
+                if (isSignUp && !agreedToTerms) {
+                  setIsLoading(false)
+                  setErrorMessage('Please accept the Terms of Service first.')
+                  return
+                }
+                try { await startGitHubSignUpOrLogin() }
+                catch { setErrorMessage('GitHub could not connect. Try Google or email.'); setIsLoading(false) }
+              }}
+              className="flex items-center gap-2 justify-center h-10 w-full max-w-[400px] rounded border border-zinc-600 bg-zinc-900 text-sm text-white cursor-pointer disabled:cursor-default disabled:text-zinc-400">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+              Continue with GitHub {githubReady===false && <span className="text-xs">· Unavailable</span>}
             </button>
-            <button
-              type="button"
-              onClick={() => handleOAuthLogin('google')}
-              disabled={isLoading}
-              className="inline-flex items-center justify-center gap-2 rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] hover:bg-[#1C1C1F] hover:border-[#3F3F46] py-2.5 px-3 text-[13px] font-medium text-[#EDEDED] transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <svg className="h-4 w-4" viewBox="0 0 24 24">
-                <path
-                  fill="#EA4335"
-                  d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z"
-                />
-                <path
-                  fill="#4285F4"
-                  d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5.1 3.7-8.8z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.8s.2-2.1.4-2.8L1.9 6.3C.7 8.7 0 10.8 0 12s.7 3.3 1.9 5.7l3.7-2.9z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.4-6.4-5.2L1.9 16c1.8 3.7 5.6 7 10.1 7z"
-                />
-              </svg>
-              Google
-            </button>
+            <div className="w-full flex justify-center text-sm text-zinc-400" ref={googleButton} />
+            {googleFailed && <div role="status" className="text-sm text-center">
+              Google could not load. <button type="button" className="underline text-white"
+                onClick={() => retryProviders(v => v + 1)}>Retry Google</button>
+            </div>}
+            {pendingGoogle && (
+              <form className="grid gap-3 text-sm text-white" onSubmit={e => {
+                e.preventDefault()
+                void googleLogin.current(pendingGoogle, linkPassword)
+              }}>
+                <label>Confirm your existing CodeSentra password to link Google.
+                  <input className="mt-2 w-full rounded bg-zinc-900 p-3" type="password"
+                    autoComplete="current-password" required value={linkPassword}
+                    onChange={e => setLinkPassword(e.target.value)} />
+                </label>
+                <button disabled={isLoading} className="rounded bg-white p-2 text-black">Link Google and sign in</button>
+                <button type="button" onClick={() => { setPendingGoogle(''); setLinkPassword(''); setErrorMessage(null) }}>Cancel</button>
+              </form>
+            )}
           </div>
 
           <div className="relative flex items-center justify-center">
@@ -300,15 +343,6 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <label className="block text-[13px] font-medium text-[#A0A0A0]">
                   Password
                 </label>
-                {!isSignUp && (
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    className="text-[12px] font-medium text-[#EDEDED] hover:underline transition-colors cursor-pointer"
-                  >
-                    Forgot password?
-                  </button>
-                )}
               </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
@@ -386,7 +420,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <button
                   type="button"
                   onClick={() => {
-                    setMode('sign-in')
+                    window.history.replaceState(null, '', '/login'); setMode('sign-in')
                     setErrorMessage(null)
                   }}
                   className="font-medium text-[#EDEDED] hover:underline cursor-pointer"
@@ -400,7 +434,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <button
                   type="button"
                   onClick={() => {
-                    setMode('sign-up')
+                    window.history.replaceState(null, '', '/signup'); setMode('sign-up')
                     setErrorMessage(null)
                   }}
                   className="font-medium text-[#EDEDED] hover:underline cursor-pointer"
@@ -415,8 +449,9 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
       {/* Subtle Footer */}
       <div className="w-full max-w-7xl mx-auto px-6 py-6 text-center text-[12px] text-[#878787] border-t border-[#2E2E2E]/50">
-        Protected by CodeSentra Zero-Trust Architecture · SOC 2 Type II Compliant
+        CodeSentra · Repository analysis and test selection
       </div>
     </div>
   )
 }
+

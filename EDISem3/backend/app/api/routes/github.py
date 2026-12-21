@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 from typing import Any
+import secrets
+import urllib.parse
+from fastapi import Request, Response, HTTPException
+from app.core.config import settings
 
 from fastapi import APIRouter, Query
 from fastapi.responses import RedirectResponse
@@ -22,26 +26,53 @@ class GitHubAnalyzeRequest(BaseModel):
     targetRef: str = Field(..., min_length=1, max_length=200)
 
 
+@auth_github_router.get("/available")
+def available():
+    return {"enabled": bool(settings.github_client_id and settings.github_client_secret)}
+
+
+def start(response: Response, user_id=None):
+    url = github_oauth.build_authorize_url(user_id=user_id)
+    state = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)["state"][0]
+    response.set_cookie("github_state", state, max_age=600, httponly=True, secure=settings.frontend_url.startswith("https://"),
+                        samesite="lax", path="/api/auth/github/callback")
+    response.headers["Cache-Control"] = "no-store"
+    return {"authorizeUrl": url}
+
+
 @auth_github_router.get("/signup")
-def github_signup_or_login() -> dict[str, str]:
+def github_signup_or_login(response: Response) -> dict[str, str]:
     """Public endpoint: return GitHub OAuth URL to sign up or sign in with GitHub."""
-    return {"authorizeUrl": github_oauth.build_authorize_url(user_id=None)}
+    return start(response)
 
 
 @auth_github_router.get("/login")
-def github_login(user: CurrentUser) -> dict[str, str]:
+def github_login(user: CurrentUser, response: Response) -> dict[str, str]:
     """Return the GitHub OAuth authorization URL for the signed-in user."""
-    return {"authorizeUrl": github_oauth.build_authorize_url(user["id"])}
+    return start(response, user["id"])
 
 
 @auth_github_router.get("/callback")
 def github_callback(
-    code: str = Query(..., min_length=1),
+    request: Request,
+    code: str | None = Query(None, min_length=1),
+    error: str | None = None,
     state: str = Query(..., min_length=1),
 ) -> RedirectResponse:
     """Handle GitHub OAuth redirect, store token, and redirect back to frontend."""
-    _, redirect_url = github_oauth.handle_oauth_callback(code, state)
-    return RedirectResponse(url=redirect_url, status_code=302)
+    if not secrets.compare_digest(request.cookies.get("github_state","").encode(),state.encode()):
+        raise HTTPException(400, "Please restart GitHub sign-in in this browser.")
+    if error or not code:
+        redirect_url = settings.frontend_url.rstrip("/") + "/login?github_error=cancelled"
+    else:
+        try:
+            _, redirect_url = github_oauth.handle_oauth_callback(code, state)
+        except HTTPException as exc:
+            reason = {409: "existing", 403: "verify"}.get(exc.status_code, "failed")
+            redirect_url = settings.frontend_url.rstrip("/") + "/login?github_error=" + reason
+    result = RedirectResponse(url=redirect_url, status_code=302)
+    result.delete_cookie("github_state", path="/api/auth/github/callback")
+    return result
 
 
 @github_router.get("/status")
@@ -77,3 +108,4 @@ def analyze_github_repository(
         base_ref=payload.baseRef,
         target_ref=payload.targetRef,
     )
+

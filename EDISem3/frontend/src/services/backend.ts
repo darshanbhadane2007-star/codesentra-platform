@@ -11,6 +11,13 @@ export function getApiToken(): string | undefined {
   }
 }
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   const token = getApiToken()
@@ -21,15 +28,21 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
   let response: Response
   try {
-    response = await fetch(`/api${path}`, { ...init, headers })
-  } catch {
-    throw new Error('Could not reach the backend. Start the API server and try again.')
+    response = await fetch(`/api${path}`, { ...init, headers, signal: init.signal ?? AbortSignal.timeout(50000) })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new Error('Request timed out. Refresh to check for saved changes before retrying.')
+    }
+    throw new Error('Could not reach the backend. Check your connection and try again.')
   }
   if (!response.ok) {
+    if (response.status === 401 && !['/auth/login', '/auth/signup', '/auth/google'].includes(path) && token && getApiToken() === token) {
+      window.dispatchEvent(new Event('session-expired'))
+    }
     const payload = await response.json().catch(() => null)
     const detail = payload?.detail
     const message = typeof detail === 'string' ? detail : `Backend request failed (${response.status}).`
-    throw new Error(message)
+    throw new ApiError(message, response.status)
   }
   if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
@@ -49,3 +62,4 @@ export async function authenticate(
     body: JSON.stringify(input),
   })
 }
+

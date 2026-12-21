@@ -70,10 +70,10 @@ export function ImpactAnalysisPage({
   return (
     <div className="space-y-8">
       <SectionHeader
-        kicker={`Static + Semantic Propagation · ${changeset.prNumber}`}
+        kicker={`Affected code · ${changeset.prNumber}`}
         title="Impact"
         highlight="Analysis"
-        description="Trace how modified functions and database contracts propagate across API routes, asynchronous workers, and downstream consumers."
+        description="See which services and functions depend on this change."
         actions={
           <>
             <SecondaryButton size="sm" onClick={() => onNavigate('dependency-graph')}>
@@ -335,3 +335,4 @@ export function ImpactAnalysisPage({
     </div>
   )
 }
+

@@ -66,18 +66,18 @@ export function RegressionTestSelectionPage({
   })
 
   const presets = [
-    { label: 'Fast PR Gate', threshold: 0.85, desc: 'Ultra-fast core path sanity' },
-    { label: 'Balanced CI', threshold: 0.72, desc: 'Optimal speed vs capture' },
-    { label: 'Deep Release Safety', threshold: 0.55, desc: 'Broad transitive coverage' },
+    { label: 'Fast PR Gate', threshold: 0.85, desc: 'Highest confidence only' },
+    { label: 'Balanced CI', threshold: 0.72, desc: 'Standard selection' },
+    { label: 'Extended', threshold: 0.55, desc: 'Include more tests' },
   ]
 
   return (
     <div className="space-y-8">
       <SectionHeader
-        kicker={`AI Test Selector · ${changeset.prNumber}`}
+        kicker={`Tests · ${changeset.prNumber}`}
         title="Regression Test"
         highlight="Selection"
-        description="Adjust confidence thresholds or manually override test cases. CodeSentra AI ranks tests by AST proximity, co-failure history, and semantic impact."
+        description="Set a confidence cutoff or choose individual tests."
         actions={
           <>
             {Object.keys(manualOverrides).length > 0 && (
@@ -345,3 +345,4 @@ export function RegressionTestSelectionPage({
     </div>
   )
 }
+

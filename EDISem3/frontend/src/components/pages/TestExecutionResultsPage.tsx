@@ -88,10 +88,10 @@ export function TestExecutionResultsPage({
   return (
     <div className="space-y-8">
       <SectionHeader
-        kicker={`CI Pipeline Runner · Run #${runNumber}`}
+        kicker={`Test preview · Run #${runNumber}`}
         title="Test Execution"
         highlight="Results"
-        description="Inspect targeted regression execution outcomes, failure stack traces, implicated PR lines, and AI root-cause hypotheses."
+        description="Review failed tests and inspect their error messages."
         actions={
           <>
             <SecondaryButton size="sm" onClick={() => onNavigate('code-comparison')}>
@@ -414,3 +414,4 @@ export function TestExecutionResultsPage({
     </div>
   )
 }
+

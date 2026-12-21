@@ -221,6 +221,7 @@ export async function fetchUserRepositories(
 
 export interface GitHubOAuthStatus {
   connected: boolean
+  authorizationAvailable: boolean
   login?: string
   avatarUrl?: string
   scope?: string

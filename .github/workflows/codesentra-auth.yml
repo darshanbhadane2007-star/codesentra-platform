@@ -1,0 +1,32 @@
+name: CodeSentra sign-in checks
+on:
+  push:
+    branches: [deploy/cloud]
+    paths:
+      - 'EDISem3/backend/**'
+      - 'EDISem3/frontend/**'
+      - 'EDISem3/cloud/**'
+      - '.github/workflows/codesentra-auth.yml'
+permissions:
+  contents: read
+concurrency:
+  group: codesentra-sign-in-checks
+  cancel-in-progress: true
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r EDISem3/backend/requirements.txt pytest 'httpx>=0.27,<0.29' requests
+      - name: Check Google and GitHub routes and offline provider flows
+        working-directory: EDISem3/frontend
+        run: npm run test:auth

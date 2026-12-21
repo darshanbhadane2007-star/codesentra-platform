@@ -78,46 +78,24 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
 
         {/* Navigation Bar inside Cinematic Hero (Edge-to-Edge: Logo on proper left, Auth CTAs on complete right) */}
         <header className="relative z-30 w-full border-b border-white/10 bg-black/25 backdrop-blur-md">
-          <div className="flex h-16 w-full items-center justify-between px-6 sm:px-10 lg:px-12">
-            {/* Brand Logo - Proper Left Side */}
-            <div className="flex items-center gap-2.5 select-none">
-              <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-white text-black shadow-sm">
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-                  <path
-                    d="M4 12h4l2.5-6 3.5 12 2.5-6H20"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-sans text-[17px] font-semibold tracking-tight text-white">
-                  CodeSentra
-                </span>
-                <span className="font-mono text-[11px] font-medium text-[#A1A1AA] tracking-wider uppercase">
-                  AI
-                </span>
-              </div>
-            </div>
-
+          <div className="flex h-16 w-full items-center justify-between px-3 sm:px-10 lg:px-12">
+            <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto shrink-0 w-[clamp(110px,39vw,188px)]" />
             {/* Right Action CTAs: Direct Sign in and Sign up - Complete Right Side */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 sm:gap-3">
               <button
                 type="button"
                 onClick={() => onAuth('sign-in')}
-                className="inline-flex items-center gap-1.5 rounded-[6px] border border-white/15 bg-black/40 hover:bg-black/60 px-3.5 py-1.5 text-[13px] font-medium text-white transition-colors cursor-pointer backdrop-blur-xs"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-white/15 bg-black/40 hover:bg-black/60 px-2 sm:px-3.5 py-1.5 text-[13px] font-medium text-white transition-colors cursor-pointer backdrop-blur-xs"
               >
-                <LogIn className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                <LogIn className="hidden sm:block h-3.5 w-3.5 text-[#A1A1AA]" />
                 Sign in
               </button>
               <button
                 type="button"
                 onClick={() => onAuth('sign-up')}
-                className="inline-flex items-center gap-1.5 rounded-[6px] bg-white hover:bg-[#F0F0F0] px-4 py-1.5 text-[13px] font-semibold text-[#111111] transition-all hover:scale-[1.02] cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-[6px] bg-white hover:bg-[#F0F0F0] px-2 sm:px-4 py-1.5 text-[13px] font-semibold text-[#111111] transition-all hover:scale-[1.02] cursor-pointer shadow-xs"
               >
-                <UserPlus className="h-3.5 w-3.5 text-[#111111]" />
+                <UserPlus className="hidden sm:block h-3.5 w-3.5 text-[#111111]" />
                 Sign up
               </button>
             </div>
@@ -590,20 +568,8 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
       ========================================================================== */}
       <footer className="border-t border-[#292929] bg-[#050505] py-12 text-[#A1A1AA] text-[13px]">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#111111] border border-[#292929] text-white">
-              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
-                <path
-                  d="M4 12h4l2.5-6 3.5 12 2.5-6H20"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <span className="font-semibold text-[#FAFAFA]">CodeSentra AI</span>
-            <span>·</span>
+          <div className="flex flex-col items-center sm:flex-row gap-3 text-center">
+            <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto shrink-0 w-40" />
             <span>Code Change Impact & Regression Test Selection</span>
           </div>
 
@@ -616,3 +582,4 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
     </div>
   )
 }
+
