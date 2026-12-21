@@ -1,0 +1,36 @@
+name: CodeSentra PR advisor
+on:
+  pull_request:
+    branches: [main, deploy/cloud]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [deploy/cloud, feature/codesentra-pr-advisor]
+permissions:
+  contents: read
+concurrency:
+  group: advisor-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  advise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check ranking rules on temporary fixtures
+        run: python3 -I tools/check_advisor.py
+      - name: Rank tests and explain recommendations
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ "$BASE" =~ ^0+$ ]]; then BASE=$(git rev-parse HEAD^); fi
+          python3 -I tools/pr_advisor.py "$BASE" "$HEAD" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codesentra-plan
+          path: ${{ runner.temp }}/codesentra-plan.json
+          retention-days: 7
+          if-no-files-found: error
