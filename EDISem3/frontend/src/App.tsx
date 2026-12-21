@@ -14,7 +14,7 @@ import { TestExecutionResultsPage } from './components/pages/TestExecutionResult
 import { ImportProjectPage } from './components/projects/ImportProjectPage'
 import { ProjectsPage } from './components/projects/ProjectsPage'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
-import { apiRequest } from './services/backend'
+import { ApiError, apiRequest } from './services/backend'
 import { listProjectRecords } from './services/backendStore'
 import type { ChangesetAnalysis, PageId } from './types/analysis'
 import type { AuthMode, UserSession } from './types/auth'
@@ -153,49 +153,72 @@ export default function App() {
   const [runCount, setRunCount] = useState(1)
   const timerRef = useRef<number | null>(null)
 
-  // Complete GitHub OAuth Sign-Up / Sign-In redirect (#github_auth=<jwt>)
+  // Only accept a callback initiated in this tab. Validate before persisting.
+  const restoring = useRef(false)
+  const authGeneration = useRef(0)
   useEffect(() => {
-    const hash = window.location.hash
-    if (!hash.includes('github_auth=')) return
-    const params = new URLSearchParams(hash.replace(/^#/, ''))
-    const token = params.get('github_auth')
+    const token = new URLSearchParams(location.hash.slice(1)).get('github_auth')
     if (!token) return
-
-    window.history.replaceState(null, '', window.location.pathname + window.location.search)
-    const tempSession: UserSession = {
-      name: 'GitHub User',
-      email: 'github@users.noreply.github.com',
-      organization: 'GitHub',
-      method: 'sso',
-      accessToken: token,
-    }
+    history.replaceState(null, '', location.pathname + location.search)
+    let remember: string | null = null
     try {
-      window.localStorage.setItem(SESSION_KEY, JSON.stringify(tempSession))
-    } catch {
-      // ignore
-    }
-    apiRequest<{ name: string; email: string; organization: string }>('/auth/me')
-      .then((me) => {
-        const realSession: UserSession = {
-          name: me.name,
-          email: me.email,
-          organization: me.organization || 'GitHub',
-          method: 'sso',
-          accessToken: token,
-        }
-        window.localStorage.setItem(SESSION_KEY, JSON.stringify(realSession))
+      remember = sessionStorage.getItem('codesentra.github.remember')
+      sessionStorage.removeItem('codesentra.github.remember')
+    } catch { return }
+    if (remember === null) return
+    const generation = ++authGeneration.current
+    void (async () => {
+      try {
+        const response = await fetch('/api/auth/me', {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store', signal: AbortSignal.timeout(15000),
+        })
+        if (!response.ok) throw new Error()
+        const me = await response.json()
+        if (!me.email || !me.name) throw new Error()
+        if (generation !== authGeneration.current) return
+        handleAuthenticated({ name: me.name, email: me.email, organization: me.organization || '',
+          method: 'sso', accessToken: token }, remember === 'true')
         setActivePage('import-project')
-        window.sessionStorage.removeItem(SESSION_KEY)
-        window.history.replaceState(null, '', '/workspace')
-        setSession(realSession)
-      })
-      .catch(() => {
-        setActivePage('import-project')
-        window.localStorage.removeItem(SESSION_KEY)
-        setSession(null)
-        setAuthView('sign-in')
-      })
+      } catch {
+        if (generation === authGeneration.current) location.replace('/login?github_error=failed')
+      }
+    })()
   }, [])
+
+  // Keep the video homepage available. Resume only on a sign-in request.
+  const resumeLogin = async () => {
+    if (restoring.current) return
+    const saved = readStoredSession()
+    if (!saved?.accessToken || saved.method === 'passkey') return
+    const generation = ++authGeneration.current
+    restoring.current = true
+    try {
+      const me = await apiRequest<Pick<UserSession, 'name' | 'email' | 'organization'>>('/auth/me')
+      if (generation !== authGeneration.current || readStoredSession()?.accessToken !== saved.accessToken) return
+      handleAuthenticated({ ...saved, name: me.name, email: me.email, organization: me.organization },
+        localStorage.getItem(SESSION_KEY) !== null)
+    } catch (error) {
+      // The API client handles expired tokens. Keep stored credentials on network failures.
+      if (error instanceof ApiError && error.status === 401) setAuthView('sign-in')
+    } finally {
+      restoring.current = false
+    }
+  }
+
+  useEffect(() => {
+    if (authView === 'sign-in' && !session && !new URLSearchParams(location.search).has('github_error')) {
+      void resumeLogin()
+    }
+    const sync = (event: StorageEvent) => {
+      if (event.key !== SESSION_KEY && event.key !== null) return
+      if (session?.accessToken && readStoredSession()?.accessToken !== session.accessToken) {
+        location.replace('/workspace')
+      }
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [authView, session])
 
   // Load real saved projects from backend whenever user signs in (no static mock data for real users)
   useEffect(() => {
@@ -342,6 +365,7 @@ export default function App() {
   }, [])
 
   const handleAuthenticated = (next: UserSession, remember: boolean) => {
+    authGeneration.current++
     try {
       const target = remember ? window.localStorage : window.sessionStorage
       const other = remember ? window.sessionStorage : window.localStorage
@@ -356,6 +380,7 @@ export default function App() {
   }
 
   const handleSignOut = () => {
+    authGeneration.current++
     try {
       window.localStorage.removeItem(SESSION_KEY)
       window.sessionStorage.removeItem(SESSION_KEY)
@@ -407,7 +432,7 @@ export default function App() {
         key={authView}
         initialMode={authView}
         onAuthenticated={handleAuthenticated}
-        onBack={() => { window.history.replaceState(null, '', '/'); setAuthView('landing') }}
+        onBack={() => { authGeneration.current++; window.history.replaceState(null, '', '/'); setAuthView('landing') }}
       />
     )
   }
