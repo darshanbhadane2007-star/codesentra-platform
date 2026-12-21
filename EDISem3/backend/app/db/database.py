@@ -42,6 +42,10 @@ def initialize_database() -> None:
               updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
             );
             CREATE INDEX IF NOT EXISTS projects_user_created ON projects(user_id, created_at DESC);
+            CREATE TABLE IF NOT EXISTS github_accounts (
+              github_id TEXT PRIMARY KEY,
+              user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE
+            );
             CREATE TABLE IF NOT EXISTS github_tokens (
               user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
               github_login TEXT NOT NULL,

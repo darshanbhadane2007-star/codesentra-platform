@@ -60,3 +60,76 @@ def test_connect_existing_and_cancel(test_storage, monkeypatch):
         assert result.status_code == 302
         assert 'github_connected=1' in result.headers['location']
         assert client.get('/api/github/status',headers=headers).json()['connected']
+
+
+def test_link_once_and_restore_same_account(test_storage, monkeypatch):
+    """Email login, GitHub connection, later GitHub login use one workspace."""
+    from app.db.database import get_connection
+    from app.core.security import get_token_subject
+    from fastapi import HTTPException
+    import pytest
+
+    monkeypatch.setattr(settings, 'github_client_id', 'fixture')
+    monkeypatch.setattr(settings, 'github_client_secret', 'fixture')
+    def provider(url, **kwargs):
+        if url == gh.GITHUB_TOKEN_URL:
+            return {'access_token': 'fake-provider-token'}
+        if url.endswith('/user/emails'):
+            return [{'verified': True, 'primary': True, 'email': 'linked@example.org'}]
+        if url.endswith('/user'):
+            return {'id': 512, 'login': 'linked-user'}
+        if '/user/repos?' in url:
+            assert kwargs['token'] == 'fake-provider-token'
+            return []
+        raise AssertionError(url)
+    monkeypatch.setattr(gh, '_http_json', provider)
+    with TestClient(app, base_url='https://testserver', follow_redirects=False) as client:
+        credentials = dict(email='linked@example.org', password='FixturePassword123!')
+        signup = client.post('/api/auth/signup', json={**credentials, 'name':'Linked User'})
+        assert signup.status_code == 201
+        headers = {'Authorization':'Bearer '+signup.json()['accessToken']}
+        user_id = get_token_subject(signup.json()['accessToken'])
+        assert client.get('/api/github/status', headers=headers).json()['connected'] is False
+        assert client.get('/api/github/repos', headers=headers).status_code == 409
+        state = parse_qs(urlsplit(client.get('/api/auth/github/login', headers=headers).json()['authorizeUrl']).query)['state'][0]
+        assert client.get('/api/auth/github/callback', params={'state':state, 'code':'fixture'}).status_code == 302
+        assert client.get('/api/github/status', headers=headers).json()['connected'] is True
+        # A fresh password login restores the same persisted authorization.
+        login = client.post('/api/auth/login', json=credentials)
+        fresh = {'Authorization':'Bearer '+login.json()['accessToken']}
+        assert client.get('/api/github/repos', headers=fresh).json() == []
+        state = parse_qs(urlsplit(client.get('/api/auth/github/signup').json()['authorizeUrl']).query)['state'][0]
+        callback = client.get('/api/auth/github/callback', params={'state':state,'code':'fixture'})
+        jwt = parse_qs(urlsplit(callback.headers['location']).fragment)['github_auth'][0]
+        assert get_token_subject(jwt) == user_id
+        with get_connection() as db:
+            assert db.execute('SELECT count(*) FROM users').fetchone()[0] == 1
+            stored = db.execute('SELECT access_token FROM github_tokens WHERE user_id=?', (user_id,)).fetchone()[0]
+            assert stored.startswith('enc:v1:') and 'fake-provider-token' not in stored
+            assert db.execute('SELECT user_id FROM github_accounts WHERE github_id=?', ('512',)).fetchone()[0] == user_id
+        other = client.post('/api/auth/signup', json={'email':'other@example.org','password':'FixturePassword123!', 'name':'Other User'})
+        assert other.status_code == 201
+        other_id = get_token_subject(other.json()['accessToken'])
+        with pytest.raises(HTTPException) as err:
+            gh.handle_oauth_callback('fixture', gh._sign_state('connect:'+other_id))
+        assert err.value.status_code == 409
+        assert gh.get_github_status(other_id)['connected'] is False
+        # An unavailable deployment does not use old provider tokens.
+        monkeypatch.setattr(settings, 'github_client_secret', '')
+        assert gh.get_github_status(user_id) == {'connected':False,'authorizationAvailable':False}
+        assert gh._get_user_token(user_id) is None
+
+
+def test_expired_provider_token_not_app_unauthorized(monkeypatch):
+    """GitHub rejection is a reconnectable conflict, not a CodeSentra logout."""
+    import io
+    import urllib.error
+    import pytest
+    from fastapi import HTTPException
+    def unauthorized(*args, **kwargs):
+        raise urllib.error.HTTPError('https://api.github.com/user/repos', 401, 'Unauthorized', None, io.BytesIO(b'{}'))
+    monkeypatch.setattr(gh.urllib.request, 'urlopen', unauthorized)
+    with pytest.raises(HTTPException) as err:
+        gh._http_json(gh.GITHUB_API_URL+'/user/repos', token='fixture')
+    assert err.value.status_code == 409
+    assert 'Reconnect GitHub' in err.value.detail

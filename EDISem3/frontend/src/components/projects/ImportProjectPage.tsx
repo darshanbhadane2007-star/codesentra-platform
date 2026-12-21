@@ -11,7 +11,6 @@ import {
   Globe,
   HardDriveUpload,
   Info,
-  KeyRound,
   Layers,
   Loader2,
   Lock,
@@ -39,11 +38,11 @@ import {
   fetchPublicRepository,
   fetchRepositoryBranches,
   fetchRepositoryCommits,
-  fetchUserRepositories,
   getGitHubOAuthStatus,
   parseGitHubUrl,
   startGitHubOAuth,
 } from '../../services/githubService'
+import { ApiError } from '../../services/backend'
 import { saveProjectRecord, uploadProjectArchive } from '../../services/backendStore'
 import { analyzeLocalRepository, registerLocalRepository } from '../../services/localGit'
 import { Card, Chip, PrimaryButton, SecondaryButton, SectionHeader } from '../ui/Primitives'
@@ -74,10 +73,10 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
   // --------------------------------------------------------------------------
   // TAB 1: GitHub Connect State
   // --------------------------------------------------------------------------
-  const [githubToken, setGithubToken] = useState('')
   useEffect(() => { localStorage.removeItem('s7.github_token') }, [])
   const [oauthLogin, setOauthLogin] = useState<string | null>(null)
-  const [isConnected, setIsConnected] = useState(Boolean(githubToken))
+  const [isConnected, setIsConnected] = useState(false)
+  const [authorizationAvailable, setAuthorizationAvailable] = useState<boolean | null>(null)
   const [userRepos, setUserRepos] = useState<GitHubRepository[]>([])
   const [repoSearchQuery, setRepoSearchQuery] = useState('')
   const [isLoadingRepos, setIsLoadingRepos] = useState(false)
@@ -118,118 +117,95 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
   const [localGitError, setLocalGitError] = useState<string | null>(null)
   const [localGitAnalysis, setLocalGitAnalysis] = useState<LocalGitAnalysis | null>(null)
 
-  // Check backend OAuth status or local PAT on mount
+  // A GitHub connection belongs to the account, not the browser session.
   useEffect(() => {
     let active = true
     const init = async () => {
       try {
         const status = await getGitHubOAuthStatus()
         if (!active) return
+        setAuthorizationAvailable(status.authorizationAvailable)
         if (status.connected) {
+          setActiveTab('github_connect')
           setOauthLogin(status.login || 'GitHub User')
           setIsConnected(true)
-          if (window.location.search.includes('github_connected=1')) {
-            setActiveTab('github_connect')
-          }
           setIsLoadingRepos(true)
           try {
             const repos = await fetchBackendGitHubRepos()
             if (active) setUserRepos(repos)
           } catch (err: any) {
-            if (active) setConnectError(err?.message || 'Failed to load GitHub repositories.')
+            if (active) handleConnectionError(err)
           } finally {
             if (active) setIsLoadingRepos(false)
           }
-          return
         }
-      } catch {
-        // Backend offline or unauthenticated; fall back to PAT state
-      }
-      if (active && githubToken && isConnected) {
-        loadUserRepositories(githubToken)
+      } catch (err: any) {
+        if (active) setConnectError(err?.message || 'Could not check GitHub connection. Refresh to retry.')
       }
     }
     init()
-    return () => {
-      active = false
-    }
-  }, [])
+    return () => { active = false }
+  }, [user.email])
 
-  const loadUserRepositories = async (token: string) => {
+  function handleConnectionError(err: any) {
+    if (err instanceof ApiError && err.status === 409) {
+      setIsConnected(false)
+      setOauthLogin(null)
+      setUserRepos([])
+      setSelectedRepo(null)
+      setConnectBranches([])
+    }
+    setConnectError(err?.message || 'Failed to load GitHub repositories.')
+  }
+
+  const loadUserRepositories = async () => {
     setIsLoadingRepos(true)
     setConnectError(null)
-    if (oauthLogin) {
-      try {
-        const repos = await fetchBackendGitHubRepos()
-        setUserRepos(repos)
-      } catch (err: any) {
-        setConnectError(err?.message || 'Failed to load GitHub repositories.')
-      } finally {
-        setIsLoadingRepos(false)
-      }
-      return
-    }
-    const result = await fetchUserRepositories(token)
-    setIsLoadingRepos(false)
-    if (result.success && result.data) {
-      setUserRepos(result.data)
-    } else {
-      setConnectError(result.error || 'Failed to fetch repositories with the provided token.')
+    try {
+      setUserRepos(await fetchBackendGitHubRepos())
+    } catch (err: any) {
+      handleConnectionError(err)
+    } finally {
+      setIsLoadingRepos(false)
     }
   }
 
   const handleStartOAuth = async () => {
+    if (!authorizationAvailable) return
     setConnectError(null)
     try {
       await startGitHubOAuth()
     } catch (err: any) {
-      setConnectError(err?.message || 'Could not start GitHub OAuth flow.')
+      handleConnectionError(err)
     }
-  }
-
-  const handleConnectToken = async () => {
-    if (!githubToken.trim()) {
-      setConnectError('Please enter a GitHub personal access token or sign in with GitHub OAuth.')
-      return
-    }
-
-    setIsConnected(true)
-    await loadUserRepositories(githubToken.trim())
   }
 
   const handleDisconnectGitHub = async () => {
-    localStorage.removeItem('s7.github_token')
-    if (oauthLogin) {
-      await disconnectGitHubOAuth().catch(() => {})
+    try {
+      await disconnectGitHubOAuth()
+      setOauthLogin(null)
+      setIsConnected(false)
+      setUserRepos([])
+      setSelectedRepo(null)
+      setConnectBranches([])
+      setConnectError(null)
+    } catch (err: any) {
+      setConnectError(err?.message || 'Could not disconnect GitHub. Retry.')
     }
-    setOauthLogin(null)
-    setGithubToken('')
-    setIsConnected(false)
-    setUserRepos([])
-    setSelectedRepo(null)
   }
 
-  // When repo is selected in Tab 1
   const handleSelectConnectRepo = async (repo: GitHubRepository) => {
     setSelectedRepo(repo)
     setConnectBaseBranch(repo.defaultBranch || 'main')
     setConnectTargetBranch('')
-    if (oauthLogin) {
-      try {
-        const branches = await fetchBackendGitHubBranches(repo.owner.login, repo.name)
-        setConnectBranches(branches)
-        const other = branches.find((b) => b.name !== repo.defaultBranch)
-        if (other) setConnectTargetBranch(other.name)
-      } catch (err: any) {
-        setConnectError(err?.message || 'Failed to fetch repository branches.')
-      }
-      return
-    }
-    const branchRes = await fetchRepositoryBranches(repo.owner.login, repo.name, githubToken)
-    if (branchRes.success && branchRes.data) {
-      setConnectBranches(branchRes.data)
-      const other = branchRes.data.find((b) => b.name !== repo.defaultBranch)
+    setConnectBranches([])
+    try {
+      const branches = await fetchBackendGitHubBranches(repo.owner.login, repo.name)
+      setConnectBranches(branches)
+      const other = branches.find((b) => b.name !== repo.defaultBranch)
       if (other) setConnectTargetBranch(other.name)
+    } catch (err: any) {
+      handleConnectionError(err)
     }
   }
 
@@ -243,7 +219,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
     }
 
     setIsFetchingUrlRepo(true)
-    const repoRes = await fetchPublicRepository(parsed.owner, parsed.repo, githubToken || undefined)
+    const repoRes = await fetchPublicRepository(parsed.owner, parsed.repo)
     setIsFetchingUrlRepo(false)
 
     if (!repoRes.success || !repoRes.data) {
@@ -259,8 +235,8 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
     // Fetch branches and recent commits in parallel
     const [branchesRes, commitsRes] = await Promise.all([
-      fetchRepositoryBranches(parsed.owner, parsed.repo, githubToken || undefined),
-      fetchRepositoryCommits(parsed.owner, parsed.repo, undefined, githubToken || undefined),
+      fetchRepositoryBranches(parsed.owner, parsed.repo),
+      fetchRepositoryCommits(parsed.owner, parsed.repo, undefined),
     ])
 
     if (branchesRes.success && branchesRes.data) {
@@ -551,7 +527,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
         kicker="Project Integration & Ingestion"
         title="Import"
         highlight="Project"
-        description="Connect repositories via GitHub App, import public GitHub repositories, or upload local project archives for regression impact analysis."
+        description="Connect repositories through GitHub OAuth, import public GitHub repositories, or upload local project archives for regression impact analysis."
         actions={
           <SecondaryButton size="sm" onClick={() => onNavigate('projects')}>
             <Layers className="h-4 w-4" />
@@ -708,7 +684,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               {
                 id: 'github_connect',
                 title: 'Connect GitHub',
-                desc: 'Authorize GitHub account for personal & team repositories',
+                desc: 'Access repositories allowed by your GitHub authorization',
                 icon: GithubIcon,
               },
               {
@@ -762,7 +738,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               <div className="space-y-1">
                 <h3 className="text-[17px] font-bold text-[#EDEDED]">Import by Public GitHub URL</h3>
                 <p className="text-[13.5px] text-[#878787]">
-                  Paste a link to any public repository on GitHub. No authentication or login is required.
+                  Paste a link to any public repository on GitHub. No separate GitHub authorization is required.
                 </p>
               </div>
 
@@ -955,7 +931,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               <div className="space-y-1">
                 <h3 className="text-[17px] font-bold text-[#EDEDED]">Connect GitHub Account</h3>
                 <p className="text-[13.5px] text-[#878787]">
-                  Authorize CodeSentra AI to browse and import your private and organizational repositories.
+                  Connect once to browse repositories allowed by your GitHub permissions. Your connection is saved to your CodeSentra account.
                 </p>
               </div>
 
@@ -976,42 +952,22 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     <div className="space-y-1">
                       <h4 className="text-[15px] font-bold text-[#EDEDED]">Authorize GitHub Integration</h4>
                       <p className="text-[13px] text-[#878787] leading-[20px]">
-                        Sign in with GitHub OAuth to access your public and private repositories directly, or paste a Personal Access Token below.
+                        Sign in with GitHub once. When authorization is available, your saved connection will be restored after each CodeSentra login.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    <PrimaryButton size="md" onClick={handleStartOAuth}>
-                      <GithubIcon className="h-4 w-4" />
-                      Connect with GitHub OAuth
-                    </PrimaryButton>
-                    <span className="text-[12px] text-[#64748B]">Scopes: read:user, user:email, repo (public + private)</span>
-                  </div>
-
-                  <div className="space-y-2 border-t border-[#1F1F1F] pt-4">
-                    <label className="block text-[12.5px] font-medium text-[#A0A0A0]">
-                      Or connect with a Personal Access Token
-                    </label>
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#878787]" />
-                        <input
-                          type="password"
-                          value={githubToken}
-                          onChange={(e) => setGithubToken(e.target.value)}
-                          placeholder="ghp_xxxxxxxxxxxxxxxxxxxx or github_pat_xxxx"
-                          className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-3 text-[13px] font-mono text-[#EDEDED] placeholder-[#64748B] focus:border-[#EDEDED] focus:outline-none"
-                        />
-                      </div>
-                      <PrimaryButton size="md" onClick={handleConnectToken} disabled={isLoadingRepos}>
-                        {isLoadingRepos ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Connect'}
-                      </PrimaryButton>
+                  {authorizationAvailable === false ? (
+                    <div className="space-y-3">
+                      <p className="text-[13px] text-[#878787]">GitHub account linking is not configured on this host. You can still import any public repository without authorizing GitHub.</p>
+                      <SecondaryButton size="md" onClick={() => setActiveTab('github_url')}>Import public repository</SecondaryButton>
                     </div>
-                    <p className="text-[11.5px] text-[#64748B]">
-                      Tokens are stored only in your local browser session and are never exposed to third parties.
-                    </p>
-                  </div>
+                  ) : (
+                    <PrimaryButton size="md" onClick={handleStartOAuth} disabled={authorizationAvailable !== true}>
+                      <GithubIcon className="h-4 w-4" />
+                      {authorizationAvailable === null ? 'Checking GitHub availability…' : 'Connect with GitHub OAuth'}
+                    </PrimaryButton>
+                  )}
                 </div>
               ) : (
                 /* Authenticated State & Repository Browser */
@@ -1019,13 +975,13 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[#22A06B]/30 bg-[#22A06B]/10 p-3.5 text-[13px]">
                     <div className="flex items-center gap-2 text-[#22A06B]">
                       <Check className="h-4 w-4" />
-                      <span className="font-semibold">GitHub Connected</span>
+                      <span className="font-semibold">GitHub Connected{oauthLogin ? ` · ${oauthLogin}` : ''}</span>
                       <span className="text-[#878787]">({userRepos.length} repositories accessible)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => loadUserRepositories(githubToken)}
+                        onClick={loadUserRepositories}
                         disabled={isLoadingRepos}
                         className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] px-2.5 py-1 text-[11.5px] text-[#A0A0A0] hover:text-white cursor-pointer"
                       >

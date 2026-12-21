@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
@@ -19,6 +20,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from cryptography.fernet import Fernet, InvalidToken
 from fastapi import HTTPException, status
 
 from app.core.config import settings
@@ -96,6 +98,10 @@ def _http_json(
         with urllib.request.urlopen(req, timeout=20) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
+        # A provider credential can expire independently of the CodeSentra session.
+        # Do not return an app-level 401 for a rejected GitHub bearer token.
+        if exc.code == 401 and token:
+            raise HTTPException(409, "GitHub authorization expired or was revoked. Reconnect GitHub.") from exc
         body = exc.read().decode("utf-8", errors="ignore")
         try:
             detail = json.loads(body).get("message") or body
@@ -106,8 +112,33 @@ def _http_json(
         raise HTTPException(status_code=502, detail=f"Could not reach GitHub: {exc.reason}") from exc
 
 
+def _token_cipher() -> Fernet:
+    # Domain-separated key derived from the server-only signing secret.
+    key = hmac.new(settings.jwt_secret.encode("utf-8"), b"codesentra:github-token:v1", hashlib.sha256).digest()
+    return Fernet(base64.urlsafe_b64encode(key))
+
+
+def _seal_token(token: str) -> str:
+    return "enc:v1:" + _token_cipher().encrypt(token.encode("utf-8")).decode("ascii")
+
+
+def _unseal_token(value: str) -> str:
+    if not value.startswith("enc:v1:"):
+        # Existing deployments can still read pre-upgrade tokens. The next
+        # successful OAuth callback replaces the legacy value with ciphertext.
+        return value
+    try:
+        return _token_cipher().decrypt(value[len("enc:v1:"):].encode("ascii")).decode("utf-8")
+    except (InvalidToken, ValueError, UnicodeError) as exc:
+        raise HTTPException(409, "GitHub authorization expired or was revoked. Reconnect GitHub.") from exc
+
+
+def oauth_enabled() -> bool:
+    return bool(settings.github_client_id and settings.github_client_secret)
+
+
 def build_authorize_url(user_id: str | None = None) -> str:
-    if not settings.github_client_id or not settings.github_client_secret:
+    if not oauth_enabled():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="GitHub OAuth is not configured on the server (missing GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET).",
@@ -141,7 +172,11 @@ def _resolve_github_email(access_token: str, gh_user: dict[str, Any], login: str
 
 def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
     """Exchange OAuth code for token, create/link user if auth mode, return (github_login, redirect_url)."""
+    if not oauth_enabled():
+        raise HTTPException(503, "GitHub OAuth is not configured on this server.")
     subject = _verify_state(state)
+    if subject != "auth" and not subject.startswith("connect:"):
+        raise HTTPException(400, "Invalid OAuth flow.")
     token_resp = _http_json(
         GITHUB_TOKEN_URL,
         method="POST",
@@ -162,33 +197,46 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
     login = str(gh_user.get("login", "github-user"))
     avatar_url = str(gh_user.get("avatar_url", ""))
 
+    github_id = str(gh_user.get("id") or "")
+    if not github_id.isdigit() or int(github_id) <= 0:
+        raise HTTPException(502, "GitHub did not return a valid account identity.")
+
     auth_jwt: str | None = None
-    if subject == "auth":
-        email = _resolve_github_email(access_token, gh_user, login)
-        display_name = str(gh_user.get("name") or login)
-        org = str(gh_user.get("company") or "GitHub")
-        with get_connection() as connection:
-            github_id = str(gh_user["id"])
-            connection.execute("CREATE TABLE IF NOT EXISTS github_accounts (github_id TEXT PRIMARY KEY, user_id TEXT UNIQUE REFERENCES users(id) ON DELETE CASCADE)")
-            existing = connection.execute("SELECT user_id AS id FROM github_accounts WHERE github_id=?", (github_id,)).fetchone()
-            if not existing and connection.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
-                raise HTTPException(409, "Email already registered. Use the original sign-in method.")
+    email = _resolve_github_email(access_token, gh_user, login) if subject == "auth" else None
+
+    # Identity and repository authorization are saved atomically on the same
+    # CodeSentra account. A verified matching email alone never links accounts.
+    with get_connection() as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        existing = connection.execute(
+            "SELECT user_id FROM github_accounts WHERE github_id=?", (github_id,)
+        ).fetchone()
+        if subject == "auth":
             if existing:
-                user_id = str(existing["id"])
+                user_id = str(existing["user_id"])
             else:
+                if connection.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
+                    raise HTTPException(409, "Email already registered. Use the original sign-in method, then connect GitHub.")
                 user_id = str(uuid.uuid4())
                 connection.execute(
                     "INSERT INTO users (id, name, email, organization, password_hash) VALUES (?, ?, ?, ?, ?)",
-                    (user_id, display_name, email, org, f"github-oauth:{secrets.token_hex(16)}"),
+                    (user_id, str(gh_user.get("name") or login), email,
+                     str(gh_user.get("company") or "GitHub"), f"github-oauth:{secrets.token_hex(16)}"),
                 )
-                connection.execute("INSERT INTO github_accounts VALUES (?,?)",(github_id,user_id))
-        auth_jwt = create_access_token(user_id)
-    elif subject.startswith("connect:"):
-        user_id = subject.split(":", 1)[1]
-    else:
-        user_id = subject
+                connection.execute("INSERT INTO github_accounts (github_id,user_id) VALUES (?,?)", (github_id, user_id))
+            auth_jwt = create_access_token(user_id)
+        else:
+            user_id = subject.split(":", 1)[1]
+            if not connection.execute("SELECT 1 FROM users WHERE id=?", (user_id,)).fetchone():
+                raise HTTPException(403, "Sign in to CodeSentra again before connecting GitHub.")
+            if existing and str(existing["user_id"]) != user_id:
+                raise HTTPException(409, "This GitHub account is linked to another CodeSentra account.")
+            previous = connection.execute("SELECT github_id FROM github_accounts WHERE user_id=?", (user_id,)).fetchone()
+            if previous and str(previous["github_id"]) != github_id:
+                raise HTTPException(409, "This CodeSentra account is linked to another GitHub account.")
+            if not existing:
+                connection.execute("INSERT INTO github_accounts (github_id,user_id) VALUES (?,?)", (github_id, user_id))
 
-    with get_connection() as connection:
         connection.execute(
             """
             INSERT INTO github_tokens (user_id, github_login, github_avatar_url, access_token, scope)
@@ -200,7 +248,7 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
               scope = excluded.scope,
               updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
             """,
-            (user_id, login, avatar_url, access_token, scope),
+            (user_id, login, avatar_url, _seal_token(access_token), scope),
         )
 
     base = f"{settings.frontend_url.rstrip('/')}/?github_connected=1&github_login={urllib.parse.quote(login)}"
@@ -212,15 +260,18 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
 
 
 def get_github_status(user_id: str) -> dict[str, Any]:
+    if not oauth_enabled():
+        return {"connected": False, "authorizationAvailable": False}
     with get_connection() as connection:
         row = connection.execute(
             "SELECT github_login, github_avatar_url, scope, updated_at FROM github_tokens WHERE user_id = ?",
             (user_id,),
         ).fetchone()
     if not row:
-        return {"connected": False}
+        return {"connected": False, "authorizationAvailable": True}
     return {
         "connected": True,
+        "authorizationAvailable": True,
         "login": row["github_login"],
         "avatarUrl": row["github_avatar_url"],
         "scope": row["scope"],
@@ -234,17 +285,19 @@ def disconnect_github(user_id: str) -> None:
 
 
 def _get_user_token(user_id: str) -> str | None:
+    if not oauth_enabled():
+        return None
     with get_connection() as connection:
         row = connection.execute(
             "SELECT access_token FROM github_tokens WHERE user_id = ?", (user_id,)
         ).fetchone()
-    return str(row["access_token"]) if row else None
+    return _unseal_token(str(row["access_token"])) if row else None
 
 
 def list_user_repos(user_id: str) -> list[dict[str, Any]]:
     token = _get_user_token(user_id)
     if not token:
-        raise HTTPException(status_code=401, detail="Connect your GitHub account first.")
+        raise HTTPException(status_code=409, detail="Connect your GitHub account first.")
     repos = _http_json(
         f"{GITHUB_API_URL}/user/repos?sort=updated&per_page=100&affiliation=owner,collaborator,organization_member",
         token=token,

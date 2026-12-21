@@ -11,6 +11,13 @@ export function getApiToken(): string | undefined {
   }
 }
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   const token = getApiToken()
@@ -35,7 +42,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     const payload = await response.json().catch(() => null)
     const detail = payload?.detail
     const message = typeof detail === 'string' ? detail : `Backend request failed (${response.status}).`
-    throw new Error(message)
+    throw new ApiError(message, response.status)
   }
   if (response.status === 204) return undefined as T
   return response.json() as Promise<T>

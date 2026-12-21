@@ -35,3 +35,20 @@ POST /api/ml/risk
 ```
 
 Before promotion, load the preview sign-in and registration routes. Compare the asset names with the local output. After release, check production health, anonymous rejection on /api/projects, provider availability, expired sessions and a sample project in an isolated account. Never connect preview tests to production data. Roll back to the prior ready deployment if a regression affects live workflows. Verify the production alias and storage before retrying failed operations.
+
+
+## Saved GitHub authorization
+
+GitHub OAuth is optional. Public URL imports require no GitHub authorization.
+When OAuth is configured on a trusted host, an authenticated user can connect once.
+The stable GitHub account ID is linked to the user's CodeSentra account, and
+subsequent password/Google/GitHub logins restore its repository authorization.
+Matching email addresses alone never authorize account linking. Connections are
+saved server-side; newly exchanged tokens are encrypted using a domain-separated
+key derived from the server-only signing key. Older pre-upgrade tokens are
+replaced with encrypted values on the next successful authorization. If GitHub
+revokes a token or the signing key changes, reconnect once; provider errors must
+not log the user out of CodeSentra. Disconnect removes repository authorization
+but retains the account's GitHub sign-in identity. Signing in through GitHub again
+restores authorization. Private repository availability depends on granted scopes.
+Never put OAuth secrets in frontend code, GitHub commits, or untrusted hosts.
