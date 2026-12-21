@@ -8,8 +8,8 @@ cases={
  'itsdangerous':('itsdangerous.serializer','Serializer','dumps'),
  'jinja':('jinja2.environment','Environment','get_template'),
  'markupsafe':('markupsafe','','escape'),
- 'click':('click.core','Command','main'),
- 'packaging':('packaging.version','Version','__init__'),
+ 'click':('click.core','Command','invoke'),
+ 'packaging':('packaging.version','Version','is_prerelease'),
 }
 def run(files):
     start=time.perf_counter()
@@ -35,7 +35,7 @@ def prepare(name):
     lines=path.read_text().splitlines(True)
     node=ast.parse(''.join(lines))
     if cls:node=next(x for x in node.body if isinstance(x,ast.ClassDef) and x.name==cls)
-    node=next(x for x in node.body if isinstance(x,ast.FunctionDef) and x.name==fn)
+    node=[x for x in node.body if isinstance(x,ast.FunctionDef) and x.name==fn][-1]
     first=node.body[1 if ast.get_docstring(node) else 0]
     lines.insert(first.lineno-1,' '*first.col_offset+"raise RuntimeError('controlled fault')\n")
     path.write_text(''.join(lines))
