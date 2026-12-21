@@ -1,6 +1,10 @@
+<p><img src="EDISem3/frontend/public/favicon.svg" width="62" alt="CodeSentra AI logo"></p>
+
 # CodeSentra AI — AI-Based Code Change Impact Analysis & Regression Test Selection System
 
 > **CodeSentra AI** — Intelligent code change analysis, dependency blast radius mapping, machine learning risk estimation, and precision regression test selection.
+
+[Repository workspace and verification](EDISem3/frontend/REPOSITORY_WORKSPACE.md)
 
 ---
 
@@ -119,3 +123,4 @@ Once signed in, access the 8 engineering modules via the left sidebar:
 
 ## 📄 License
 CodeSentra AI — Proprietary & Confidential. All rights reserved.
+

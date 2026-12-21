@@ -1,27 +1,12 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
-  Activity,
-  BarChart3,
-  CheckSquare,
-  ChevronDown,
-  FileDiff,
-  FolderGit2,
-  GitBranch,
-  GitCommitHorizontal,
-  HardDriveUpload,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Network,
-  Play,
-  Search,
-  ShieldAlert,
-  Terminal,
-  X,
+  Activity, BarChart3, CheckSquare, ChevronDown, Code2, FileDiff, FolderGit2,
+  GitBranch, Globe2, HardDriveUpload, LogOut, Menu, Network, Play, Search,
+  ShieldAlert, Terminal, X,
 } from 'lucide-react'
 import type { ChangesetAnalysis, PageId } from '../../types/analysis'
 import type { UserSession } from '../../types/auth'
-import { PrimaryButton, RiskBadge } from '../ui/Primitives'
+import '../pages/workspace.css'
 
 interface AppShellProps {
   user: UserSession
@@ -41,470 +26,104 @@ interface AppShellProps {
   children: React.ReactNode
 }
 
-interface NavItem {
-  id: PageId
-  label: string
-  icon: React.ComponentType<{ className?: string }>
-  badge?: string | number
-  badgeTone?: 'sage' | 'error' | 'neutral'
-}
-
-const METHOD_LABEL: Record<UserSession['method'], string> = {
-  password: 'Email & password',
-  sso: 'Social sign-in',
-  passkey: 'Demo',
-}
+const primary = [
+  { id: 'dashboard', label: 'Code', icon: Code2 },
+  { id: 'projects', label: 'Projects', icon: FolderGit2 },
+  { id: 'code-comparison', label: 'Changes', icon: FileDiff },
+  { id: 'impact-analysis', label: 'Impact', icon: Activity },
+  { id: 'test-selection', label: 'Test plan', icon: CheckSquare },
+  { id: 'ai-risk', label: 'Risk', icon: ShieldAlert },
+  { id: 'reports', label: 'Reports', icon: BarChart3 },
+] as const
+const secondary = [
+  { id: 'dependency-graph', label: 'Dependency graph', icon: Network },
+  { id: 'test-results', label: 'Test results', icon: Terminal },
+  { id: 'import-project', label: 'Import project', icon: HardDriveUpload },
+] as const
 
 function initialsOf(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 2)
-  return letters.toUpperCase()
+  return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(s => s[0]).join('').toUpperCase() || '?'
 }
 
 export function AppShell({
-  user,
-  onSignOut,
-  onViewLanding,
-  activePage,
-  onNavigate,
-  changesets,
-  selectedChangeset,
-  onSelectChangeset,
-  selectedTestCount,
-  failedTestCount,
-  isRunningTests,
-  onRunSelectedTests,
-  globalQuery,
-  onGlobalQueryChange,
-  children,
+  user, onSignOut, onViewLanding, activePage, onNavigate, changesets, selectedChangeset,
+  onSelectChangeset, selectedTestCount, failedTestCount, isRunningTests, onRunSelectedTests,
+  globalQuery, onGlobalQueryChange, children,
 }: AppShellProps) {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [prMenuOpen, setPrMenuOpen] = useState(false)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
-
-  const navGroups: { heading: string; items: NavItem[] }[] = [
-    {
-      heading: 'Overview',
-      items: [
-        {
-          id: 'dashboard',
-          label: 'Dashboard',
-          icon: LayoutDashboard,
-        },
-      ],
-    },
-    {
-      heading: 'Repositories',
-      items: [
-        {
-          id: 'projects',
-          label: 'Projects',
-          icon: FolderGit2,
-        },
-        {
-          id: 'import-project',
-          label: 'Import Project',
-          icon: HardDriveUpload,
-        },
-      ],
-    },
-    {
-      heading: 'Review',
-      items: [
-        {
-          id: 'code-comparison',
-          label: 'Code changes',
-          icon: FileDiff,
-          badge: selectedChangeset.diffFiles.length,
-          badgeTone: 'neutral',
-        },
-        {
-          id: 'impact-analysis',
-          label: 'Impact analysis',
-          icon: Activity,
-          badge: selectedChangeset.impactedEntities.length,
-          badgeTone: 'neutral',
-        },
-        {
-          id: 'dependency-graph',
-          label: 'Dependencies',
-          icon: Network,
-          badge: selectedChangeset.graphNodes.length,
-          badgeTone: 'neutral',
-        },
-        {
-          id: 'ai-risk',
-          label: 'Risk assessment',
-          icon: ShieldAlert,
-          badge: selectedChangeset.overallRiskScore,
-          badgeTone: selectedChangeset.overallRiskScore >= 70 ? 'error' : 'sage',
-        },
-      ],
-    },
-    {
-      heading: 'Testing',
-      items: [
-        {
-          id: 'test-selection',
-          label: 'Test selection',
-          icon: CheckSquare,
-          badge: selectedTestCount,
-          badgeTone: 'sage',
-        },
-        {
-          id: 'test-results',
-          label: 'Test results',
-          icon: Terminal,
-          badge: isRunningTests ? 'RUN' : failedTestCount > 0 ? `${failedTestCount} FAIL` : undefined,
-          badgeTone: isRunningTests ? 'sage' : failedTestCount > 0 ? 'error' : 'neutral',
-        },
-        {
-          id: 'reports',
-          label: 'Reports',
-          icon: BarChart3,
-        },
-      ],
-    },
-  ]
-
-  const handleNavClick = (page: PageId) => {
-    onNavigate(page)
-    setMobileNavOpen(false)
-  }
-
-  const renderSidebarContent = () => (
-    <div className="flex h-full flex-col justify-between px-3.5 py-5">
-      <div className="space-y-6">
-        {navGroups.map((group) => (
-          <div key={group.heading} className="space-y-1">
-            <div className="px-2.5 py-1 text-label-12-mono uppercase tracking-[0.05em] text-[#878787]">
-              {group.heading}
-            </div>
-            <nav className="space-y-0.5">
-              {group.items.map((item) => {
-                const Icon = item.icon
-                const isActive = activePage === item.id
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => handleNavClick(item.id)}
-                    className={`group flex w-full items-center justify-between rounded-[6px] px-2.5 py-1.5 text-left text-label-14 font-medium transition-colors cursor-pointer select-none ${
-                      isActive
-                        ? 'bg-[#1F1F1F] text-[#EDEDED] border border-[#2E2E2E]'
-                        : 'text-[#878787] hover:text-[#EDEDED] hover:bg-[#111111] border border-transparent'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5 truncate">
-                      <Icon
-                        className={`h-4 w-4 shrink-0 transition-colors ${
-                          isActive ? 'text-[#EDEDED]' : 'text-[#878787] group-hover:text-[#EDEDED]'
-                        }`}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {item.badge !== undefined && (
-                      <span
-                        className={`ml-2 shrink-0 rounded-[4px] px-1.5 py-0.5 text-label-12-mono font-medium ${
-                          item.badgeTone === 'error'
-                            ? 'bg-[rgba(229,72,77,0.1)] text-[#E5484D] border border-[#E5484D]/30'
-                            : item.badgeTone === 'sage'
-                            ? 'bg-[rgba(0,113,246,0.1)] text-[#0071F6] border border-[#0071F6]/30'
-                            : 'bg-[#111111] text-[#878787] border border-[#2E2E2E]'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
-            </nav>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-6 border-t border-line pt-4 px-2 text-xs text-muted break-words">
-        {user.method === 'passkey' ? 'Demo · Sample repository' : 'Current project'}
-        <p className="mt-2 text-ink">{selectedChangeset.repo}</p>
-      </div>
-    </div>
-  )
+  const [menu, setMenu] = useState<'views' | 'account' | null>(null)
+  const search = useRef<HTMLInputElement>(null)
+  const header = useRef<HTMLElement>(null)
+  const demo = user.method === 'passkey'
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenu(null)
+      if (event.key === '/' && !(event.target instanceof HTMLInputElement) &&
+          !(event.target instanceof HTMLTextAreaElement) && !(event.target instanceof HTMLElement && event.target.isContentEditable)) {
+        event.preventDefault()
+        search.current?.focus()
+      }
+    }
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setMenu(null)
+    }
+    window.addEventListener('keydown', key)
+    window.addEventListener('pointerdown', outside)
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', outside) }
+  }, [])
+  const navigate = (page: PageId) => { setMenu(null); onNavigate(page) }
 
   return (
-    <div className="workspace min-h-screen bg-[#000000] text-[#EDEDED] flex flex-col font-sans">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#1F1F1F] bg-[#000000]/95 backdrop-blur-md">
-        <div className="flex h-[56px] items-center justify-between gap-4 px-4 lg:px-6">
-          {/* Brand + Mobile Trigger */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(!mobileNavOpen)}
-              aria-label="Toggle navigation"
-              className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] text-[#A0A0A0] hover:text-[#EDEDED] cursor-pointer"
-            >
-              {mobileNavOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick('dashboard')}
-              className="flex items-center gap-2.5 text-left cursor-pointer select-none"
-            >
-              <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto shrink-0 w-[clamp(108px,34vw,158px)]" />
-            </button>
-
-            {/* Divider + PR Switcher */}
-            <div className="hidden md:block h-5 w-px bg-[#1F1F1F] mx-1.5" />
-
-            <div className="relative hidden md:block">
-              <button
-                type="button"
-                onClick={() => setPrMenuOpen(!prMenuOpen)}
-                className="flex items-center gap-2.5 rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] hover:bg-[#111111] hover:border-[#454545] px-2.5 py-1.5 text-left transition-colors cursor-pointer"
-              >
-                <GitBranch className="h-3.5 w-3.5 text-[#0071F6] shrink-0" />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-label-13 font-semibold text-[#EDEDED]">
-                      {selectedChangeset.prNumber}
-                    </span>
-                    <span className="font-mono text-copy-13 text-[#878787] truncate max-w-[180px]">
-                      {selectedChangeset.branch}
-                    </span>
-                  </div>
-                </div>
-                {!!selectedChangeset.diffFiles.length && <RiskBadge level={selectedChangeset.overallRiskLevel} />}
-                <ChevronDown className="h-3.5 w-3.5 text-[#878787]" />
-              </button>
-
-              {prMenuOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setPrMenuOpen(false)}
-                  />
-                  <div className="absolute left-0 mt-2 z-50 w-[420px] rounded-[8px] border border-[#2E2E2E] bg-[#0A0A0A] p-2 shadow-2xl">
-                    <div className="px-2.5 py-1.5 text-label-12-mono uppercase tracking-[0.05em] text-[#878787]">
-                      Active Pull Request Changesets
-                    </div>
-                    <div className="space-y-1">
-                      {changesets.map((cs) => {
-                        const active = cs.id === selectedChangeset.id
-                        return (
-                          <button
-                            key={cs.id}
-                            type="button"
-                            onClick={() => {
-                              onSelectChangeset(cs.id)
-                              setPrMenuOpen(false)
-                            }}
-                            className={`w-full rounded-[6px] p-2 text-left transition-colors cursor-pointer ${
-                              active
-                                ? 'bg-[#1F1F1F] border border-[#454545]'
-                                : 'hover:bg-[#111111] border border-transparent'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-label-13 font-semibold text-[#EDEDED]">
-                                {cs.prNumber}{' '}
-                                <span className="font-mono font-normal text-[#878787]">
-                                  · {cs.commitSha}
-                                </span>
-                              </span>
-                              <RiskBadge level={cs.overallRiskLevel} score={cs.overallRiskScore} />
-                            </div>
-                            <div className="mt-1 text-copy-13 text-[#A0A0A0] line-clamp-1">
-                              {cs.title}
-                            </div>
-                            <div className="mt-1 flex items-center gap-3 text-label-12-mono text-[#878787]">
-                              <span className="inline-flex items-center gap-1">
-                                <GitCommitHorizontal className="h-3 w-3" />
-                                {cs.author}
-                              </span>
-                              <span>{cs.timestamp}</span>
-                              <span>{cs.diffFiles.length} files</span>
-                            </div>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Search + Actions */}
-          <div className="flex items-center gap-2.5">
-            <div className="relative hidden xl:block w-[240px]">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#878787]" />
-              <input
-                type="text"
-                value={globalQuery}
-                onChange={(e) => onGlobalQueryChange(e.target.value)}
-                placeholder="Filter files and tests"
-                className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-1 pl-8 pr-2.5 text-copy-13 text-[#EDEDED] placeholder-[#666666] focus:border-[#EDEDED] focus:outline-none transition-colors"
-              />
-            </div>
-
-            {onViewLanding && (
-              <button
-                type="button"
-                onClick={onViewLanding}
-                className="hidden lg:inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#000000] px-2.5 h-8 text-button-12 font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] hover:border-[#454545] transition-colors cursor-pointer"
-                title="View the public website"
-              >
-                <span>Public Site</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => onNavigate('import-project')}
-              className="hidden lg:inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#000000] px-2.5 h-8 text-button-12 font-medium text-[#A0A0A0] hover:text-[#EDEDED] hover:bg-[#111111] hover:border-[#454545] transition-colors cursor-pointer"
-              title="Import a new repository or project archive"
-            >
-              <HardDriveUpload className="h-3.5 w-3.5 text-[#EDEDED]" />
-              <span>Import Project</span>
-            </button>
-
-            <PrimaryButton
-              size="sm"
-              onClick={onRunSelectedTests}
-              disabled={isRunningTests || selectedTestCount === 0}
-            >
-              <Play className="h-3 w-3 fill-current" />
-              <span className="hidden lg:inline">
-                {isRunningTests ? 'Running Suite...' : `Preview run (${selectedTestCount})`}
-              </span>
-              <span className="lg:hidden">{isRunningTests ? 'Running' : selectedTestCount}</span>
-            </PrimaryButton>
-
-            {/* Account menu */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setUserMenuOpen((o) => !o)}
-                aria-haspopup="menu"
-                aria-expanded={userMenuOpen}
-                aria-label={`Account menu for ${user.name}`}
-                className="flex items-center gap-1.5 rounded-full border border-[#2E2E2E] bg-[#0A0A0A] p-0.5 pr-2 transition-colors hover:border-[#454545] cursor-pointer"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1F1F1F] text-[10px] font-semibold text-[#EDEDED] border border-[#2E2E2E]">
-                  {initialsOf(user.name)}
-                </span>
-                <ChevronDown
-                  className={`h-3 w-3 text-[#878787] transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-
-              {userMenuOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
-                  <div
-                    role="menu"
-                    className="absolute right-0 z-50 mt-2 w-[260px] rounded-[8px] border border-[#2E2E2E] bg-[#0A0A0A] p-3 shadow-2xl"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1F1F1F] text-[11px] font-semibold text-[#EDEDED] border border-[#2E2E2E]">
-                        {initialsOf(user.name)}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-label-14 font-medium text-[#EDEDED]">{user.name}</div>
-                        <div className="truncate text-copy-13 text-[#878787]">{user.email}</div>
-                      </div>
-                    </div>
-                    <dl className="mt-3 space-y-1.5 border-y border-[#1F1F1F] py-2.5 text-copy-13">
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="text-[#878787]">Workspace</dt>
-                        <dd className="truncate font-medium text-[#EDEDED]">
-                          {user.organization || 'CodeSentra Team'}
-                        </dd>
-                      </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <dt className="text-[#878787]">Method</dt>
-                        <dd className="font-medium text-[#EDEDED]">{METHOD_LABEL[user.method]}</dd>
-                      </div>
-                    </dl>
-                    <button
-                      type="button"
-                      className="mt-2.5 w-full rounded-[6px] border border-[#2E2E2E] bg-[#000000] hover:bg-[#111111] hover:border-[#454545] py-1.5 text-button-12 font-medium text-[#EDEDED] flex items-center justify-center gap-2 cursor-pointer transition-colors"
-                      onClick={() => {
-                        setUserMenuOpen(false)
-                        onSignOut()
-                      }}
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Sign out
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
+    <div className="workspace cs-workspace">
+      <header ref={header} className="cs-header">
+        <div className="cs-header-main">
+          <button className="cs-brand" onClick={() => navigate('dashboard')} aria-label="CodeSentra AI home">
+            <img src="/mark.svg" alt="" width="36" height="36" />
+            <span>CodeSentra <b>AI</b></span>
+          </button>
+          <div className="cs-workspace-owner"><span>{user.name}</span><span className="cs-micro">{demo ? 'Demo workspace' : 'Personal workspace'}</span></div>
+          <div className="cs-header-spacer" />
+          <label className="cs-global-search">
+            <Search size={16} />
+            <input ref={search} value={globalQuery} onChange={e => onGlobalQueryChange(e.target.value)}
+              placeholder="Find files or tests" aria-label="Filter files and tests" />
+            {globalQuery ? <button aria-label="Clear search" onClick={() => onGlobalQueryChange('')}><X size={14}/></button> : <kbd>/</kbd>}
+          </label>
+          <button className="cs-button cs-import" onClick={() => navigate('import-project')}><HardDriveUpload size={16}/> <span>Import project</span></button>
+          <div className="cs-menu-anchor">
+            <button className="cs-account" aria-label={`Account menu for ${user.name}`} aria-expanded={menu === 'account'}
+              onClick={() => setMenu(menu === 'account' ? null : 'account')}>{initialsOf(user.name)}</button>
+            {menu === 'account' && <div className="cs-popover cs-account-menu">
+              <strong>{user.name}</strong><small>{user.email}</small>
+              <div className="cs-menu-divider" />
+              {onViewLanding && <button onClick={() => { setMenu(null); onViewLanding() }}><Globe2 size={16}/> Public website</button>}
+              <button onClick={() => { setMenu(null); onSignOut() }}><LogOut size={16}/> Sign out</button>
+            </div>}
           </div>
         </div>
-
-        {/* Mobile Changeset Strip */}
-        <div className="flex md:hidden items-center justify-between gap-2 border-t border-[#1F1F1F] bg-[#0A0A0A] px-4 py-1.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <GitBranch className="h-3.5 w-3.5 text-[#0071F6] shrink-0" />
-            <select
-              aria-label="Select Pull Request"
-              value={selectedChangeset.id}
-              onChange={(e) => onSelectChangeset(e.target.value)}
-              className="min-w-0 max-w-[42vw] bg-transparent text-label-13 font-semibold text-[#EDEDED] focus:outline-none truncate"
-            >
-              {changesets.map((cs) => (
-                <option key={cs.id} value={cs.id} className="bg-[#000000] text-[#EDEDED]">
-                  {cs.prNumber}
-                </option>
-              ))}
-            </select>
+        <div className="cs-navigation">
+          <nav aria-label="Workspace views" className="cs-tabs">
+            {primary.map(({ id, label, icon: Icon }) => <button key={id} aria-current={activePage === id ? 'page' : undefined}
+              onClick={() => navigate(id)}><Icon size={16}/><span>{label}</span></button>)}
+          </nav>
+          <div className="cs-menu-anchor cs-more">
+            <button className="cs-button" aria-expanded={menu === 'views'} onClick={() => setMenu(menu === 'views' ? null : 'views')}>
+              <Menu size={16}/><span>More</span><ChevronDown size={13}/>
+            </button>
+            {menu === 'views' && <div className="cs-popover">
+              {secondary.map(({id,label,icon:Icon}) => <button key={id} aria-current={activePage === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={16}/>{label}{id === 'test-results' && failedTestCount > 0 ? ` (${failedTestCount} failed)` : ''}</button>)}
+            </div>}
           </div>
-          {!!selectedChangeset.diffFiles.length && <RiskBadge level={selectedChangeset.overallRiskLevel} score={selectedChangeset.overallRiskScore} />}
+          {demo && <button className="cs-button cs-primary cs-demo-run" disabled={isRunningTests || selectedTestCount === 0} onClick={onRunSelectedTests}><Play size={14}/>{isRunningTests ? 'Running…' : 'Preview tests'}</button>}
         </div>
       </header>
-
-      {/* Workspace Layout */}
-      <div className="flex flex-1 min-h-0 bg-[#000000]">
-        {/* Desktop Sidebar */}
-        <aside className="hidden lg:block w-[240px] shrink-0 border-r border-[#1F1F1F] bg-[#000000]">
-          <div className="sticky top-[56px] h-[calc(100vh-56px)] overflow-y-auto">
-            {renderSidebarContent()}
-          </div>
-        </aside>
-
-        {/* Mobile Drawer */}
-        {mobileNavOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div
-              className="fixed inset-0 bg-black/70 backdrop-blur-xs"
-              onClick={() => setMobileNavOpen(false)}
-            />
-            <aside className="relative z-10 w-[260px] max-w-[85vw] bg-[#000000] border-r border-[#1F1F1F] overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-[#1F1F1F] px-4 py-3">
-                <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto shrink-0 w-36" />
-                <button
-                  type="button"
-                  onClick={() => setMobileNavOpen(false)}
-                  className="text-[#878787] hover:text-[#EDEDED] cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              {renderSidebarContent()}
-            </aside>
-          </div>
-        )}
-
-        {/* Main Page Canvas */}
-        <main className="flex-1 min-w-0 overflow-x-clip px-4 py-5 sm:px-6 lg:px-8 lg:py-6 bg-[#000000]">
-          <div className="mx-auto max-w-[1400px]">{children}</div>
-        </main>
-      </div>
+      <main className="cs-main">
+        {activePage !== 'dashboard' && changesets.length > 0 && <div className="cs-context">
+          <GitBranch size={15}/>
+          <label><span>Selected comparison</span><select aria-label="Selected comparison" value={selectedChangeset.id}
+            onChange={e => onSelectChangeset(e.target.value)}>{changesets.map(cs => <option value={cs.id} key={cs.id}>{cs.repo} · {cs.branch}</option>)}</select></label>
+        </div>}
+        <div className="cs-content">{children}</div>
+      </main>
     </div>
   )
 }
-

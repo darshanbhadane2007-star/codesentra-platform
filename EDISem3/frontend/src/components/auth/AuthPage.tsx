@@ -220,7 +220,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           <div className="space-y-2 text-center">
             <img src="/mark.svg" alt="" width="56" height="56" className="mx-auto mb-4 rounded-xl" />
             <h1 className="text-[22px] font-bold tracking-tight text-[#EDEDED] font-sans">
-              {isSignUp ? 'Create your workspace' : 'Sign in to CodeSentra'}
+              {isSignUp ? 'Create your workspace' : 'Sign in to CodeSentra AI'}
             </h1>
             <p className="text-[13.5px] leading-relaxed text-[#878787]">
               {isSignUp
@@ -449,7 +449,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
       {/* Subtle Footer */}
       <div className="w-full max-w-7xl mx-auto px-6 py-6 text-center text-[12px] text-[#878787] border-t border-[#2E2E2E]/50">
-        CodeSentra · Repository analysis and test selection
+        CodeSentra AI · Repository analysis and test selection
       </div>
     </div>
   )

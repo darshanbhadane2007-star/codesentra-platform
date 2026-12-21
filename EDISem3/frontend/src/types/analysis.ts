@@ -144,6 +144,7 @@ export interface RegressionTestCase {
 
 export interface ChangesetAnalysis {
   analysis?: Record<string, any>
+  repositoryUrl?: string
   id: string
   prNumber: string
   title: string

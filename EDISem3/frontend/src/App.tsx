@@ -82,6 +82,7 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
       ...CHANGESETS[0], impactedEntities: [], graphNodes: [], graphEdges: [], mitigations: [], riskFactors: [], riskHistory: [],
       analysis,
       id: project.id,
+      repositoryUrl: ['github_oauth','github_url'].includes(project.sourceType) ? project.repoUrl : undefined,
       prNumber: project.metadata?.prNumber ? `PR #${project.metadata.prNumber}` : `${project.baseRef}..${project.targetRef}`,
       title: `ML Impact Analysis: ${project.name}`,
       branch: project.targetRef || 'HEAD',
@@ -104,6 +105,7 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
   return {
     ...CHANGESETS[0], impactedEntities: [], graphNodes: [], graphEdges: [], mitigations: [], riskFactors: [], riskHistory: [],
     id: project.id,
+    repositoryUrl: ['github_oauth','github_url'].includes(project.sourceType) ? project.repoUrl : undefined,
     prNumber: project.metadata?.prNumber ? `PR #${project.metadata.prNumber}` : project.name,
     title: `Diff comparison: ${project.baseRef} ... ${project.targetRef}`,
     branch: project.targetRef || 'feature/update',
@@ -423,7 +425,7 @@ export default function App() {
       changesets={allChangesets}
       selectedChangeset={selectedChangeset}
       onSelectChangeset={handleSelectChangeset}
-      selectedTestCount={session.method === 'passkey' ? selectedTests.length : 0}
+      selectedTestCount={selectedTests.length}
       failedTestCount={failedTestCount}
       isRunningTests={isRunningTests}
       onRunSelectedTests={handleRunSelectedTests}

@@ -13,7 +13,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from app.api.dependencies import CurrentUser
-from app.services import github_oauth
+from app.services import github_oauth, repository_browser
 
 auth_github_router = APIRouter()
 github_router = APIRouter()
@@ -109,3 +109,15 @@ def analyze_github_repository(
         target_ref=payload.targetRef,
     )
 
+
+
+@github_router.get("/repos/{owner}/{repo}/summary")
+def github_repository_summary(owner: str, repo: str, user: CurrentUser) -> dict[str, Any]:
+    return repository_browser.repository_summary(user["id"], owner, repo)
+
+
+@github_router.get("/repos/{owner}/{repo}/browse")
+def github_repository_browse(owner: str, repo: str, user: CurrentUser,
+                             ref: str = Query(..., min_length=1, max_length=200),
+                             path: str = Query("", max_length=1000)) -> dict[str, Any]:
+    return repository_browser.browse_repository(user["id"], owner, repo, ref, path)
