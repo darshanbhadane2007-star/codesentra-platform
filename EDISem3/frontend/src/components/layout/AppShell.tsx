@@ -1,7 +1,7 @@
-import { ShinyButton } from '@/components/ui/shiny-button'
+import { repositoryCoordinates } from '../../services/repositoryBrowser'
 import React, { useEffect, useRef, useState } from 'react'
 import {
-  Activity, BarChart3, CheckSquare, ChevronDown, Code2, FileDiff, FolderGit2,
+  CircleDot, GitPullRequest, PlayCircle, Activity, BarChart3, CheckSquare, ChevronDown, Code2, FileDiff, FolderGit2,
   GitBranch, Globe2, HardDriveUpload, LogOut, Menu, Network, Play, Search,
   ShieldAlert, Terminal, X,
 } from 'lucide-react'
@@ -54,6 +54,8 @@ export function AppShell({
   const [menu, setMenu] = useState<'views' | 'account' | null>(null)
   const search = useRef<HTMLInputElement>(null)
   const header = useRef<HTMLElement>(null)
+  const coords = repositoryCoordinates(selectedChangeset.repositoryUrl)
+  const url = coords ? 'https://github.com/'+coords.owner+'/'+coords.repo : null
   const demo = user.method === 'passkey'
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -77,11 +79,12 @@ export function AppShell({
     <div className="workspace cs-workspace">
       <header ref={header} className="cs-header">
         <div className="cs-header-main">
+          <button aria-label="Browse projects" className="cs-button cs-menu-icon" onClick={()=>navigate('projects')}><Menu size={16}/></button>
           <button className="cs-brand" onClick={() => navigate('dashboard')} aria-label="CodeSentra AI home">
             <img src="/mark.svg" alt="" width="36" height="36" />
-            <span>CodeSentra <b>AI</b></span>
+            <span className="cs-owner">{user.name} / </span><span>CodeSentra <b>AI</b></span>
           </button>
-          <div className="cs-workspace-owner"><span>{user.name}</span><span className="cs-micro">{demo ? 'Demo workspace' : 'Personal workspace'}</span></div>
+          {demo && <span className='cs-micro'>Demo</span>}
           <div className="cs-header-spacer" />
           <label className="cs-global-search">
             <Search size={16} />
@@ -89,7 +92,7 @@ export function AppShell({
               placeholder="Find files or tests" aria-label="Filter files and tests" />
             {globalQuery ? <button aria-label="Clear search" onClick={() => onGlobalQueryChange('')}><X size={14}/></button> : <kbd>/</kbd>}
           </label>
-          <ShinyButton className="cs-import" aria-label="Import project" onClick={() => navigate('import-project')}><HardDriveUpload size={16} aria-hidden/><span>Import project</span></ShinyButton>
+          <button className="cs-button cs-import" aria-label="Import project" onClick={() => navigate('import-project')}><HardDriveUpload size={16} aria-hidden/><span>Import project</span></button>
           <div className="cs-menu-anchor">
             <button className="cs-account" aria-label={`Account menu for ${user.name}`} aria-expanded={menu === 'account'}
               onClick={() => setMenu(menu === 'account' ? null : 'account')}>{initialsOf(user.name)}</button>
@@ -103,8 +106,14 @@ export function AppShell({
         </div>
         <div className="cs-navigation">
           <nav aria-label="Workspace views" className="cs-tabs">
-            {primary.map(({ id, label, icon: Icon }) => <button key={id} aria-current={activePage === id ? 'page' : undefined}
-              onClick={() => navigate(id)}><Icon size={16}/><span>{label}</span></button>)}
+            {primary.map(({ id, label, icon: Icon }) => <React.Fragment key={id}><button key={id} aria-current={activePage === id ? 'page' : undefined}
+              onClick={() => navigate(id)}><Icon size={16}/><span>{label}</span>{id==='code-comparison' && !!selectedChangeset.diffFiles.length && <small aria-hidden>{selectedChangeset.diffFiles.length}</small>}</button>
+              {id==='dashboard' && url && <>
+                <a href={url+'/issues'} target="_blank" rel="noopener noreferrer"><CircleDot size={16}/>Issues</a>
+                <a href={url+'/pulls'} target="_blank" rel="noopener noreferrer"><GitPullRequest size={16}/>Pull requests</a>
+                <a href={url+'/actions'} target="_blank" rel="noopener noreferrer"><PlayCircle size={16}/>Actions</a>
+              </>}
+            </React.Fragment>)}
           </nav>
           <div className="cs-menu-anchor cs-more">
             <button className="cs-button" aria-expanded={menu === 'views'} onClick={() => setMenu(menu === 'views' ? null : 'views')}>

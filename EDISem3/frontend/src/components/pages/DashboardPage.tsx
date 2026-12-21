@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Code2,
   ExternalLink, File, Folder, FolderGit2, GitBranch, GitCommitHorizontal, GitFork,
-  GitPullRequest, ListChecks, RefreshCw, ShieldAlert, Star, Workflow,
+  GitPullRequest, RefreshCw, ShieldAlert, Star, Workflow,
 } from 'lucide-react'
 import type { ChangesetAnalysis, PageId, RegressionTestCase } from '../../types/analysis'
 import {
@@ -116,7 +116,7 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
   const repoUrl=repo?`https://github.com/${repo.owner}/${repo.repo}`:null
   const commitLink=repoUrl&&c.analysis?.resolvedTarget?`${repoUrl}/commit/${encodeURIComponent(c.analysis.resolvedTarget)}`:null
   const repoTitle=empty?'Repositories':summary?.name || (repo?.repo??c.repo)
-  const owner=repo?.owner || (demo?'Sample repository':'Workspace')
+
   const pathParts=path?path.split('/'):[]
   const parent=pathParts.slice(0,-1).join('/')
   const fileHref=repoUrl?`${repoUrl}/${content.kind==='file'?'blob':'tree'}/${encodeURIComponent(ref)}${path?'/'+path.split('/').map(encodeURIComponent).join('/') : ''}`:null
@@ -144,21 +144,15 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
     <section className="cs-repo-title">
       <div className="cs-repo-heading">
         <div className="cs-repo-symbol"><FolderGit2 size={24}/></div>
-        <div><span>{owner} / repository workspace</span><h1>{repoTitle}</h1>
+        <div><h1>{repoTitle}</h1>
           {demo&&<span className="cs-tag">Sample data</span>}{summary?.private&&<span className="cs-tag">Private</span>}
         </div>
       </div>
       <div className="cs-title-actions">
         {repoUrl&&<a className="cs-button" href={repoUrl} target="_blank" rel="noopener noreferrer">View on GitHub <ExternalLink size={15}/></a>}
-        <button className="cs-button cs-primary" onClick={()=>onNavigate('code-comparison')}>Review changes <ArrowRight size={16}/></button>
+        {summary&&<a className="cs-button" href={repoUrl+'/stargazers'} target="_blank" rel="noopener noreferrer"><Star size={15}/>Stars {summary.stars.toLocaleString()}</a>}
       </div>
     </section>
-
-    <div className="cs-metrics" aria-label="Comparison summary">
-      <button onClick={()=>onNavigate('code-comparison')}><File size={17}/><span>Changed files</span><strong>{changed.length}</strong></button>
-      <button onClick={()=>onNavigate('test-selection')}><ListChecks size={17}/><span>Selected tests</span><strong>{selectedCount}<small> / {c.totalRepoTests}</small></strong></button>
-      <button onClick={()=>onNavigate('ai-risk')}><ShieldAlert size={17}/><span>Change risk</span><strong>{changed.length?`${c.overallRiskScore}/100`:'—'}</strong></button>
-    </div>
 
     <div className="cs-repo-grid">
       <div className="cs-repo-main">
@@ -168,7 +162,9 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
             {allChangesets.map(item=><option key={item.id} value={item.id}>{item.repo} · {item.branch}</option>)}
           </select></label>}
           <span className="cs-header-spacer"/>
+          <button className="cs-button cs-find" onClick={()=>document.querySelector<HTMLInputElement>('.cs-global-search input')?.focus()}>Go to file</button>
           {repo&&<button className="cs-button" onClick={()=>setRetry(n=>n+1)} disabled={loading}><RefreshCw size={15} className={loading?'cs-spin':''}/> Refresh</button>}
+          <button className="cs-button cs-review" onClick={()=>onNavigate('code-comparison')}><Code2 size={16}/>Review changes</button>
         </div>
 
         {contentError&&<div role="status" className="cs-alert"><strong>Showing saved changed files.</strong> {contentError} <button onClick={()=>setRetry(n=>n+1)}>Retry</button></div>}
@@ -177,14 +173,14 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
             <div><GitCommitHorizontal size={18}/><strong>{snapshot?'Changed-file snapshot':'Repository files'}</strong></div>
             {commitLink?<a href={commitLink} target="_blank" rel="noopener noreferrer"><code>{c.commitSha}</code><ExternalLink size={13}/></a>:<code>{c.commitSha}</code>}
           </header>
-          <div className="cs-file-path">
+          {path && <div className="cs-file-path">
             <button onClick={()=>changePath('')} className="cs-root-link"><Folder size={15}/> Root</button>
             {pathParts.map((part,i)=><span key={i}><ChevronRight size={13}/><button onClick={()=>changePath(pathParts.slice(0,i+1).join('/'))}>{part}</button></span>)}
             {path&&<button className="cs-parent-link" onClick={()=>changePath(parent)}><ArrowLeft size={14}/> Up</button>}
-          </div>
+          </div>}
           {loading ? <div className="cs-list-empty" role="status">Loading repository files…</div> :
            content.kind==='directory' ? <>
-             <div className="cs-file-table-head"><span>Name</span><span>{snapshot?'Change summary':'Type'}</span><span>{snapshot?'Changed lines':'Size'}</span></div>
+
              {filteredEntries.map(entry=>{
                const item=changed.find(f=>f.path===entry.path)
                const detail=item?`${item.status} · +${item.additions} / −${item.deletions}`:entry.type==='dir'?'Directory':entry.type==='file'?'File':entry.type
@@ -215,7 +211,7 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
 
       <aside className="cs-repo-aside">
         <section className="cs-panel cs-about">
-          <h2>About this repository</h2>
+          <h2>About</h2>
           <p>{summary?.description || (demo?'Illustrative code changes and test selection. No live repository data.':c.aiSummary)}</p>
           {summaryError&&<p className="cs-subtle">Repository metadata unavailable.</p>}
           {!!summary?.topics.length&&<div className="cs-topics">{summary.topics.map(topic=><span key={topic}>{topic}</span>)}</div>}
@@ -226,9 +222,11 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
             <div><dt><GitBranch size={15}/> Default branch</dt><dd>{summary.defaultBranch||'—'}</dd></div>
           </dl>}
         </section>
-        <BorderBeam className="cs-comparison-beam" size="md" colorVariant="colorful" duration={6} brightness={1.6} glowSize={0.78} borderRadius={12}>
+        <BorderBeam className="cs-comparison-beam" size="md" colorVariant="colorful" duration={12} brightness={0.35} glowSize={0.78} borderRadius={12}>
         <section className="cs-panel cs-about cs-review-card">
           <h2>Current comparison</h2>
+          <p><File size={15}/>{changed.length} changed files</p>
+          {c.analysis&&<p><ShieldAlert size={15}/>Change risk {c.overallRiskScore}/100</p>}
           <div className="cs-branch-compare"><code>{c.baseBranch}</code><ArrowRight size={14}/><code>{c.branch}</code></div>
           <p><CheckCircle2 size={16}/> {selectedCount} selected test {selectedCount===1?'file':'files'}</p>
           <button className="cs-button" onClick={()=>onNavigate('test-selection')}>Open test plan <ArrowRight size={14}/></button>

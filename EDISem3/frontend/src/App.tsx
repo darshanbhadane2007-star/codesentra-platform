@@ -133,11 +133,7 @@ export default function App() {
   })
   // Signed-out visitors start on the cinematic landing page, then pick Log in or Sign up.
   const [authView, setAuthView] = useState<'landing' | AuthMode>(window.location.pathname === '/signup' ? 'sign-up' : ['/login','/workspace'].includes(window.location.pathname) ? 'sign-in' : 'landing')
-  const [activePage, setActivePage] = useState<PageId>(() =>
-    typeof window !== 'undefined' && window.location.search.includes('github_connected=1')
-      ? 'import-project'
-      : 'dashboard'
-  )
+  const [activePage, setActivePage] = useState<PageId>('dashboard')
   const [projectError, setProjectError] = useState('')
   const [attempt, retry] = useState(0)
   const [allChangesets, setAllChangesets] = useState<ChangesetAnalysis[]>([])
@@ -174,7 +170,6 @@ export default function App() {
         if (generation !== authGeneration.current) return
         handleAuthenticated({ name: me.name, email: me.email, organization: me.organization || '',
           method: 'sso', accessToken: token }, remember === 'true')
-        setActivePage('import-project')
       } catch {
         if (generation === authGeneration.current) location.replace('/login?github_error=failed')
       }
@@ -340,6 +335,7 @@ export default function App() {
     } catch {
       // Storage can be unavailable (private mode); the session still lives in memory.
     }
+    setGlobalQuery('')
     setActivePage('dashboard')
     window.history.replaceState(null, '', '/workspace')
     setSession(next)

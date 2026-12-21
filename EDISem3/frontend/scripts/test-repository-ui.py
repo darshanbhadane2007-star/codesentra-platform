@@ -40,7 +40,9 @@ def route_api(route):
     global fail_browser
     url = urlsplit(route.request.url)
     query = parse_qs(url.query)
-    if url.path == '/api/projects':
+    if url.path == '/api/auth/login':
+        route.fulfill(json={'user':SESSION,'accessToken':SESSION['accessToken']})
+    elif url.path == '/api/projects':
         route.fulfill(json=[PROJECT])
     elif url.path.endswith('/diff'):
         route.fulfill(json=[{'path':'backend/app.py','patch':'@@ -1 +1 @@\n-before\n+after'}])
@@ -73,7 +75,7 @@ with sync_playwright() as p:
     errors = []
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto(BASE+'/workspace',wait_until='networkidle')
-    page.get_by_role('heading',name='sample-code',exact=True).wait_for()
+    page.get_by_role('heading',name='sample-code',level=1,exact=True).wait_for()
     page.get_by_role('button',name='backend Directory').wait_for()
     page.get_by_role('heading',name='CodeSentra AI',exact=True).wait_for()
     assert page.locator('.cs-brand').is_visible()
@@ -157,5 +159,26 @@ with sync_playwright() as p:
     assert login.get_by_alt_text('CodeSentra AI',exact=True).evaluate('(img)=>img.complete && img.naturalWidth > 0')
     if os.environ.get('SCREENSHOT_DIR'):
         login.screenshot(path=os.environ['SCREENSHOT_DIR']+'/codesentra-login.png',full_page=True)
+    login.locator('input[type=email]').fill(SESSION['email'])
+    login.locator('input[type=password]').fill('mock-session-password')
+    login.get_by_role('button',name='Sign in to Workspace').click()
+    login.wait_for_url('**/workspace')
+    for refresh in (False,True):
+        if refresh:
+            login.reload()
+        login.get_by_role('heading',name='sample-code',level=1,exact=True).wait_for()
+        assert login.locator('.cs-tabs button[aria-current=page]').inner_text() == 'Code'
+        assert login.locator('.cs-tabs a[href$="/pulls"]').count() == 1
+        assert login.locator('.cs-metrics').count() == 0
+    callback = browser.new_context()
+    callback.add_init_script("sessionStorage.setItem('codesentra.github.remember','false')")
+    callback.route('**/api/**',route_api)
+    callback.route('**/api/auth/me',lambda route: route.fulfill(json=SESSION))
+    github = callback.new_page()
+    github.goto(BASE+'/workspace?github_connected=1#github_auth=fixture-only')
+    github.get_by_role('heading',name='sample-code',level=1,exact=True).wait_for()
+    assert github.url == BASE+'/workspace'
+    assert github.locator('.cs-tabs button[aria-current=page]').inner_text() == 'Code'
+    print('Email sign-in, refresh and GitHub callback opened Code with fixture sessions')
     browser.close()
 print('Repository navigation, file preview, search, test-plan navigation, error fallback, branding, and mobile width passed.')
