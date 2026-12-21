@@ -246,7 +246,10 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                   setErrorMessage('Please accept the Terms of Service first.')
                   return
                 }
-                try { await startGitHubSignUpOrLogin() }
+                try {
+                  sessionStorage.setItem('codesentra.github.remember', String(rememberMe))
+                  await startGitHubSignUpOrLogin()
+                }
                 catch { setErrorMessage('GitHub could not connect. Try Google or email.'); setIsLoading(false) }
               }}
               className="flex items-center gap-2 justify-center h-10 w-full max-w-[400px] rounded border border-zinc-600 bg-zinc-900 text-sm text-white cursor-pointer disabled:cursor-default disabled:text-zinc-400">
