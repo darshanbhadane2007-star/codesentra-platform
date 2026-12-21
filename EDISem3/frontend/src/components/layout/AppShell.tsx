@@ -113,7 +113,7 @@ export function AppShell({
               {secondary.map(({id,label,icon:Icon}) => <button key={id} aria-current={activePage === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={16}/>{label}{id === 'test-results' && failedTestCount > 0 ? ` (${failedTestCount} failed)` : ''}</button>)}
             </div>}
           </div>
-          {demo && <button className="cs-button cs-primary cs-demo-run" disabled={isRunningTests || selectedTestCount === 0} onClick={onRunSelectedTests}><Play size={14}/>{isRunningTests ? 'Running…' : 'Preview tests'}</button>}
+          {demo && <button className="cs-button cs-primary cs-demo-run" disabled={isRunningTests || selectedTestCount === 0} onClick={onRunSelectedTests}><Play size={14}/>{isRunningTests ? 'Running…' : 'View test plan'}</button>}
         </div>
       </header>
       <main className="cs-main">

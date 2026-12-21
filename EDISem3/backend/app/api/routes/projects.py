@@ -24,3 +24,12 @@ def create_project(payload: ProjectCreate, user: CurrentUser) -> dict:
 def delete_project(project_id: str, user: CurrentUser) -> Response:
     service.delete_for_user(project_id, user["id"])
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/{project_id}/analysis")
+def saved_analysis(project_id: str, user: CurrentUser):
+    from fastapi import HTTPException
+    for project in service.list_for_user(user["id"]):
+        if project["id"] == project_id and project["metadata"].get("analysis"):
+            return project["metadata"]["analysis"]
+    raise HTTPException(404, "Analysis unavailable")

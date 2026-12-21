@@ -42,6 +42,8 @@ def route_api(route):
     query = parse_qs(url.query)
     if url.path == '/api/projects':
         route.fulfill(json=[PROJECT])
+    elif url.path.endswith('/diff'):
+        route.fulfill(json=[{'path':'backend/app.py','patch':'@@ -1 +1 @@\n-before\n+after'}])
     elif url.path.endswith('/summary'):
         route.fulfill(json=SUMMARY)
     elif url.path.endswith('/browse'):
@@ -92,6 +94,23 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Clear search').click()
     page.get_by_role('button',name='Test plan',exact=True).click()
     page.get_by_text('1 selected · 4 found',exact=False).wait_for()
+    page.get_by_text('Prepare run',exact=True).click()
+    with page.expect_download() as d:
+        page.get_by_text('Download plan',exact=False).click()
+    plan=json.loads(d.value.path().read_text())
+    plan.update(runId='e4c74331-c29b-405f-9096-c52703127ad0',status='passed',exitCode=0,seconds=2)
+    page.get_by_label('Import run result').set_input_files(dict(name='test.json',mimeType='application/json',buffer=json.dumps(plan).encode()))
+    page.get_by_text('Imported run',exact=False).first.wait_for()
+    page.get_by_role('button',name='File changes',exact=True).click()
+    page.get_by_text('Load inline diff').click()
+    page.locator('summary').first.click()
+    page.get_by_text('+after',exact=True).wait_for()
+    page.get_by_role('button',name='Report',exact=True).click()
+    for name in ['CSV','HTML','JSON']:
+        with page.expect_download() as d:
+            page.get_by_role('button',name=name,exact=True).click()
+        assert 'e4c74331' in d.value.path().read_text()
+    print('Plan, result import, inline patch and report checks passed')
     page.get_by_role('button',name='Code',exact=True).click()
     page.get_by_role('button',name='backend Directory').wait_for()
     fail_browser=True

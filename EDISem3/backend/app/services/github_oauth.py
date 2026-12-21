@@ -431,6 +431,11 @@ def analyze_github_repo(
     changes = _changed_files(dest_dir, resolved_base, resolved_target)
     candidates, total_tests_discovered = _test_candidates(dest_dir, changes)
 
+    candidates = [dict(path=t["testId"], confidence=round(100*t["score"]),
+                       language=Path(t["testId"]).suffix.lstrip("."), reasons=t["evidence"]) for t in candidates]
+    patch = _run_git(["diff", "--no-ext-diff", "--no-textconv", resolved_base, resolved_target, "--"], cwd=dest_dir)
+    hunks = sum(line.startswith("@@ ") for line in patch.splitlines())
+    missing = patch.count("Binary files ")
     additions = sum(c.get("additions", 0) for c in changes)
     deletions = sum(c.get("deletions", 0) for c in changes)
     changed_paths = [c["path"] for c in changes]
@@ -448,7 +453,7 @@ def analyze_github_repo(
                 "nfiles": len(changed_paths),
                 "la": additions,
                 "ld": deletions,
-                "hunks": max(1, len(changed_paths)),
+                "hunks": hunks,
                 "ndirs": len(dirs),
                 "nexts": len(exts),
                 "test_ratio": round(test_ratio, 3),
@@ -465,7 +470,7 @@ def analyze_github_repo(
             "lines_added": additions,
             "lines_deleted": deletions,
             "static_import_overlap_pct": float(cand.get("confidence", 0)),
-            "changed_module_paths": changed_paths[:50],
+            "changed_module_paths": changed_paths,
         }
         for cand in candidates
     ]
@@ -473,13 +478,14 @@ def analyze_github_repo(
     ml_scores_by_id: dict[str, dict[str, Any]] = {}
     ml_meta: dict[str, Any] = {"model_used": "heuristic", "data_limitations": []}
     if ml_candidates:
-        pred_res = ml_predict(ml_candidates, target="regression").to_dict()
+        for offset in range(0, len(ml_candidates), 128):
+            pred_res = ml_predict(ml_candidates[offset:offset+128], target="regression").to_dict()
+            ml_scores_by_id.update({p["test_id"]: p for p in pred_res["predictions"]})
         ml_meta = {
             "model_used": pred_res["model_used"],
             "label_meaning": pred_res["label_meaning"],
             "data_limitations": pred_res["data_limitations"],
         }
-        ml_scores_by_id = {p["test_id"]: p for p in pred_res["predictions"]}
 
     enriched_tests = []
     for cand in candidates:
@@ -500,6 +506,7 @@ def analyze_github_repo(
         "resolvedBase": resolved_base,
         "resolvedTarget": resolved_target,
         "changedFiles": changes,
+        "hunks": hunks, "missingPatches": missing,
         "changedFilesCount": len(changes),
         "linesAdded": additions,
         "linesDeleted": deletions,

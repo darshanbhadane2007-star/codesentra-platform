@@ -10,7 +10,6 @@ import { DependencyVisualizationPage } from './components/pages/DependencyVisual
 import { ImpactAnalysisPage } from './components/pages/ImpactAnalysisPage'
 import { RegressionTestSelectionPage } from './components/pages/RegressionTestSelectionPage'
 import { ReportsPage } from './components/pages/ReportsPage'
-import { TestExecutionResultsPage } from './components/pages/TestExecutionResultsPage'
 import { ImportProjectPage } from './components/projects/ImportProjectPage'
 import { ProjectsPage } from './components/projects/ProjectsPage'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
@@ -53,12 +52,12 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
       additions: f.additions || 0,
       deletions: f.deletions || 0,
       riskLevel: analysis.defectRisk?.riskLevel || 'medium',
-      riskScore: Math.round((analysis.defectRisk?.riskScore || 0.5) * 100),
+      riskScore: Math.round((analysis.defectRisk?.riskScore ?? 0.5) * 100),
       symbols: [],
       lines: [],
     }))
 
-    const tests = (analysis.candidateTests || []).slice(0, 100).map((t: any, idx: number) => {
+    const tests = (analysis.candidateTests || []).map((t: any, idx: number) => {
       const mlPct = typeof t.mlScore === 'number' ? Math.round(t.mlScore * 100) : null
       const conf = mlPct !== null ? Math.max(mlPct, t.confidence || 0) : (t.confidence || 0)
       return {
@@ -148,11 +147,7 @@ export default function App() {
   const [completedMitigations, setCompletedMitigations] = useState<Record<string, boolean>>({})
   const [globalQuery, setGlobalQuery] = useState('')
 
-  const [isRunningTests, setIsRunningTests] = useState(false)
-  const [runProgressPct, setRunProgressPct] = useState(100)
-  const [runCount, setRunCount] = useState(1)
-  const timerRef = useRef<number | null>(null)
-
+  const isRunningTests = false
   // Only accept a callback initiated in this tab. Validate before persisting.
   const restoring = useRef(false)
   const authGeneration = useRef(0)
@@ -289,12 +284,6 @@ export default function App() {
     setSelectedChangesetId(id)
     setThreshold(next.recommendedThreshold)
     setManualOverrides({})
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-    setIsRunningTests(false)
-    setRunProgressPct(100)
   }
 
   const handleProjectImported = (project: ProjectRecord) => {
@@ -338,31 +327,7 @@ export default function App() {
     }))
   }
 
-  const handleRunSelectedTests = () => {
-    if (selectedTests.length === 0) return
-    if (timerRef.current) window.clearInterval(timerRef.current)
-    setActivePage('test-results')
-    setIsRunningTests(true)
-    setRunProgressPct(8)
-    setRunCount((c) => c + 1)
-
-    let current = 8
-    timerRef.current = window.setInterval(() => {
-      current = Math.min(100, current + 18)
-      setRunProgressPct(current)
-      if (current >= 100) {
-        if (timerRef.current) window.clearInterval(timerRef.current)
-        timerRef.current = null
-        setIsRunningTests(false)
-      }
-    }, 260)
-  }
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current)
-    }
-  }, [])
+  const handleRunSelectedTests = () => setActivePage(session?.method === 'passkey' ? 'test-selection' : 'test-results')
 
   const handleAuthenticated = (next: UserSession, remember: boolean) => {
     authGeneration.current++
@@ -387,15 +352,9 @@ export default function App() {
     } catch {
       // ignore
     }
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-    setIsRunningTests(false)
     setGlobalQuery('')
     setManualOverrides({})
     setCompletedMitigations({})
-    setRunProgressPct(100)
     window.history.replaceState(null, '', '/')
     setAuthView('landing')
     setSession(null)
@@ -464,8 +423,8 @@ export default function App() {
           <button className="underline" onClick={() => retry(value => value + 1)}>Try again</button>
         </section>
       )}
-      {session.method !== 'passkey' && selectedChangeset.analysis && ['code-comparison','test-selection','ai-risk','reports'].includes(activePage) ?
-        <RepositoryReview project={selectedChangeset} page={activePage} chosen={selectedTests}
+      {session.method !== 'passkey' && selectedChangeset.analysis && ['code-comparison','test-selection','ai-risk','reports','test-results'].includes(activePage) ?
+        <RepositoryReview key={selectedChangeset.id} project={selectedChangeset} page={activePage} chosen={selectedTests}
           query={globalQuery} threshold={threshold} setThreshold={setThreshold} toggle={handleToggleManualOverride}
           reset={()=>setManualOverrides({})} navigate={setActivePage}/> : needsData ? <section className="p-6 border border-line rounded-xl">
         <h1 className="text-xl font-semibold">No results for this view</h1>
@@ -473,7 +432,7 @@ export default function App() {
         <button onClick={()=>setActivePage('projects')} className="text-sage">View projects →</button>
       </section> : <>
       {activePage !== 'dashboard' && !['projects','import-project'].includes(activePage) && (
-        <p className="text-sm text-muted mb-5">{session.method === 'passkey' ? 'Sample data · Test runs are simulated.' : 'Preview · Test runs and report projections are simulated.'}</p>
+        <p className="text-sm text-muted mb-5">{session.method === 'passkey' ? 'Sample data · No tests executed.' : 'No recorded execution.'}</p>
       )}
       {activePage === 'projects' && (
         <ProjectsPage
@@ -542,17 +501,7 @@ export default function App() {
           onRunSelectedTests={handleRunSelectedTests}
         />
       )}
-      {activePage === 'test-results' && (
-        <TestExecutionResultsPage
-          changeset={selectedChangeset}
-          selectedTests={selectedTests}
-          isRunning={isRunningTests}
-          runProgressPct={runProgressPct}
-          runCount={runCount}
-          onRunSelectedTests={handleRunSelectedTests}
-          onNavigate={setActivePage}
-        />
-      )}
+      {activePage === 'test-results' && <p>Demo data has no execution history. Import a repository to prepare a test run.</p>}
       {activePage === 'reports' && (
         <ReportsPage
           changeset={selectedChangeset}

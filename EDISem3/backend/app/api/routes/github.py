@@ -121,3 +121,35 @@ def github_repository_browse(owner: str, repo: str, user: CurrentUser,
                              ref: str = Query(..., min_length=1, max_length=200),
                              path: str = Query("", max_length=1000)) -> dict[str, Any]:
     return repository_browser.browse_repository(user["id"], owner, repo, ref, path)
+
+@github_router.get("/repos/{owner}/{repo}/diff")
+def revision_diff(owner: str, repo: str, user: CurrentUser,
+                  base: str = Query(pattern="^[a-f0-9]{40}$"),
+                  target: str = Query(pattern="^[a-f0-9]{40}$"),
+                  single: bool = False):
+    """Load patches on demand without storing source code in project metadata."""
+    root = repository_browser._repo_base(owner, repo)
+    path = f"/commits/{target}" if single else f"/compare/{base}...{target}"
+    if hasattr(github_oauth, "_read_repo"):
+        result = github_oauth._read_repo(root[len(github_oauth.GITHUB_API_URL):] + path,
+                                         github_oauth._get_user_token(user["id"]))
+    else:
+        result = repository_browser._get(root + path, user["id"])
+    if not isinstance(result, dict) or not isinstance(result.get("files"), list):
+        raise HTTPException(502, "Diff unavailable")
+    return [{"path": f["filename"], "patch": f.get("patch")} for f in result["files"]]
+
+
+@github_router.get("/repos/{owner}/{repo}/history/{kind}")
+def history(owner: str, repo: str, user: CurrentUser, kind: str, page: int = Query(1, ge=1)):
+    if kind not in {"commits", "pulls"}:
+        raise HTTPException(404, "Unknown history")
+    root = repository_browser._repo_base(owner, repo)
+    data = repository_browser._get(f"{root}/{kind}?per_page=30&page={page}", user["id"])
+    if not isinstance(data, list):
+        raise HTTPException(502, "History unavailable")
+    if kind == "pulls":
+        return [{"title": item["title"], "number": item["number"], "base": item["base"]["sha"],
+                 "target": item["head"]["sha"]} for item in data]
+    return [{"title": item["commit"]["message"].splitlines()[0] if item["commit"]["message"] else item["sha"],
+             "target": item["sha"], "base": item["sha"]} for item in data]

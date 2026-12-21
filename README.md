@@ -1,126 +1,32 @@
-<p><img src="EDISem3/frontend/public/favicon.svg" width="62" alt="CodeSentra AI logo"></p>
+<p><img src="EDISem3/frontend/public/favicon.svg" width="52" alt="CodeSentra AI logo"></p>
 
-# CodeSentra AI — AI-Based Code Change Impact Analysis & Regression Test Selection System
+# CodeSentra AI
 
-> **CodeSentra AI** — Intelligent code change analysis, dependency blast radius mapping, machine learning risk estimation, and precision regression test selection.
+Compare revisions, inspect changes and choose regression tests. A recommendation is not a test result. This project makes no measured speedup or fault-recall claim.
 
-[Repository workspace and verification](EDISem3/frontend/REPOSITORY_WORKSPACE.md)
+## Run locally
 
----
+Use Node 22.12+ or 24 and Python 3.12. In EDISem3/backend install requirements.txt into an isolated Python environment, set a unique JWT_SECRET and run `python -m uvicorn app.main:app --port 8000`. In EDISem3/frontend run `npm ci` then `npm run dev`. Open http://localhost:8443. Git LFS is needed for the original landing video. The desktop backend and cloud overlay have different dependencies and execution policies. See [cloud preparation](EDISem3/cloud/README.md) before deployment.
 
-## 📌 Executive Overview
+## Authentication
 
-Modern software engineering teams face a growing regression dilemma: as repositories expand, running thousands of regression tests on every commit creates continuous integration bottlenecks, burns cloud compute budgets, and slows down release cycles.
+Email accounts support remembered or tab-only sessions. Google ID tokens are verified server-side. GitHub sign-in needs a configured server-side client ID, secret and callback. Without them GitHub OAuth is disabled. Public URL analysis is independent of linking a private account. Demo data is illustrative.
 
-**CodeSentra AI** solves this problem through semantic code intelligence:
-- **AST Semantic Diffing**: Analyzes syntax trees to identify exact functions, methods, and classes altered—ignoring non-functional whitespace and comments.
-- **Deep Dependency Call Graphs**: Traces call chains and module imports to map the complete blast radius of modified components.
-- **ML Risk Estimation Engine**: Evaluates code churn, author ownership, complexity delta, and historical failure frequency to score change risk (Low, Medium, High, Critical).
-- **Precision Regression Test Selection (RTS)**: Intelligently selects and prioritizes only the tests impacted by the changeset, reducing test execution time by up to **85–92%** while maintaining deterministic test coverage confidence.
+## Review and run
 
----
+1. Import a GitHub URL and compare revisions. Reanalyze older projects to populate new fields. The cloud service rejects truncated trees and oversized comparisons instead of treating them as complete. Binary or omitted patches limit hunk counts. Discovery uses filename conventions. Ranking uses batches of 128 and the full changed path list. Review the threshold and overrides.
+2. Open File changes for on-demand patches or preview recent commits and open pull requests. Previewing a patch does not replace your saved analysis. Risk observations are not causal model contributions.
+3. In Test runs download plan.json and the Python runner. In a trusted clean clone at the exact target SHA use `python codesentra-run.py plan.json sha256:IMAGE_ID`. Supply a locally installed trusted Linux image by full digest with sh, tar, Python/pytest or Vitest on PATH and dependencies already installed. Choose a single framework per plan. Vitest uses file filters. Confirm exact test discovery in its output.
+4. The runner streams git archive into an ephemeral non-root Docker container without network, repository mounts or host credentials. It limits memory, CPU, processes and runtime. Use a disposable worker without secrets. Do not run unknown projects on a sensitive host. Interrupt to cancel. Run logs go to the terminal. Import the generated JSON in Test runs. Reports include an imported receipt only while this review and its selection match. Receipts are self-reported and not signed CI evidence.
+5. In Risk use `python codesentra-impact.py plan.json > impact.json` in a trusted clone and load the file. This offline tool compares Python ASTs, reports branch-count deltas, and follows static reverse imports over both revisions. Dynamic calls, measured coverage and precise cyclomatic complexity are outside this analysis.
+6. In Report export CSV, HTML or JSON, or choose Print and Save as PDF.
 
-## 🎨 Design Philosophy & Architecture
+## Verification and evaluation
 
-Inspired by leading modern developer products (such as Ramotion's Upstream SaaS design), CodeSentra AI is built upon the **Minimal Obsidian** design system:
+Run npm run typecheck and npm run build. Run the browser checks in frontend/scripts/test-repository-ui.py against a preview with Playwright installed. Run cloud/tests/test_large_review.py with the staged cloud app on PYTHONPATH. Fixtures verify behavior, not savings.
 
-### 1. Minimal Obsidian Palette
-- **Main Background**: `#050505`
-- **Elevated Section Background**: `#0B0B0C`
-- **Card Surface**: `#111113`
-- **Hover Surface**: `#18181B`
-- **Neutral Border**: `#27272A`
-- **Primary Headings**: `#F5F5F5`
-- **Body Text**: `#B5B5BD`
-- **Muted Text**: `#85858F`
-- **Restrained Interactive Accent**: `#4169E1` (Royal Blue)
-- **Semantic Indicators**: `#22A06B` (Success / Additions), `#DC5555` (Error / Deletions)
+For a controlled benchmark, pin the same base, target, dependencies and hardware for full, seeded random, dependency-only and hybrid runs. Record the complete failing test IDs and selected test IDs. Include analysis time in total elapsed time. Report test reduction as 1 minus selected / total, savings as 1 minus total elapsed / full elapsed and recall as detected failing IDs / all failing IDs. Report undefined denominators as unavailable. No five-repository experiment has been completed.
 
-### 2. Precise Typography Standard
-- **Primary UI Font**: `Roboto` (`font-sans`) — 400, 500, 600, 700
-- **Technical / Code Font**: `Roboto Mono` (`font-mono`) — 400, 500, 600, 700 for code diffs, AST graphs, and terminal outputs.
+The current cloud service stores SQLite snapshots in private Blob storage. It does not dispatch jobs, execute user repositories, or publish merge checks.
 
-### 3. Vertical SaaS Website Structure
-The public website features a continuous, full-width vertical scrolling narrative across 9 distinct sections:
-1. **Section 01 — Navigation & Hero**: Dual-column layout with value proposition, CTAs (*Get Started*, *Explore Platform*), and a live workflow preview.
-2. **Section 02 — The Engineering Problem**: 2-column breakdown of testing bottlenecks, hidden blast radius, and pipeline delays.
-3. **Section 03 — The Platform**: Core capabilities (AST Semantic Diffing, Deep Call Graph, ML Risk Engine, Precision RTS).
-4. **Section 04 — How It Works**: 6-step interactive connected workflow stepper.
-5. **Section 05 — Interactive Product Showcase**: Tabbed interactive live preview (Code Comparison, Dependency Graph, Risk Assessment, Test Selection).
-6. **Section 06 — Developer Experience**: Git PR integration bot, local CLI agent, and universal test runner compatibility.
-7. **Section 07 — Why CodeSentra AI**: Engineering-first benefits and deterministic verification.
-8. **Section 08 — Final Call to Action**: Direct sign-in / registration prompt.
-9. **Section 09 — Footer**: Navigation, legal links, and status indicator.
-
----
-
-## 🛠️ Technology Stack
-
-- **Frontend Core**: [React 19](https://react.dev/) + [TypeScript 5.7](https://www.typescriptlang.org/)
-- **Build System**: [Vite 8](https://vitejs.dev/) with `@vitejs/plugin-react`
-- **CSS Architecture**: [Tailwind CSS v4](https://tailwindcss.com/) with `@tailwindcss/vite`
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Auth Pattern**: Architectural Hirael Login 01 specification with session persistence (`localStorage`/`sessionStorage`).
-
----
-
-## 💻 Steps to Run the Project Locally
-
-### Prerequisites
-- **Node.js**: `v18.0.0` or higher (Node 20+ recommended)
-- **Package Manager**: [pnpm](https://pnpm.io/) (recommended), `npm`, or `yarn`
-
-### 1. Navigate to the Project Directory
-```powershell
-cd "c:\Users\Admin\Desktop\all projects\AI BASED CODE CHANGED REGRESSION TESTING\AI_CODE_CHANGE_REGRESSION"
-```
-
-### 2. Install Dependencies
-```powershell
-pnpm install
-```
-
-### 3. Launch Development Server
-```powershell
-pnpm dev --port 8443 --host
-```
-Open your browser and navigate to:
-👉 **`http://localhost:8443/`**
-
-### 4. Build for Production & Type Check
-```powershell
-# Verify TypeScript types
-pnpm exec tsc --noEmit
-
-# Production build
-pnpm build
-```
-
----
-
-## 🔐 Authentication & Demo Access
-
-The platform includes a complete authentication system:
-- **Email / Password Authentication**: Sign-in and sign-up with client validation, password reveal toggle, and session persistence.
-- **One-Click Demo Access**: Click **"Sign In with Demo Account"** or click **"Explore Platform"** directly from the landing page to enter the full engineering workspace instantly.
-- **OAuth Mock Connectors**: Fast sign-in with GitHub or Google developer profiles.
-
----
-
-## 🖥️ Platform Modules (Engineering Workspace)
-
-Once signed in, access the 8 engineering modules via the left sidebar:
-1. **Executive Dashboard**: Key metrics on test reduction, compute hours saved, pipeline execution velocity, and risk distribution.
-2. **Code Comparison**: Side-by-side and unified git diff viewer showing semantic syntax changes with line-by-line impact tags.
-3. **Impact Analysis**: Deep blast-radius calculation tracing downstream functions, API endpoints, and database models.
-4. **Dependency Graph**: Interactive service and module architecture visualization showing ripple effects.
-5. **AI Risk Assessment**: Machine-learning risk categorization with explainable feature importance signals.
-6. **Smart Test Selection**: Dynamic test case selection with confidence sliders and test execution estimators.
-7. **Live Execution Results**: Real-time test runner progress, parallel worker telemetry, and raw terminal log output.
-8. **Audit & ROI Reports**: Engineering audit ledger, developer productivity metrics, and one-click Markdown/CSV export.
-
----
-
-## 📄 License
 CodeSentra AI — Proprietary & Confidential. All rights reserved.
-
