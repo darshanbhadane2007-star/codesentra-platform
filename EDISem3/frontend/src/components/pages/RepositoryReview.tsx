@@ -147,6 +147,12 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
       <h2>{c.overallRiskScore}/100 · {c.overallRiskLevel} change risk</h2>
       <p>{a.changedFilesCount} files changed, with {a.linesAdded} lines added and {a.linesDeleted} removed.</p>
       <p>Risk estimate from {a.defectRisk?.modelUsed}. {summary}.</p>
+      {a.defectRisk?.attribution?.contributions && <section>
+        <h2>Risk contributions</h2>
+        <p>Exact grouped SHAP values relative to zero change ({(100*a.defectRisk.attribution.baseline).toFixed(1)}%). Values in percentage points explain the displayed model or heuristic.</p>
+        {Object.entries(a.defectRisk.attribution.contributions).map(([label,value])=>
+          <div key={label} className="entry"><span>{label}</span><strong>{Number(value)>0?'+':''}{(100*Number(value)).toFixed(2)} pp</strong></div>)}
+      </section>}
       <p>{a.hunks??'Unknown'} visible diff hunks · {a.missingPatches??'Unknown'} missing patches · {new Set(c.diffFiles.map(f=>f.module)).size} directories. These are observations, not model attribution.</p>
       <p>{c.diffFiles.some(f=>/auth|session|password|permission/i.test(f.path))?'Authentication paths changed. Review session and permission tests.':'Review changed paths and uncovered modules.'} {chosen.length<c.tests.length?'Run the full suite before merging critical changes.':''}</p>
       <p>{chosen.length} selected from {c.tests.length} scored test files. {a.totalTestsDiscovered} test files found.</p>

@@ -16,6 +16,9 @@ def test_large_review():
         result=gh.analyze_github_repo("u","sample","demo","main","main")
         assert len(result["candidateTests"])==263
         assert result["hunks"]==122
+        risk=result["defectRisk"]
+        attr=risk["attribution"]
+        assert abs(attr["baseline"]+sum(attr["contributions"].values())-risk["riskScore"])<1e-8
         assert len(predict.call_args_list)==3
         assert all(len(call.args[0][0]["changed_module_paths"])==61 for call in predict.call_args_list)
 

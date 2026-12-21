@@ -440,21 +440,13 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
     test_files_changed = sum(1 for p in changed_paths if "test" in p.lower())
     test_ratio = test_files_changed / len(changed_paths) if changed_paths else 0.0
 
-    risk_resp = predict_defect_risk(
-        [
-            {
-                "commit_id": resolved_target[:10],
-                "nfiles": len(changed_paths),
-                "la": additions,
-                "ld": deletions,
-                "hunks": hunks,
-                "ndirs": len(dirs),
-                "nexts": len(exts),
-                "test_ratio": round(test_ratio, 3),
-            }
-        ]
-    )
-    risk_pred = risk_resp["predictions"][0]
+    from app.services.attribution import explain
+    risk_resp, attribution = explain(predict_defect_risk, {
+        "commit_id": resolved_target[:10], "nfiles": len(changed_paths),
+        "la": additions, "ld": deletions, "hunks": hunks,
+        "ndirs": len(dirs), "nexts": len(exts), "test_ratio": round(test_ratio, 3),
+    })
+    risk_pred = risk_resp["predictions"][-1]
 
     # Score every discovered test candidate with our trained Random Forest
     ml_candidates = [
@@ -509,6 +501,7 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
         "candidateTests": enriched_tests,
         "defectRisk": {
             "modelUsed": risk_resp["model_used"],
+            "attribution": attribution,
             "riskScore": risk_pred["risk_score"],
             "riskLevel": risk_pred["risk_level"],
             "dataLimitations": risk_resp["data_limitations"],
