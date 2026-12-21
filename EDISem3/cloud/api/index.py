@@ -1,6 +1,6 @@
 import os, asyncio, json, time, uuid
 from store import active_store as store, ConcurrentUpdate
-os.environ.update(GITHUB_REDIRECT_URI='https://codesentra-darshan.vercel.app/api/auth/github/callback',GITHUB_SCOPES='read:user user:email',DATABASE_PATH=str(store.path), ARCHIVE_DIR=str(store.root/'uploads'),MAX_ARCHIVE_BYTES='3000000',CORS_ORIGINS='https://codesentra-darshan.vercel.app',FRONTEND_URL='https://codesentra-darshan.vercel.app',LOCAL_REPOSITORY_ROOTS=str(store.root/'disabled'))
+os.environ.update(GITHUB_CLIENT_ID='Ov23lix1OuFBZVCyjhaq',GITHUB_REDIRECT_URI='https://codesentra-darshan.vercel.app/api/auth/github/callback',GITHUB_SCOPES='read:user user:email',DATABASE_PATH=str(store.path), ARCHIVE_DIR=str(store.root/'uploads'),MAX_ARCHIVE_BYTES='3000000',CORS_ORIGINS='https://codesentra-darshan.vercel.app',FRONTEND_URL='https://codesentra-darshan.vercel.app',LOCAL_REPOSITORY_ROOTS=str(store.root/'disabled'))
 assert len(os.environ['JWT_SECRET'])>=32
 from app.main import app
 from app.db.database import initialize_database
@@ -37,8 +37,8 @@ async def dispatch(request, call_next):
     if '/local-git' in path:
         return JSONResponse({'detail':'Local disk access requires the desktop server. Use a public GitHub URL or a ZIP.'},422)
     if path == '/api/auth/github/available':
-        return JSONResponse({'enabled':bool(os.getenv('GITHUB_CLIENT_ID') and os.getenv('GITHUB_CLIENT_SECRET'))},headers={'Cache-Control':'no-store'})
-    if path.startswith('/api/auth/github') and not (os.getenv('GITHUB_CLIENT_ID') and os.getenv('GITHUB_CLIENT_SECRET')):
+        return JSONResponse({'enabled':True,'mode':'device'},headers={'Cache-Control':'no-store'})
+    if path.startswith('/api/auth/github') and not path.startswith('/api/auth/github/device/') and not (os.getenv('GITHUB_CLIENT_ID') and os.getenv('GITHUB_CLIENT_SECRET')):
         return JSONResponse({'detail':'GitHub OAuth has not been configured. Use email and password.'},503)
     async with lock:
         await asyncio.to_thread(store.load)
@@ -51,3 +51,61 @@ async def dispatch(request, call_next):
         ):
             await asyncio.to_thread(store.save)
         return result
+
+from fastapi import HTTPException, Request, Response, Depends
+from app.api.dependencies import bearer_scheme
+from app.api.dependencies import CurrentUser
+from app.services import github_oauth as provider
+from cryptography.fernet import InvalidToken
+import secrets
+
+def same_origin(request):
+    if request.headers.get("origin") != os.environ["FRONTEND_URL"]:
+        raise HTTPException(403,"Start GitHub authorization from CodeSentra.")
+
+def start_device(request,response,subject):
+    same_origin(request)
+    data=provider._http_json("https://github.com/login/device/code",method="POST",
+        form_data={"client_id":os.environ["GITHUB_CLIENT_ID"],"scope":"read:user user:email"})
+    if not data.get("device_code") or not data.get("user_code"):
+        raise HTTPException(502,"GitHub device authorization is unavailable.")
+    nonce=secrets.token_urlsafe(24)
+    ttl=min(int(data["expires_in"]),900)
+    delay=max(int(data.get("interval",5)),5)
+    ticket=provider._seal_token(json.dumps([subject,nonce,data["device_code"],time.time()+ttl,time.time()+delay]))
+    response.set_cookie("__Host-cs-device",ticket,secure=True,httponly=True,samesite="strict",max_age=ttl,path="/")
+    return dict(code=data["user_code"],nonce=nonce,interval=delay,expires=ttl)
+
+@app.post("/api/auth/github/device/start")
+def start(request:Request,response:Response):
+    return start_device(request,response,"auth")
+
+@app.post("/api/auth/github/device/connect")
+def connect(request:Request,response:Response,user:CurrentUser):
+    return start_device(request,response,"connect:"+user["id"])
+
+@app.post("/api/auth/github/device/poll")
+def poll(request:Request,response:Response,body:dict,credentials=Depends(bearer_scheme)):
+    same_origin(request)
+    try:
+        ticket=request.cookies.get("__Host-cs-device","")
+        subject,nonce,code,expiry,after=json.loads(provider._token_cipher().decrypt(ticket.removeprefix('enc:v1:').encode(),ttl=900))
+    except (ValueError,InvalidToken,TypeError):
+        raise HTTPException(400,"Restart GitHub sign-in.")
+    if not secrets.compare_digest(nonce.encode(),str(body.get("nonce","")).encode()) or time.time()>expiry:
+        raise HTTPException(400,"GitHub authorization expired. Try again.")
+    if subject!="auth":
+        from app.api.dependencies import get_current_user
+        if subject!="connect:"+get_current_user(credentials)['id']:
+            raise HTTPException(403,"Account changed. Restart authorization.")
+    if time.time()<after:return {"pending":True}
+    data=provider._http_json(provider.GITHUB_TOKEN_URL,method="POST",form_data={
+        "client_id":os.environ["GITHUB_CLIENT_ID"],"device_code":code,
+        "grant_type":"urn:ietf:params:oauth:grant-type:device_code"})
+    if data.get("error") in ("authorization_pending","slow_down"):
+        return dict(pending=True,slow=data["error"]=="slow_down")
+    if not data.get("access_token"):
+        raise HTTPException(400,"GitHub authorization was denied or expired.")
+    _,url=provider.finish_authorization(subject,data)
+    response.delete_cookie("__Host-cs-device",secure=True,httponly=True,samesite="strict",path="/")
+    return {"redirect":url}

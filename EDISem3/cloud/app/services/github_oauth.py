@@ -185,6 +185,9 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
             "redirect_uri": settings.github_redirect_uri,
         },
     )
+    return finish_authorization(subject,token_resp)
+
+def finish_authorization(subject, token_resp):
     access_token = token_resp.get("access_token")
     if not access_token:
         err = token_resp.get("error_description") or token_resp.get("error") or "No access token returned."
@@ -258,7 +261,7 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
 
 
 def get_github_status(user_id: str) -> dict[str, Any]:
-    if not oauth_enabled():
+    if not settings.github_client_id:
         return {"connected": False, "authorizationAvailable": False}
     with get_connection() as connection:
         row = connection.execute(

@@ -23,3 +23,11 @@ The script writes guarded-results.json and leaves the original results intact. A
 The experiment trains the project forest on the other four packages using direct imports, function mentions and module names in filenames. Hybrid takes direct matches or scores of at least 0.5. Random matches hybrid file counts with seed 42. This small experimental model differs from the deployed scorer. Timings include pytest startup and selection where applicable, excluding training, setup and checkout. Samples use --noconftest and disable plugin autoload. Optional dependencies can affect skips. These are single runs of selected tests with synthetic faults. They cannot establish speedups, historical regression recall or full-repository coverage.
 
 In the [guarded rerun](guarded-results.json), using the fallback for mpmath and hybrid elsewhere recovered 48 of 48 failing cases across 124 collected cases. The fallback ran all nine sampled mpmath cases. This result assumes the full candidate set is available.
+
+## Full test directory experiment
+
+[GitHub Actions evidence](https://github.com/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION/actions/runs/50895423198) and [per-project totals with commit IDs](full-results.txt). Download the workflow artifact for test IDs and timings while retained.
+
+The workflow fetches five release tags, removes Git metadata and runs Python 3.12 with network disabled. It runs pytest on each tests directory with upstream pytest configuration and plugin autoload disabled, excluding skipped cases from counts. Each baseline must be clean. One seeded exception per checkout must produce failures without changing the executed test IDs. Hybrid uses a leave-one-repository-out experimental forest with five source features plus direct imports. Empty selections run the whole directory. Random matches the number of files, not test cases. The scripts measure test process time separately from model time.
+
+The model recovered 713 of 847 failing cases. It missed 124 in ItsDangerous, one in Jinja and nine in Packaging. All five faults triggered at least one selected failure. This is a controlled mutation study with one fault per project. These results do not measure historical bugs or the deployed risk scorer. Do not use selection alone as a merge gate.
