@@ -1,3 +1,4 @@
+import { BorderBeam } from '@/components/ui/border-beam'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronRight, Code2,
@@ -225,13 +226,15 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
             <div><dt><GitBranch size={15}/> Default branch</dt><dd>{summary.defaultBranch||'—'}</dd></div>
           </dl>}
         </section>
+        <BorderBeam className="cs-comparison-beam" size="md" colorVariant="colorful" duration={6} brightness={1.6} glowSize={0.78} borderRadius={12}>
         <section className="cs-panel cs-about cs-review-card">
           <h2>Current comparison</h2>
           <div className="cs-branch-compare"><code>{c.baseBranch}</code><ArrowRight size={14}/><code>{c.branch}</code></div>
-          <p><CheckCircle2 size={16}/> {selectedCount} selected test files</p>
+          <p><CheckCircle2 size={16}/> {selectedCount} selected test {selectedCount===1?'file':'files'}</p>
           <button className="cs-button" onClick={()=>onNavigate('test-selection')}>Open test plan <ArrowRight size={14}/></button>
           <button className="cs-button" onClick={()=>onNavigate('reports')}>View report <ArrowRight size={14}/></button>
         </section>
+        </BorderBeam>
         {repoUrl&&<section className="cs-panel cs-about cs-repo-links">
           <h2>Repository activity</h2>
           <a href={repoUrl+'/issues'} target="_blank" rel="noopener noreferrer"><File size={15}/> Issues <ExternalLink size={13}/></a>

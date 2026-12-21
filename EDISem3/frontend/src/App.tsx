@@ -5,12 +5,10 @@ import { LandingPage } from './components/landing/LandingPage'
 import { AppShell } from './components/layout/AppShell'
 import { AiRiskAssessmentPage } from './components/pages/AiRiskAssessmentPage'
 import { CodeComparisonPage } from './components/pages/CodeComparisonPage'
-import { DashboardPage } from './components/pages/DashboardPage'
 import { DependencyVisualizationPage } from './components/pages/DependencyVisualizationPage'
 import { ImpactAnalysisPage } from './components/pages/ImpactAnalysisPage'
 import { RegressionTestSelectionPage } from './components/pages/RegressionTestSelectionPage'
 import { ReportsPage } from './components/pages/ReportsPage'
-import { ImportProjectPage } from './components/projects/ImportProjectPage'
 import { ProjectsPage } from './components/projects/ProjectsPage'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
 import { ApiError, apiRequest } from './services/backend'
@@ -19,6 +17,8 @@ import type { ChangesetAnalysis, PageId } from './types/analysis'
 import type { AuthMode, UserSession } from './types/auth'
 import type { ProjectRecord } from './types/project'
 
+const DashboardPage = React.lazy(() => import('./components/pages/DashboardPage').then(m => ({default: m.DashboardPage})))
+const ImportProjectPage = React.lazy(() => import('./components/projects/ImportProjectPage').then(m => ({default: m.ImportProjectPage})))
 const SESSION_KEY = 's7.pulse.session'
 
 function readStoredSession(): UserSession | null {
@@ -425,6 +425,7 @@ export default function App() {
       globalQuery={globalQuery}
       onGlobalQueryChange={setGlobalQuery}
     >
+      <React.Suspense fallback={<p role="status" className="p-4 text-muted">Loading workspace…</p>}>
       {projectError && (
         <section role="alert" className="mb-5 border border-line p-4">
           <h2>Could not load your projects</h2>
@@ -520,6 +521,7 @@ export default function App() {
         />
       )}
     </>}
+      </React.Suspense>
     </AppShell>
   )
 }

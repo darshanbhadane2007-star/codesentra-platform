@@ -1,3 +1,4 @@
+import { ShinyButton } from '@/components/ui/shiny-button'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   Activity, BarChart3, CheckSquare, ChevronDown, Code2, FileDiff, FolderGit2,
@@ -88,7 +89,7 @@ export function AppShell({
               placeholder="Find files or tests" aria-label="Filter files and tests" />
             {globalQuery ? <button aria-label="Clear search" onClick={() => onGlobalQueryChange('')}><X size={14}/></button> : <kbd>/</kbd>}
           </label>
-          <button className="cs-button cs-import" onClick={() => navigate('import-project')}><HardDriveUpload size={16}/> <span>Import project</span></button>
+          <ShinyButton className="cs-import" aria-label="Import project" onClick={() => navigate('import-project')}><HardDriveUpload size={16} aria-hidden/><span>Import project</span></ShinyButton>
           <div className="cs-menu-anchor">
             <button className="cs-account" aria-label={`Account menu for ${user.name}`} aria-expanded={menu === 'account'}
               onClick={() => setMenu(menu === 'account' ? null : 'account')}>{initialsOf(user.name)}</button>

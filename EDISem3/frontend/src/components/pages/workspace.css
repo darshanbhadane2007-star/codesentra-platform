@@ -139,7 +139,7 @@
   .cs-file-row > span:first-child { font-size: 14px }
 }
 @media(max-width:1000px){.cs-header-main{gap:11px}.cs-workspace-owner{display:none}.cs-repo-grid{grid-template-columns:minmax(0,1fr) minmax(220px,260px);gap:16px}.cs-tabs button{padding:8px 10px}.cs-demo-run{display:none}}
-@media(max-width:760px){.cs-header{padding:0 12px}.cs-header-main{gap:8px;height:61px}.cs-brand span{font-size:16px}.cs-brand img{width:31px;height:31px}.cs-global-search{min-width:100px;max-width:none;flex:1;padding:6px}.cs-global-search input{font-size:12px}.cs-global-search kbd{display:none}.cs-import span{display:none}.cs-import{padding:8px}.cs-navigation{height:46px}.cs-more span{display:none}.cs-more button{padding:8px}.cs-main{padding:21px 14px 45px}.cs-repo-grid{grid-template-columns:1fr}.cs-repo-aside{display:grid;grid-template-columns:1fr 1fr}.cs-metrics{gap:7px}.cs-metrics button{padding:10px;flex-wrap:wrap;gap:5px}.cs-metrics button>span{font-size:11px;flex-basis:70%}.cs-metrics strong{font-size:19px}.cs-file-row,.cs-file-table-head{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 65px;gap:9px;padding:10px 12px}.cs-project-select{max-width:100%}}
+@media(max-width:760px){.cs-header{padding:0 12px}.cs-header-main{gap:8px;height:61px}.cs-brand span{font-size:16px}.cs-brand img{width:31px;height:31px}.cs-global-search{min-width:100px;max-width:none;flex:1;padding:6px}.cs-global-search input{font-size:12px}.cs-global-search kbd{display:none}.cs-navigation{height:46px}.cs-more span{display:none}.cs-more button{padding:8px}.cs-main{padding:21px 14px 45px}.cs-repo-grid{grid-template-columns:1fr}.cs-repo-aside{display:grid;grid-template-columns:1fr 1fr}.cs-metrics{gap:7px}.cs-metrics button{padding:10px;flex-wrap:wrap;gap:5px}.cs-metrics button>span{font-size:11px;flex-basis:70%}.cs-metrics strong{font-size:19px}.cs-file-row,.cs-file-table-head{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 65px;gap:9px;padding:10px 12px}.cs-project-select{max-width:100%}}
 @media(max-width:470px){.cs-brand span{display:inline;font-size:13px}.cs-global-search{flex:1}.cs-main{padding-inline:10px}.cs-repo-title{gap:12px}.cs-title-actions{width:100%}.cs-title-actions .cs-button{flex:1;font-size:12px}.cs-repo-aside{grid-template-columns:1fr}.cs-metrics button>svg{display:none}.cs-metrics button>span{flex-basis:100%}.cs-metrics strong{font-size:16px}.cs-file-row,.cs-file-table-head{grid-template-columns:minmax(0,1fr) 70px}.cs-file-row>span:nth-child(2),.cs-file-table-head>span:nth-child(2){display:none}.cs-readme-content{padding:18px 15px}.cs-context label>span{display:none}}
 @media(max-width:350px){.cs-brand span{display:none}}
 @media(prefers-reduced-motion:reduce){.workspace *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -191,3 +191,36 @@
 .comparison input{accent-color:white;margin-right:10px}
 .comparison code,.comparison .entry>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:550px){.comparison .entry{flex-wrap:wrap}.comparison .entry>div{width:70%}}
+
+.cs-comparison-beam { width:100%; min-width:0 }
+.cs-repo-aside .cs-comparison-beam .cs-review-card {
+  background:linear-gradient(135deg,#171e2c,#0d1117 80%);
+  border:1px solid #343e51;
+  border-radius:12px;
+  padding:16px;
+}
+.cs-review-card .cs-button svg {transition:transform .2s ease}
+.cs-review-card .cs-button:hover svg {transform:translateX(3px)}
+.cs-source-grid .cs-source {background:#0d1117;border-color:#30363d}
+.cs-source-grid .cs-source:hover {background:#151b23;border-color:#656c76}
+.cs-source-grid .cs-source[aria-pressed=true] {background:linear-gradient(120deg,#192338,#101622);border-color:#3b4761}
+.cs-source-grid .cs-source > div:first-child > div {background:#212830;color:#b1bac4}
+.cs-source-grid .cs-source[aria-pressed=true] > div:first-child > div {background:#23395a;color:#96c8ff}
+.cs-source-grid .cs-source[aria-pressed=true] > div:first-child > span {background:#9dcaff;box-shadow:0 0 10px #58a6ff}
+.cs-source-grid .cs-source > div:last-child {color:#a5afbe}
+@media (prefers-reduced-motion:reduce) {
+  .cs-review-card .cs-button:hover svg {transform:none}
+  .cs-source-grid .cs-source,.cs-review-card .cs-button svg {transition:none}
+}
+.workspace .cs-comparison-beam, .workspace .cs-source-grid [data-beam] {--beam-stroke-opacity:3.5}
+.workspace .cs-source-grid button:focus-visible {outline-offset:-4px}
+.workspace .cs-import-panel {background:#10151d;border-color:var(--edge);border-radius:12px}
+.workspace .cs-import-panel input[type=text] {background:#0d1117;border-color:#3d444d}
+.workspace .cs-import-panel input[type=text]:focus {border-color:var(--accent)}
+@media(max-width:767px){
+  .cs-source-grid .cs-source {display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;padding:12px}
+  .cs-source-grid .cs-source > div:first-child {grid-row:1/3}
+  .cs-source-grid .cs-source > div:first-child > span {display:none}
+  .cs-source-grid .cs-source > div:not(:first-child) {margin:0}
+  .workspace .cs-import-panel {padding:16px}
+}

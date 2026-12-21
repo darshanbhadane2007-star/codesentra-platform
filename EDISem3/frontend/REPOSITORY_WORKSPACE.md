@@ -30,3 +30,9 @@ The app does not treat an analysis as an executed test suite.
 - Optional browser check: run `npm run preview -- --port 4173`, install Python
   Playwright and Chromium, then run `python scripts/test-repository-ui.py`.
   This browser check uses isolated mock API data and never writes to GitHub.
+
+## Workspace UI effects
+
+Vite and TypeScript resolve @ to src. Tailwind v4 starts at src/index.css. The shadcn CLI reads components.json, so generated UI and imports use src/components/ui and src/lib/utils.ts consistently. Run npm ci in EDISem3/frontend. To add a new component use npx shadcn@latest add followed by its component name. No initialization or provider wrapper is needed.
+
+BorderBeam wraps the current comparison and the selected import source. The colorful input example lives in src/components/ui/border-beam/demo.tsx. The button example lives in src/components/ui/demo.tsx. The production header uses ShinyButton with its existing navigation callback. Its CSS uses local typography and scoped keyframes. The workspace lazy-loads both pages and supports reduced motion. Only the demo uses placeholder input text.

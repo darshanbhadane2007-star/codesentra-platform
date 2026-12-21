@@ -131,6 +131,23 @@ with sync_playwright() as p:
     if os.environ.get('SCREENSHOT_DIR'):
         page.screenshot(path=os.environ['SCREENSHOT_DIR']+'/codesentra-mobile.png',full_page=True)
     assert not errors, errors
+    for width in (1280,390):
+        page.set_viewport_size({'width':width,'height':880})
+        assert page.locator('.cs-comparison-beam[data-active]').is_visible()
+        page.locator('.cs-import').click()
+        page.locator('.cs-source').first.wait_for()
+        assert page.locator('.cs-source-grid [data-active]').count()==1
+        page.locator('.cs-source').nth(1).click()
+        assert page.locator('[data-active] .cs-source[aria-pressed=true]').inner_text().startswith('Connect GitHub')
+        page.locator('.cs-source').first.click()
+        page.wait_for_timeout(650)
+        if os.environ.get('SCREENSHOT_DIR'):
+            page.screenshot(path=os.environ['SCREENSHOT_DIR']+'/import-'+str(width)+'.png',full_page=True)
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),width
+        page.get_by_role('button',name='Code',exact=True).first.click()
+    page.emulate_media(reduced_motion='reduce')
+    assert page.locator('.cs-import').evaluate('el=>getComputedStyle(el).animationName')=='none'
+    assert not errors,errors
     # The sign-in layout is still the original auth form, with updated branding.
     signed_out = browser.new_context(viewport={'width':1280,'height':880})
     signed_out.route('**/api/**',route_api)
