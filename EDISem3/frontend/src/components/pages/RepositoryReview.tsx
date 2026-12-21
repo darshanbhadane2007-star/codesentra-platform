@@ -173,6 +173,8 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
     {page==='test-selection' && <>
       <h2>{chosen.length} selected · {a.totalTestsDiscovered} found</h2>
       <p>Saved candidates are ranked by the higher of the filename match and model score ({a.mlSummary?.model_used}). Manual selections override the threshold.</p>
+      {c.tests.length>0 && !c.tests.some(t=>t.confidence>=threshold) && <p role="status">No scores met the threshold. All ranked files are selected by default. Manual exclusions still apply.</p>}
+      {c.tests.length<a.totalTestsDiscovered && <p role="status">Only {c.tests.length} of {a.totalTestsDiscovered} discovered files have saved rankings. Run the full suite separately for complete results.</p>}
       <label>Minimum score {Math.round(threshold*100)}% <input type="range" min={0} max={1} step={0.01} value={threshold} onChange={e=>setThreshold(Number(e.target.value))}/></label>
       <button onClick={reset}>Clear overrides</button>
       <button onClick={()=>navigate('test-results')}>Prepare run</button>

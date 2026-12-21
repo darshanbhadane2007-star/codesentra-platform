@@ -303,9 +303,10 @@ export default function App() {
   }
 
   const selectedTests = useMemo(() => {
+    const fallback = !!selectedChangeset.analysis && !selectedChangeset.tests.some(t => t.confidence >= threshold)
     return selectedChangeset.tests.filter((t) => {
       if (manualOverrides[t.id] !== undefined) return manualOverrides[t.id]
-      return t.confidence >= threshold
+      return fallback || t.confidence >= threshold
     })
   }, [selectedChangeset, threshold, manualOverrides])
 

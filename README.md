@@ -25,8 +25,14 @@ Email accounts support remembered or tab-only sessions. Google ID tokens are ver
 
 Run npm run typecheck and npm run build. Run the browser checks in frontend/scripts/test-repository-ui.py against a preview with Playwright installed. Run cloud/tests/test_large_review.py with the staged cloud app on PYTHONPATH. Fixtures verify behavior, not savings.
 
-For a controlled benchmark, pin the same base, target, dependencies and hardware for full, seeded random, dependency-only and hybrid runs. Record the complete failing test IDs and selected test IDs. Include analysis time in total elapsed time. Report test reduction as 1 minus selected / total, savings as 1 minus total elapsed / full elapsed and recall as detected failing IDs / all failing IDs. Report undefined denominators as unavailable. No five-repository experiment has been completed.
+For a controlled benchmark, pin the same base, target, dependencies and hardware for full, seeded random, dependency-only and hybrid runs. Record the complete failing test IDs and selected test IDs. Include analysis time in total elapsed time. Report test reduction as 1 minus selected / total, savings as 1 minus total elapsed / full elapsed and recall as detected failing IDs / all failing IDs. Report undefined denominators as unavailable. See the [five-package mutation pilot](EDISem3/benchmarks/README.md) for sample results and limitations. Full historical repository benchmarks remain open.
 
 The current cloud service stores SQLite snapshots in private Blob storage. It does not dispatch jobs, execute user repositories, or publish merge checks.
 
 CodeSentra AI — Proprietary & Confidential. All rights reserved.
+
+## Cloud checks and persistence
+
+The CodeSentra regression workflow runs on pushes to deploy/cloud and pull requests targeting that branch or main when the workflow is present. It checks the runner with a passing and a failing fixture and runs the backend suite. Download the test and coverage artifacts within seven days. These checks cover this repository. Importing another repository does not install a webhook or authorize execution.
+
+Production uses the existing private storage backend. The private Supabase tables are staged only. A server database connection, worker, owner-by-owner migration and reconciliation are required before switching storage. Never expose a database password or service key to the browser.

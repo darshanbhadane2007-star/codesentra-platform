@@ -94,6 +94,13 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Clear search').click()
     page.get_by_role('button',name='Test plan',exact=True).click()
     page.get_by_text('1 selected · 4 found',exact=False).wait_for()
+    page.locator('input[type=range]').fill('1')
+    page.get_by_text('No scores met the threshold.',exact=False).wait_for()
+    page.get_by_text('1 selected · 4 found',exact=False).wait_for()
+    page.locator('label.entry input[type=checkbox]').first.uncheck()
+    page.get_by_text('0 selected · 4 found',exact=False).wait_for()
+    page.get_by_text('Clear overrides',exact=True).click()
+    page.get_by_text('1 selected · 4 found',exact=False).wait_for()
     page.get_by_text('Prepare run',exact=True).click()
     with page.expect_download() as d:
         page.get_by_text('Download plan',exact=False).click()
