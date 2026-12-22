@@ -58,10 +58,10 @@
 .cs-content{min-width:0}
 .cs-context{display:flex;align-items:center;gap:8px;margin-bottom:22px;color:var(--dim);font-size:12px;min-width:0}
 .cs-context label{display:flex;align-items:center;gap:10px;min-width:0}
-.cs-context select,.cs-project-select select{color:#f0f6fc;background:#21262d;border:1px solid var(--edge);border-radius:7px;padding:7px 9px;font:inherit;max-width:100%}
+.cs-context select,.cs-project-select select{color:#f4f4f5;background:#16161b;border:1px solid var(--edge);border-radius:8px;padding:7px 9px;font:inherit;max-width:100%}
 .cs-repo-title{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--edge)}
 .cs-repo-heading{display:flex;align-items:center;gap:14px;min-width:0}
-.cs-repo-symbol{width:38px;height:38px;display:grid;place-items:center;flex-shrink:0;background:#151b23;border:1px solid #3d444d;border-radius:13px;color:var(--accent)}
+.cs-repo-symbol{width:38px;height:38px;display:grid;place-items:center;flex-shrink:0;background:#131318;border:1px solid var(--edge);border-radius:12px;color:var(--accent)}
 .cs-repo-heading>div:last-child{min-width:0}
 .cs-repo-heading>div>span:first-child{font-size:12px;color:var(--dim);display:block}
 .cs-repo-heading h1{font-size:clamp(19px,1.8vw,24px);letter-spacing:-.04em;line-height:1.2;font-weight:690;display:inline-block;overflow-wrap:anywhere;margin:3px 9px 0 0}
@@ -75,7 +75,7 @@
 .cs-repo-grid{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:32px;align-items:start}
 .cs-repo-main,.cs-repo-aside{min-width:0}
 .cs-repo-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:13px;flex-wrap:wrap}
-.cs-revision{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 12px;background:#21262d;border:1px solid var(--edge);border-radius:8px}
+.cs-revision{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 12px;background:#16161b;border:1px solid var(--edge);border-radius:10px}
 .cs-revision svg{color:var(--accent);flex-shrink:0}.cs-revision span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}.cs-revision code{color:var(--dim);font-size:11px}
 .cs-project-select{min-width:0;max-width:calc(100% - 100px);display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
 .cs-project-select select{max-width:clamp(130px,25vw,270px)}
@@ -98,11 +98,11 @@
 .cs-file-row svg.cs-folder-icon{color:#b1bac4;fill:#9198a1;stroke-width:1.6}
 .cs-file-row>span:nth-child(2),.cs-file-row>span:last-child{font-size:12px;color:var(--dim)}
 .cs-file-table-head>span:last-child,.cs-file-row>span:last-child{text-align:right}
-.cs-panel-footer{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #3d444d;padding:10px 16px;color:var(--dim);font-size:11px}
+.cs-panel-footer{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--edge);padding:10px 18px;color:var(--dim);font-size:11px}
 .cs-list-empty{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;color:var(--dim);padding:30px 18px}
 .cs-preview-toolbar{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--edge)}
 .cs-preview-toolbar>div{display:flex;gap:8px;flex-wrap:wrap}.cs-preview-toolbar strong{overflow-wrap:anywhere;min-width:0}
-.cs-code-preview{margin:0;padding:18px;max-height:650px;overflow:auto;color:#c9d1d9;background:#0d1117;font:12px/1.75 ui-monospace,monospace;tab-size:4;white-space:pre}
+.cs-code-preview{margin:0;padding:18px;max-height:650px;overflow:auto;color:#d4d4d8;background:#0a0a0d;font:12px/1.75 ui-monospace,monospace;tab-size:4;white-space:pre}
 .cs-readme{margin-top:18px}.cs-readme-content{padding:25px 27px 30px;overflow-wrap:anywhere;color:#b1bac4}
 .cs-readme-content h2{font-size:27px;line-height:1.25;font-weight:670;letter-spacing:-.035em;color:#f0f6fc;border-bottom:1px solid var(--edge);padding-bottom:15px;margin-bottom:18px}
 .cs-readme-content h3{font-size:19px;font-weight:640;color:#f0f6fc;margin:16px 0 8px}.cs-readme-content p{font-size:14px;line-height:1.8;white-space:pre-wrap}.cs-readme-gap{height:7px}
@@ -153,7 +153,7 @@
 .review h2{font-size:16px;font-weight:570;letter-spacing:-.02em}
 .review small,.review p,.review em,.review code,.review footer{font:12px/1.65 'Geist Mono',monospace;color:var(--dim)}
 .review small{letter-spacing:.06em;text-transform:uppercase;font-size:11px}
-.review .action{background:var(--accent);color:#0d1117;border-radius:8px;padding:11px 17px;font-weight:600;font-size:14px}
+.review .action{background:var(--accent);color:#09090b;border-radius:10px;padding:11px 17px;font-weight:700;font-size:14px}
 .review .action:hover{background:#c9d1d9}
 .counts,.split{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px}
 .split{grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);margin-top:18px}
@@ -172,7 +172,7 @@
 .file u{background:var(--accent);border-radius:2px}
 .file u+u{background:#b1bac4}
 .file i,.review footer span:last-child{color:#b1bac4;font-style:normal}
-.file:hover,.change:hover,.change[aria-pressed=true]{background:#21262d}
+.file:hover,.change:hover,.change[aria-pressed=true]{background:#18181f}
 .change[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent)}
 .change div{font-weight:500;margin:5px 0;line-height:1.55}
 .change span{font-size:12px;color:var(--dim)}
@@ -185,8 +185,8 @@
 
 .comparison nav,.comparison .entry{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--edge)}
 .comparison nav,.comparison p{flex-wrap:wrap}
-.comparison nav button,.comparison>button{padding:9px 14px;border-radius:8px;background:#21262d}
-.comparison nav button[aria-pressed=true],.comparison>button.action{color:#0d1117;background:#fff}
+.comparison nav button,.comparison>button{padding:9px 14px;border-radius:9999px;background:#16161b;border:1px solid var(--edge);color:#f4f4f5}
+.comparison nav button[aria-pressed=true],.comparison>button.action{color:#09090b;background:var(--accent)}
 .comparison .entry>:last-child{margin-left:auto;flex-shrink:0}
 .comparison h2,.comparison p,.comparison>a{margin:20px 0;display:block}
 .comparison>a{text-decoration:underline}
@@ -196,28 +196,28 @@
 
 .cs-comparison-beam { width:100%; min-width:0 }
 .cs-repo-aside .cs-comparison-beam .cs-review-card {
-  background:linear-gradient(135deg,#171e2c,#0d1117 80%);
-  border:1px solid #343e51;
-  border-radius:12px;
+  background:linear-gradient(135deg,#18140f,#0e0e11 80%);
+  border:1px solid var(--edge);
+  border-radius:14px;
   padding:16px;
 }
 .cs-review-card .cs-button svg {transition:transform .2s ease}
 .cs-review-card .cs-button:hover svg {transform:translateX(3px)}
-.cs-source-grid .cs-source {background:#0d1117;border-color:#3d444d}
-.cs-source-grid .cs-source:hover {background:#151b23;border-color:#656c76}
-.cs-source-grid .cs-source[aria-pressed=true] {background:linear-gradient(120deg,#192338,#101622);border-color:#3b4761}
-.cs-source-grid .cs-source > div:first-child > div {background:#212830;color:#b1bac4}
-.cs-source-grid .cs-source[aria-pressed=true] > div:first-child > div {background:#23395a;color:#96c8ff}
-.cs-source-grid .cs-source[aria-pressed=true] > div:first-child > span {background:#9dcaff;box-shadow:0 0 10px #58a6ff}
-.cs-source-grid .cs-source > div:last-child {color:#a5afbe}
+.cs-source-grid .cs-source {background:var(--panel);border-color:var(--edge)}
+.cs-source-grid .cs-source:hover {background:#16161b;border-color:#3f3f4a}
+.cs-source-grid .cs-source[aria-pressed=true] {background:linear-gradient(120deg,rgba(245,158,11,.12),#121216);border-color:rgba(245,158,11,.45)}
+.cs-source-grid .cs-source > div:first-child > div {background:#1c1c22;color:#a1a1aa}
+.cs-source-grid .cs-source[aria-pressed=true] > div:first-child > div {background:rgba(245,158,11,.18);color:#fbbf24}
+.cs-source-grid .cs-source[aria-pressed=true] > div:first-child > span {background:#fbbf24;box-shadow:0 0 10px rgba(245,158,11,.6)}
+.cs-source-grid .cs-source > div:last-child {color:#a1a1aa}
 @media (prefers-reduced-motion:reduce) {
   .cs-review-card .cs-button:hover svg {transform:none}
   .cs-source-grid .cs-source,.cs-review-card .cs-button svg {transition:none}
 }
 .workspace .cs-comparison-beam, .workspace .cs-source-grid [data-beam] {--beam-stroke-opacity:3.5}
 .workspace .cs-source-grid button:focus-visible {outline-offset:-4px}
-.workspace .cs-import-panel {background:#10151d;border-color:var(--edge);border-radius:12px}
-.workspace .cs-import-panel input[type=text] {background:#0d1117;border-color:#3d444d}
+.workspace .cs-import-panel {background:var(--panel);border-color:var(--edge);border-radius:14px}
+.workspace .cs-import-panel input[type=text] {background:#0a0a0d;border-color:var(--edge)}
 .workspace .cs-import-panel input[type=text]:focus {border-color:var(--accent)}
 @media(max-width:767px){
   .cs-source-grid .cs-source {display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;padding:12px}

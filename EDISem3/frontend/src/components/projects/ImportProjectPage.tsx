@@ -538,7 +538,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
       />
 
       <div className="flex items-center gap-2 text-[13px] text-[#a5afbe]">
-        <Lock size={14} className="shrink-0 text-[#79c0ff]" aria-hidden />
+        <Lock size={14} className="shrink-0 text-[#fbbf24]" aria-hidden />
         {user.accessToken ? 'Saved projects are private to your account.' : 'Sign in to save projects to your account.'}
       </div>
 
@@ -1017,7 +1017,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                             onClick={() => handleSelectConnectRepo(repo)}
                             className={`flex items-center justify-between p-3 rounded-[6px] border transition-all cursor-pointer ${
                               isSelected
-                                ? 'border-[#EDEDED] bg-[#111625]'
+                                ? 'border-[#f59e0b] bg-[#18181d]'
                                 : 'border-transparent bg-[#0A0A0A] hover:border-[#3F3F46]'
                             }`}
                           >

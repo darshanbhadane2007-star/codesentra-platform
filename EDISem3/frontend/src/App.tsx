@@ -364,7 +364,7 @@ export default function App() {
       void fetch('/api/auth/logout', {method:'POST', keepalive:true,
         headers:{Authorization:'Bearer '+session.accessToken}})
         .then(r=>{if(!r.ok && r.status!==401) throw Error()})
-        .catch(()=>window.alert('Signed out on this device. Server revocation could not be confirmed.'))
+        .catch(()=>console.warn('Signed out on this device. Server revocation could not be confirmed.'))
     }
     setAllChangesets([])
     setSelectedChangesetId('')

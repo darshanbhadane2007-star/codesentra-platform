@@ -49,7 +49,9 @@ store.sync=sync
 store.load_blob=Mock(side_effect=lambda:setattr(store,'before',initial))
 store.load()
 assert state['version']==1 and store.path.read_bytes()==initial and 'SQLite' not in state['data']
-store.path.unlink()
+import gc
+gc.collect()
+store.path.unlink(missing_ok=True)
 store.load()
 assert store.path.read_bytes()==initial and store.load_blob.call_count==1
 store.version=0

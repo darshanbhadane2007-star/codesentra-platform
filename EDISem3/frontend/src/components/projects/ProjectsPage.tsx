@@ -89,7 +89,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
       onDeleted(id)
       setProjects((prev) => prev.filter((p) => p.id !== id))
     } catch (err: any) {
-      alert(`Failed to delete project: ${err.message}`)
+      setErrorMessage(`Failed to delete project: ${err.message}`)
     } finally {
       setDeletingId(null)
     }

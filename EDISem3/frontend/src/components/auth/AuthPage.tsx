@@ -174,7 +174,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
         })
         el.replaceChildren()
         id.renderButton(el, {
-          theme: 'outline',
+          theme: 'filled_black',
           size: 'large',
           type: 'standard',
           shape: 'rectangular',
