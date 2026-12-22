@@ -142,14 +142,75 @@ def revision_diff(owner: str, repo: str, user: CurrentUser,
 
 @github_router.get("/repos/{owner}/{repo}/history/{kind}")
 def history(owner: str, repo: str, user: CurrentUser, kind: str, page: int = Query(1, ge=1)):
-    if kind not in {"commits", "pulls"}:
+    if kind not in {"commits", "pulls", "issues", "actions"}:
         raise HTTPException(404, "Unknown history")
     root = repository_browser._repo_base(owner, repo)
-    data = repository_browser._get(f"{root}/{kind}?per_page=30&page={page}", user["id"])
+    if kind == "actions":
+        data = repository_browser._get(f"{root}/actions/runs?per_page=20&page={page}", user["id"])
+        runs = data.get("workflow_runs") if isinstance(data, dict) else None
+        if not isinstance(runs, list):
+            raise HTTPException(502, "Workflow runs unavailable")
+        return [
+            {
+                "id": item.get("id"),
+                "number": item.get("run_number"),
+                "title": item.get("display_title") or item.get("name") or f"Run #{item.get('run_number')}",
+                "name": item.get("name"),
+                "status": item.get("status"),
+                "conclusion": item.get("conclusion"),
+                "branch": item.get("head_branch"),
+                "target": item.get("head_sha") or "",
+                "base": item.get("head_sha") or "",
+                "author": (item.get("actor") or {}).get("login"),
+                "updatedAt": item.get("updated_at") or item.get("created_at"),
+                "htmlUrl": item.get("html_url"),
+            }
+            for item in runs
+        ]
+    suffix = "state=all&" if kind in {"pulls", "issues"} else ""
+    data = repository_browser._get(f"{root}/{kind}?{suffix}per_page=30&page={page}", user["id"])
     if not isinstance(data, list):
         raise HTTPException(502, "History unavailable")
     if kind == "pulls":
-        return [{"title": item["title"], "number": item["number"], "base": item["base"]["sha"],
-                 "target": item["head"]["sha"]} for item in data]
-    return [{"title": item["commit"]["message"].splitlines()[0] if item["commit"]["message"] else item["sha"],
-             "target": item["sha"], "base": item["sha"]} for item in data]
+        return [
+            {
+                "title": item["title"],
+                "number": item["number"],
+                "base": item["base"]["sha"],
+                "target": item["head"]["sha"],
+                "baseRef": item["base"].get("ref"),
+                "headRef": item["head"].get("ref"),
+                "state": item.get("state"),
+                "draft": bool(item.get("draft")),
+                "author": (item.get("user") or {}).get("login"),
+                "updatedAt": item.get("updated_at"),
+                "htmlUrl": item.get("html_url"),
+            }
+            for item in data
+        ]
+    if kind == "issues":
+        return [
+            {
+                "title": item["title"],
+                "number": item["number"],
+                "state": item.get("state"),
+                "author": (item.get("user") or {}).get("login"),
+                "comments": item.get("comments", 0),
+                "labels": [lbl.get("name") for lbl in (item.get("labels") or []) if isinstance(lbl, dict) and lbl.get("name")],
+                "updatedAt": item.get("updated_at"),
+                "htmlUrl": item.get("html_url"),
+            }
+            for item in data
+            if "pull_request" not in item
+        ]
+    return [
+        {
+            "title": item["commit"]["message"].splitlines()[0] if item["commit"]["message"] else item["sha"],
+            "target": item["sha"],
+            "base": item["sha"],
+            "author": (item.get("author") or {}).get("login") or ((item.get("commit") or {}).get("author") or {}).get("name"),
+            "updatedAt": ((item.get("commit") or {}).get("author") or {}).get("date"),
+            "htmlUrl": item.get("html_url"),
+        }
+        for item in data
+    ]

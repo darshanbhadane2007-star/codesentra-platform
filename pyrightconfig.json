@@ -1,0 +1,35 @@
+{
+  "venvPath": "EDISem3/backend",
+  "venv": ".venv",
+  "extraPaths": [
+    "EDISem3/cloud",
+    "EDISem3/backend",
+    "EDISem3/ml"
+  ],
+  "executionEnvironments": [
+    {
+      "root": "EDISem3/cloud",
+      "extraPaths": [
+        "EDISem3/cloud",
+        "EDISem3/cloud/ml",
+        "EDISem3/ml"
+      ]
+    },
+    {
+      "root": "EDISem3/backend",
+      "extraPaths": [
+        "EDISem3/backend",
+        "EDISem3/ml"
+      ]
+    },
+    {
+      "root": "EDISem3/ml",
+      "extraPaths": [
+        "EDISem3/ml"
+      ]
+    }
+  ],
+  "typeCheckingMode": "basic",
+  "reportMissingImports": "warning",
+  "reportMissingModuleSource": "none"
+}

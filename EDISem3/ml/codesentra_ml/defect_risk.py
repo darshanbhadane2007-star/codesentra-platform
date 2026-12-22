@@ -55,12 +55,12 @@ def train_defect_risk(
     verbose: bool = True,
 ) -> dict[str, Any]:
     """Train and repo-group-evaluate the Commit Defect Risk Random Forest."""
-    import joblib
-    import numpy as np
-    import pandas as pd
-    from sklearn.ensemble import RandomForestClassifier
-    from sklearn.impute import SimpleImputer
-    from sklearn.metrics import (
+    import joblib  # type: ignore[import-not-found]
+    import numpy as np  # type: ignore[import-not-found]
+    import pandas as pd  # type: ignore[import-not-found]
+    from sklearn.ensemble import RandomForestClassifier  # type: ignore[import-not-found]
+    from sklearn.impute import SimpleImputer  # type: ignore[import-not-found]
+    from sklearn.metrics import (  # type: ignore[import-not-found]
         average_precision_score,
         confusion_matrix,
         f1_score,
@@ -68,8 +68,8 @@ def train_defect_risk(
         recall_score,
         roc_auc_score,
     )
-    from sklearn.model_selection import GroupKFold
-    from sklearn.pipeline import Pipeline
+    from sklearn.model_selection import GroupKFold  # type: ignore[import-not-found]
+    from sklearn.pipeline import Pipeline  # type: ignore[import-not-found]
 
     parquet_path = Path(parquet_path) if parquet_path else _DEFAULT_PARQUET_PATH
     model_path = Path(model_path) if model_path else _DEFAULT_RISK_MODEL_PATH
@@ -223,8 +223,8 @@ def predict_defect_risk(
     probs = None
     if resolved.is_file():
         try:
-            import joblib
-            import numpy as np
+            import joblib  # type: ignore[import-not-found]
+            import numpy as np  # type: ignore[import-not-found]
             artifact = json.loads(resolved.read_text(encoding="utf-8"))
             raw = base64.b64decode(artifact["model_b64"])
             pipe = joblib.load(io.BytesIO(raw))

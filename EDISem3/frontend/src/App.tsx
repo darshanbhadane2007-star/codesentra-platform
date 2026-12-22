@@ -1,4 +1,5 @@
 import { RepositoryReview } from './components/pages/RepositoryReview'
+import { RepoActivityPage } from './components/pages/RepoActivityPage'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage } from './components/auth/AuthPage'
 import { LandingPage } from './components/landing/LandingPage'
@@ -419,7 +420,7 @@ export default function App() {
     )
   }
 
-  const needsData = !['dashboard','projects','import-project','reports'].includes(activePage) &&
+  const needsData = !['dashboard','projects','import-project','reports','issues','pulls','actions'].includes(activePage) &&
     (!selectedChangeset.diffFiles.length ||
      (session.method !== 'passkey' && ['impact-analysis','dependency-graph','test-results'].includes(activePage)))
   return (
@@ -482,6 +483,14 @@ export default function App() {
           onNavigate={setActivePage}
           onProjectImported={handleProjectImported}
           onRunSelectedTests={handleRunSelectedTests}
+        />
+      )}
+      {(activePage === 'issues' || activePage === 'pulls' || activePage === 'actions') && (
+        <RepoActivityPage
+          changeset={selectedChangeset}
+          kind={activePage}
+          query={globalQuery}
+          onNavigate={setActivePage}
         />
       )}
       {activePage === 'code-comparison' && (

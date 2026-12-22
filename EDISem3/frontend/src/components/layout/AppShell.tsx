@@ -109,9 +109,9 @@ export function AppShell({
             {primary.map(({ id, label, icon: Icon }) => <React.Fragment key={id}><button key={id} aria-current={activePage === id ? 'page' : undefined}
               onClick={() => navigate(id)}><Icon size={16}/><span>{label}</span>{id==='code-comparison' && !!selectedChangeset.diffFiles.length && <small aria-hidden>{selectedChangeset.diffFiles.length}</small>}</button>
               {id==='dashboard' && url && <>
-                <a href={url+'/issues'} target="_blank" rel="noopener noreferrer"><CircleDot size={16}/>Issues</a>
-                <a href={url+'/pulls'} target="_blank" rel="noopener noreferrer"><GitPullRequest size={16}/>Pull requests</a>
-                <a href={url+'/actions'} target="_blank" rel="noopener noreferrer"><PlayCircle size={16}/>Actions</a>
+                <button aria-current={activePage === 'issues' ? 'page' : undefined} onClick={() => navigate('issues')}><CircleDot size={16}/>Issues</button>
+                <button aria-current={activePage === 'pulls' ? 'page' : undefined} onClick={() => navigate('pulls')}><GitPullRequest size={16}/>Pull requests</button>
+                <button aria-current={activePage === 'actions' ? 'page' : undefined} onClick={() => navigate('actions')}><PlayCircle size={16}/>Actions</button>
               </>}
             </React.Fragment>)}
           </nav>

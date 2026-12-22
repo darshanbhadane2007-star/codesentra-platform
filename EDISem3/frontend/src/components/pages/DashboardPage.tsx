@@ -430,9 +430,9 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
         </BorderBeam>
         {repoUrl&&<section className="cs-panel cs-about cs-repo-links">
           <h2>Repository activity</h2>
-          <a href={repoUrl+'/issues'} target="_blank" rel="noopener noreferrer"><File size={15}/> Issues <ExternalLink size={13}/></a>
-          <a href={repoUrl+'/pulls'} target="_blank" rel="noopener noreferrer"><GitPullRequest size={15}/> Pull requests <ExternalLink size={13}/></a>
-          <a href={repoUrl+'/actions'} target="_blank" rel="noopener noreferrer"><Workflow size={15}/> Actions <ExternalLink size={13}/></a>
+          <button onClick={()=>onNavigate('issues')}><File size={15}/> Issues <ArrowRight size={13}/></button>
+          <button onClick={()=>onNavigate('pulls')}><GitPullRequest size={15}/> Pull requests <ArrowRight size={13}/></button>
+          <button onClick={()=>onNavigate('actions')}><Workflow size={15}/> Actions <ArrowRight size={13}/></button>
           <a href={repoUrl+'/releases'} target="_blank" rel="noopener noreferrer"><GitCommitHorizontal size={15}/> Releases <ExternalLink size={13}/></a>
         </section>}
       </aside>

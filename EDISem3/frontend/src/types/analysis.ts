@@ -1,5 +1,8 @@
 export type PageId =
   | 'dashboard'
+  | 'issues'
+  | 'pulls'
+  | 'actions'
   | 'code-comparison'
   | 'impact-analysis'
   | 'dependency-graph'

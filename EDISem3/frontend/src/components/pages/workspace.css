@@ -118,7 +118,7 @@
 .cs-review-card>p{display:flex;align-items:center;gap:7px;margin:14px 0}.cs-review-card>p>svg{color:var(--accent);flex-shrink:0}
 .cs-review-card>.cs-button{display:flex;width:100%;margin:7px 0 0;justify-content:space-between}
 .cs-branch-compare{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--dim)}.cs-branch-compare code{padding:3px 6px;border:1px solid var(--edge);border-radius:5px;font-size:11px;overflow-wrap:anywhere;max-width:100%;color:#f0f6fc}
-.cs-repo-links a{display:flex;align-items:center;gap:8px;color:#b1bac4;padding:7px 0;font-size:13px;text-decoration:none}.cs-repo-links a:hover{color:var(--accent)}.cs-repo-links a svg:last-child{margin-left:auto}
+.cs-repo-links :is(a,button){width:100%;display:flex;align-items:center;gap:8px;color:#b1bac4;padding:7px 0;font-size:13px;text-decoration:none;text-align:left;background:transparent;border:0}.cs-repo-links :is(a,button):hover{color:var(--accent)}.cs-repo-links :is(a,button) svg:last-child{margin-left:auto}
 .cs-alert{border:1px solid #877452;background:#28271e;color:#e9dabc;padding:11px 13px;border-radius:7px;font-size:12px;margin-bottom:12px}
 .cs-alert button{color:#f1e4c8;text-decoration:underline;margin-left:6px}
 .cs-empty{min-height:360px;border:1px dashed var(--edge);border-radius:16px;margin-top:24px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:16px;padding:40px 20px;background:radial-gradient(ellipse at center,#141418,#0e0e11 70%)}

@@ -1,11 +1,22 @@
 ﻿{
-    "gitdoc.autoPush":  "onCommit",
-    "gitdoc.pushMode":  "push",
-    "gitdoc.autoPull":  "onPush",
-    "gitdoc.commitValidationLevel":  "error",
-    "gitdoc.autoCommitDelay":  60000,
-    "files.autoSaveDelay":  2000,
-    "gitdoc.pullOnOpen":  true,
-    "gitdoc.enabled":  true,
-    "files.autoSave":  "afterDelay"
+    "gitdoc.autoPush": "onCommit",
+    "gitdoc.pushMode": "push",
+    "gitdoc.autoPull": "onPush",
+    "gitdoc.commitValidationLevel": "error",
+    "gitdoc.autoCommitDelay": 60000,
+    "files.autoSaveDelay": 2000,
+    "gitdoc.pullOnOpen": true,
+    "gitdoc.enabled": true,
+    "files.autoSave": "afterDelay",
+    "python.defaultInterpreterPath": "${workspaceFolder}/EDISem3/backend/.venv/Scripts/python.exe",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/EDISem3/cloud",
+        "${workspaceFolder}/EDISem3/backend",
+        "${workspaceFolder}/EDISem3/ml"
+    ],
+    "python.analysis.diagnosticMode": "openFilesOnly",
+    "css.lint.unknownAtRules": "ignore",
+    "scss.lint.unknownAtRules": "ignore",
+    "typescript.tsdk": "EDISem3/frontend/node_modules/typescript/lib",
+    "typescript.enablePromptUseWorkspaceTsdk": true
 }
