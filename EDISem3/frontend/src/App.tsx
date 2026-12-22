@@ -144,7 +144,7 @@ export default function App() {
   const [attempt, retry] = useState(0)
   const [allChangesets, setAllChangesets] = useState<ChangesetAnalysis[]>([])
   const [selectedChangesetId, setSelectedChangesetId] = useState<string>('')
-  const [threshold, setThreshold] = useState<number>(0.72)
+  const [threshold, setThreshold] = useState<number>(0.25)
   const [manualOverrides, setManualOverrides] = useState<Record<string, boolean>>({})
   const [completedMitigations, setCompletedMitigations] = useState<Record<string, boolean>>({})
   const [globalQuery, setGlobalQuery] = useState('')

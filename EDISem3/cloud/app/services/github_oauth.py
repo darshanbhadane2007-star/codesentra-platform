@@ -395,9 +395,11 @@ def _discover(tree, changes):
             continue
         path = Path(item["path"])
         lang = languages.get(path.suffix[1:])
-        if not lang or set(path.parts) & {"node_modules","vendor",".venv","venv","dist","build"}:
+        if not lang or set(path.parts) & {"node_modules","vendor",".venv","venv","dist","build","external","resources"}:
             continue
         name = path.stem
+        if name in {"__init__", "conftest"}:
+            continue
         if not (re.search(r"^(test_|spec_)|([._-](tests?|spec)|Tests?|Spec)$", name)
                 or {"test", "tests", "__tests__", "spec"} & set(path.parts[:-1])):
             continue
@@ -459,13 +461,27 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
     risk_pred = risk_resp["predictions"][-1]
 
     # Score every discovered test candidate with our trained Random Forest
+    def _overlap_pct(test_path: str) -> float:
+        t_parts = {tok for seg in Path(test_path).with_suffix("").parts for tok in re.split(r"[_.\-/]+", seg.lower()) if len(tok) >= 3 and tok not in {"test", "tests", "spec", "app", "src", "api", "routes", "services", "edisem3"}}
+        if not t_parts or not changed_paths:
+            return 0.0
+        best = 0.0
+        for cp in changed_paths:
+            c_parts = {tok for seg in Path(cp).with_suffix("").parts for tok in re.split(r"[_.\-/]+", seg.lower()) if len(tok) >= 3 and tok not in {"app", "src", "api", "routes", "services", "edisem3"}}
+            if not c_parts:
+                continue
+            shared = len(t_parts & c_parts)
+            if shared:
+                best = max(best, min(100.0, round(100.0 * shared / len(t_parts), 1)))
+        return best
+
     ml_candidates = [
         {
             "test_id": cand["path"],
             "changed_files_count": len(changed_paths),
             "lines_added": additions,
             "lines_deleted": deletions,
-            "static_import_overlap_pct": 0.0,
+            "static_import_overlap_pct": _overlap_pct(cand["path"]),
             "changed_module_paths": changed_paths,
         }
         for cand in candidates
