@@ -1,0 +1,57 @@
+name: CodeSentra automation contract
+on:
+  push:
+    branches: [deploy/cloud]
+    paths:
+      - 'EDISem3/automation/**'
+      - 'EDISem3/backend/**'
+      - 'EDISem3/cloud/**'
+      - '.github/workflows/codesentra-automation-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node EDISem3/automation/tests/test-n8n.mjs
+      - name: Export actual FastAPI cloud contract
+        run: |
+          python -m pip install -r EDISem3/cloud/requirements.txt
+          cd EDISem3
+          mkdir -p "$RUNNER_TEMP/stage" "$RUNNER_TEMP/automation-contract"
+          cp -r backend/app ml "$RUNNER_TEMP/stage/"
+          cp -r cloud/app cloud/api cloud/store.py "$RUNNER_TEMP/stage/"
+          export PYTHONPATH="$RUNNER_TEMP/stage"
+          export LOCAL_TEST=1
+          export JWT_SECRET=temporary-ci-only-openapi-signing-key
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from api.index import app
+          schema=app.openapi()
+          assert '/api/github/analyze' in schema['paths']
+          assert '/api/projects' in schema['paths']
+          out=Path(os.environ['RUNNER_TEMP'])/'automation-contract'/'openapi.cloud.json'
+          out.write_text(json.dumps(schema,indent=2)+'\n')
+          print(f"Exported {len(schema['paths'])} real API paths")
+          PY
+          cp cloud/migrations/*.sql "$RUNNER_TEMP/automation-contract/"
+          cp ../.github/workflows/codesentra-advisor.yml "$RUNNER_TEMP/automation-contract/"
+          cp automation/n8n/CS-02-04-ci-evidence.json automation/README.md "$RUNNER_TEMP/automation-contract/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codesentra-automation-contract
+          path: ${{ runner.temp }}/automation-contract
+          retention-days: 7
