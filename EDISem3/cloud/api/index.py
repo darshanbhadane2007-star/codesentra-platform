@@ -44,9 +44,10 @@ async def dispatch(request, call_next):
         await asyncio.to_thread(store.load)
         await asyncio.to_thread(initialize_database)
         result=await call_next(request)
-        if result.status_code < 400 and (
+        if result.status_code < 400 and result.headers.get('x-cs-skip-save') != '1' and (
             (request.method in {'POST','PUT','PATCH','DELETE'}
-             and path != '/api/github/analyze' and not path.startswith('/api/ml/'))
+             and path not in {'/api/github/analyze', '/api/auth/github/device/start', '/api/auth/github/device/connect'}
+             and not path.startswith('/api/ml/'))
             or path.endswith('/callback')
         ):
             await asyncio.to_thread(store.save)
@@ -63,10 +64,10 @@ def same_origin(request):
     if request.headers.get("origin") != os.environ["FRONTEND_URL"]:
         raise HTTPException(403,"Start GitHub authorization from CodeSentra.")
 
-def start_device(request,response,subject):
+def start_device(request,response,subject,scope="read:user user:email"):
     same_origin(request)
     data=provider._http_json("https://github.com/login/device/code",method="POST",
-        form_data={"client_id":os.environ["GITHUB_CLIENT_ID"],"scope":"read:user user:email repo"})
+        form_data={"client_id":os.environ["GITHUB_CLIENT_ID"],"scope":scope})
     if not data.get("device_code") or not data.get("user_code"):
         raise HTTPException(502,"GitHub device authorization is unavailable.")
     nonce=secrets.token_urlsafe(24)
@@ -78,11 +79,11 @@ def start_device(request,response,subject):
 
 @app.post("/api/auth/github/device/start")
 def start(request:Request,response:Response):
-    return start_device(request,response,"auth")
+    return start_device(request,response,"auth","read:user user:email")
 
 @app.post("/api/auth/github/device/connect")
 def connect(request:Request,response:Response,user:CurrentUser):
-    return start_device(request,response,"connect:"+user["id"])
+    return start_device(request,response,"connect:"+user["id"],"read:user user:email repo")
 
 @app.post("/api/auth/github/device/poll")
 def poll(request:Request,response:Response,body:dict,credentials=Depends(bearer_scheme)):
@@ -98,11 +99,14 @@ def poll(request:Request,response:Response,body:dict,credentials=Depends(bearer_
         from app.api.dependencies import get_current_user
         if subject!="connect:"+get_current_user(credentials)['id']:
             raise HTTPException(403,"Account changed. Restart authorization.")
-    if time.time()<after:return {"pending":True}
+    if time.time()<after:
+        response.headers["x-cs-skip-save"] = "1"
+        return {"pending":True}
     data=provider._http_json(provider.GITHUB_TOKEN_URL,method="POST",form_data={
         "client_id":os.environ["GITHUB_CLIENT_ID"],"device_code":code,
         "grant_type":"urn:ietf:params:oauth:grant-type:device_code"})
     if data.get("error") in ("authorization_pending","slow_down"):
+        response.headers["x-cs-skip-save"] = "1"
         return dict(pending=True,slow=data["error"]=="slow_down")
     if not data.get("access_token"):
         raise HTTPException(400,"GitHub authorization was denied or expired.")

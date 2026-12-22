@@ -262,6 +262,11 @@ export interface GitHubAnalysisResponse {
 }
 
 async function authorizeGitHub(connect:boolean) {
+  try {
+    if (!connect && sessionStorage.getItem('codesentra.github.remember') === null) {
+      sessionStorage.setItem('codesentra.github.remember', 'true')
+    }
+  } catch { /* ignore storage restrictions */ }
   const info=await apiRequest<{mode?:string}>('/auth/github/available')
   if(info.mode!=='device'){
     const {authorizeUrl}=await apiRequest<{authorizeUrl:string}>(connect?'/auth/github/login':'/auth/github/signup')
