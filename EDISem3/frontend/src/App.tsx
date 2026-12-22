@@ -419,9 +419,9 @@ export default function App() {
     )
   }
 
-  const needsData = !['dashboard','projects','import-project'].includes(activePage) &&
+  const needsData = !['dashboard','projects','import-project','reports'].includes(activePage) &&
     (!selectedChangeset.diffFiles.length ||
-     (session.method !== 'passkey' && ['reports','impact-analysis','dependency-graph','test-results'].includes(activePage)))
+     (session.method !== 'passkey' && ['impact-analysis','dependency-graph','test-results'].includes(activePage)))
   return (
     <AppShell
       user={session}

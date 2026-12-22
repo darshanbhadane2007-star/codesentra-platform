@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { apiRequest } from '../../services/backend'
 import type {ChangesetAnalysis, PageId, RegressionTestCase} from '../../types/analysis'
+import { AutomationStatusCard } from './AutomationStatusCard'
 
 interface Props {
   project: ChangesetAnalysis
@@ -168,7 +169,10 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
           {Object.hasOwnProperty.call(impact.imports,path)&&impact.imports[path].map(dest=><p key={dest}>→ {dest}</p>)}
         </details>)}</>}
       </section>}
-      {page==='reports' && <>{['json','csv','html','pdf'].map(fmt=><button key={fmt} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print / Save PDF':fmt.toUpperCase()}</button>)}</>}
+      {page==='reports' && <>
+        <div className="flex flex-wrap gap-2">{['json','csv','html','pdf'].map(fmt=><button key={fmt} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print / Save PDF':fmt.toUpperCase()}</button>)}</div>
+        <div className="mt-6"><AutomationStatusCard /></div>
+      </>}
     </>}
     {page==='test-selection' && <>
       <h2>{chosen.length} selected · {a.totalTestsDiscovered} found</h2>

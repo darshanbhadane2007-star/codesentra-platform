@@ -96,7 +96,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
             CodeSentra AI
           </h1>
 
-          <p className="mt-4 max-w-2xl text-[18px] sm:text-[22px] font-normal text-[#F4F4F5] leading-relaxed tracking-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+          <p className="mt-4 max-w-2xl text-[18px] sm:text-[22px] font-bold text-[#050505] leading-relaxed tracking-tight drop-shadow-[0_1px_12px_rgba(255,255,255,0.45)]">
             Understand the impact of every code change.
           </p>
         </div>
