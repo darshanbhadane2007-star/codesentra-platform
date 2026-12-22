@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const normal=fs.readFileSync(new URL('../n8n/normalize-event.js',import.meta.url),'utf8');
+const result=fs.readFileSync(new URL('../n8n/read-advisor-result.js',import.meta.url),'utf8');
+const invoke=(code,data,previous={})=>Function('$input','$',code)({first:()=>({json:data})},()=>({first:()=>({json:previous})}))[0].json;
+const fixture={deliveryId:'53dd89cd-fc04-491e-9833-65082a627e96',eventType:'push',payload:{repository:{id:1465676546,full_name:'darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION'},ref:'refs/heads/deploy/cloud',before:'a'.repeat(40),after:'b'.repeat(40)}};
+const event=invoke(normal,fixture);
+assert.equal(event.target,'b'.repeat(40));
+assert.throws(()=>invoke(normal,{...fixture,payload:{...fixture.payload,repository:{id:1,full_name:'elsewhere/other'}}}));
+assert.throws(()=>invoke(normal,{...fixture,payload:{...fixture.payload,after:'../../bad'}}));
+assert.equal(invoke(result,{workflow_runs:[]},event).state,'awaiting_ci');
+assert.equal(invoke(result,{workflow_runs:[{id:12,event:'push',head_sha:event.target,run_number:5,run_attempt:1,status:'in_progress',conclusion:'success'}]},event).conclusion,null);
+const finished=invoke(result,{workflow_runs:[{id:13,event:'push',head_sha:event.target,run_number:6,run_attempt:1,status:'completed',conclusion:'failure'}]},event);
+assert.equal(finished.conclusion,'failure');
+assert.equal(finished.testOutcome,'read_codesentra_execution_artifact');
+console.log('Six n8n logic fixtures passed');
