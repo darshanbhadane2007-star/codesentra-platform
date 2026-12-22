@@ -45,4 +45,4 @@ async def upload_archive(
     finally:
         await file.close()
 
-    return {"path": str(Path(user["id"]) / archive_name), "sizeBytes": total_bytes, "filename": filename}
+    return {"path": (Path(user["id"]) / archive_name).as_posix(), "sizeBytes": total_bytes, "filename": filename}

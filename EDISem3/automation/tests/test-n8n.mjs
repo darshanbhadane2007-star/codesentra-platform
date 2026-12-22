@@ -13,4 +13,20 @@ assert.equal(invoke(result,{workflow_runs:[{id:12,event:'push',head_sha:event.ta
 const finished=invoke(result,{workflow_runs:[{id:13,event:'push',head_sha:event.target,run_number:6,run_attempt:1,status:'completed',conclusion:'failure'}]},event);
 assert.equal(finished.conclusion,'failure');
 assert.equal(finished.testOutcome,'read_codesentra_execution_artifact');
-console.log('Six n8n logic fixtures passed');
+
+const cs00=JSON.parse(fs.readFileSync(new URL('../n8n/CS-00-error-handler.json',import.meta.url),'utf8'));
+assert.ok(cs00.nodes.some(n=>n.type==='n8n-nodes-base.errorTrigger'));
+
+const cs01=JSON.parse(fs.readFileSync(new URL('../n8n/CS-01-verified-events.json',import.meta.url),'utf8'));
+const cs01Webhook=cs01.nodes.find(n=>n.type==='n8n-nodes-base.webhook');
+assert.equal(cs01Webhook.parameters.path,'codesentra-verified-events');
+assert.equal(cs01Webhook.parameters.authentication,'headerAuth');
+assert.equal(cs01.nodes.find(n=>n.id==='cs01-validate-event').onError,'continueErrorOutput');
+assert.equal(cs01.nodes.find(n=>n.id==='cs01-execute-ci-evidence').parameters.options.waitForSubWorkflow,false);
+
+const cs02=JSON.parse(fs.readFileSync(new URL('../n8n/CS-02-04-ci-evidence.json',import.meta.url),'utf8'));
+assert.equal(cs02.nodes.find(n=>n.name==='Read advisor runs').retryOnFail,true);
+assert.ok(cs02.nodes.some(n=>n.type==='n8n-nodes-base.wait'));
+assert.ok(cs02.nodes.some(n=>n.type==='n8n-nodes-base.compression'));
+
+console.log('All n8n logic and workflow contract fixtures passed');

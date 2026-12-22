@@ -28,6 +28,7 @@ import {
   UserPlus,
 } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
+import { CinematicHero } from './CinematicHero'
 
 interface LandingPageProps {
   onAuth: (mode: AuthMode) => void
@@ -50,22 +51,9 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           SECTION 1: HERO (CLEAR 4K CINEMATIC VIDEO · MINIMAL SITE HERO)
       ========================================================================== */}
       <section className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-[#050505] text-white flex flex-col justify-between border-b border-[#292929]">
-        {/* Full-Section 4K Ultra-Crisp Background Video Layer (100% Clear, No Scrim Over Video Body) */}
+        {/* Full-Section 4K Cinematic Video Layer */}
         <div className="absolute inset-0 z-0 h-full w-full overflow-hidden pointer-events-none">
-          <video
-            src="/hero-cinematic-4k.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            className="h-full w-full object-cover contrast-[1.08] saturate-[1.1]"
-            style={{
-              imageRendering: '-webkit-optimize-contrast',
-              transform: 'translateZ(0)',
-              willChange: 'transform',
-            }}
-          />
+          <CinematicHero videoSrc="/hero-cinematic-4k.mp4" className="contrast-[1.08] saturate-[1.1]" />
           {/* Subtle bottom-only fade to transition smoothly into the dark section below */}
           <div
             aria-hidden

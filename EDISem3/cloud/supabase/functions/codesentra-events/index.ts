@@ -21,7 +21,30 @@ function encode(data: Uint8Array) {
 Deno.serve(async (req) => {
   if(req.method !== "POST") return response(405,{status:"method_not_allowed"});
   try {
-    if (new URL(req.url).pathname.endsWith("/dispatch")) {
+    const pathname = new URL(req.url).pathname;
+    if (pathname.endsWith("/evidence")) {
+      const token = req.headers.get("x-codesentra-token") || "";
+      if (!token || token.length > 256) return response(403, {status:"denied"});
+      const body = await req.json();
+      if (!body || typeof body !== "object" || !/^[a-f0-9-]{36}$/i.test(String(body.deliveryId || "")) ||
+          !/^[a-f0-9]{40}$/.test(String(body.target || ""))) {
+        return response(400, {status:"invalid"});
+      }
+      const r = await rpc("codesentra_event_record_evidence", {
+        token,
+        delivery: body.deliveryId,
+        kind: body.eventType,
+        target: body.target,
+        pr: body.prNumber ?? null,
+        ci_run_id: body.runId ?? null,
+        ci_run_url: body.runUrl ?? null,
+        ci_state: body.state ?? "completed",
+        ci_conclusion: body.conclusion ?? null,
+        ci_execution: body.execution ?? null,
+      });
+      return response(r.status === "recorded" ? 200 : 404, r);
+    }
+    if (pathname.endsWith("/dispatch")) {
       const key=req.headers.get("x-codesentra-dispatch");
       if (!key || key.length>256) return response(403,{status:"denied"});
       const j=await rpc("codesentra_event_claim",{dispatch_key:key});

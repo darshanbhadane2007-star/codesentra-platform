@@ -9,27 +9,21 @@
       "name": "When Executed by Another Workflow",
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
-      "position": [
-        0,
-        0
-      ]
+      "position": [0, 0]
     },
     {
       "parameters": {
-        "jsCode": "const e = $input.first().json;\nconst p = e.payload ?? {};\nconst repo = p.repository ?? {};\nconst sha = /^[a-f0-9]{40}$/;\nif (String(repo.id) !== '1465676546' ||\n    String(repo.full_name).toLowerCase() !== 'darshanbhadane2007-star/ai_code_change_regression') {\n  throw new Error('Repository is outside CodeSentra automation scope');\n}\nif (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(e.deliveryId)) throw new Error('Invalid delivery');\nlet base, target, prNumber = null;\nif (e.eventType === 'push' && ['refs/heads/main','refs/heads/deploy/cloud'].includes(p.ref)) {\n  base = p.before; target = p.after;\n} else if (e.eventType === 'pull_request' && ['opened','reopened','synchronize'].includes(p.action) && ['main','deploy/cloud'].includes(p.pull_request?.base?.ref)) {\n  base = p.pull_request?.base?.sha; target = p.pull_request?.head?.sha; prNumber = p.number;\n  if (!Number.isInteger(Number(prNumber)) || Number(prNumber)<=0) throw new Error('Invalid PR number');\n} else throw new Error('Unsupported event');\nif (!sha.test(base) || !sha.test(target) || /^0+$/.test(target)) throw new Error('Invalid revision');\nreturn [{json:{deliveryId:e.deliveryId,eventType:e.eventType,base,target,prNumber}}];\n"
+        "jsCode": "const e = $input.first().json;\nconst p = e.payload ?? {};\nconst repo = p.repository ?? {};\nconst sha = /^[a-f0-9]{40}$/;\nif (String(repo.id) !== '1465676546' ||\n    String(repo.full_name).toLowerCase() !== 'darshanbhadane2007-star/ai_code_change_regression') {\n  throw new Error('Repository is outside CodeSentra automation scope');\n}\nif (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(e.deliveryId)) throw new Error('Invalid delivery');\nlet base, target, prNumber = null;\nif (e.eventType === 'push' && ['refs/heads/main','refs/heads/deploy/cloud'].includes(p.ref)) {\n  base = p.before; target = p.after;\n} else if (e.eventType === 'pull_request' && ['opened','reopened','synchronize'].includes(p.action) && ['main','deploy/cloud'].includes(p.pull_request?.base?.ref)) {\n  base = p.pull_request?.base?.sha; target = p.pull_request?.head?.sha; prNumber = p.number;\n  if (!Number.isInteger(Number(prNumber)) || Number(prNumber)<=0) throw new Error('Invalid PR number');\n} else throw new Error('Unsupported event');\nif (!sha.test(base) || !sha.test(target) || /^0+$/.test(target)) throw new Error('Invalid revision');\nreturn [{json:{deliveryId:e.deliveryId,eventType:e.eventType,base,target,prNumber,pollAttempt:0}}];\n"
       },
       "id": "97463879-2c9a-4aa2-bb01-d24569ef8bdc",
       "name": "Validate event",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        240,
-        0
-      ]
+      "position": [240, 0]
     },
     {
       "parameters": {
-        "url": "=https://api.github.com/repos/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION/actions/workflows/codesentra-advisor.yml/runs?head_sha={{ $json.target }}&per_page=30",
+        "url": "=https://api.github.com/repos/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION/actions/workflows/codesentra-advisor.yml/runs?head_sha={{ $('Validate event').item.json.target }}&per_page=30",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
@@ -53,23 +47,266 @@
       "name": "Read advisor runs",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        480,
-        0
-      ]
+      "position": [480, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
+          "name": "GitHub Actions Read (Bearer)"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "const event = $('Validate event').first().json;\nconst runs = $input.first().json.workflow_runs;\nif (!Array.isArray(runs)) throw new Error('Unexpected GitHub response');\nconst matches = runs.filter(r => r.head_sha === event.target && r.event === event.eventType && (\n  event.prNumber === null || r.pull_requests?.some(pr => Number(pr.number) === Number(event.prNumber))\n));\nmatches.sort((a,b) => b.run_number-a.run_number || b.run_attempt-a.run_attempt);\nconst run = matches[0];\nif (!run) return [{json:{...event,state:'awaiting_ci',testOutcome:'unavailable'}}];\nif (!Number.isSafeInteger(run.id)||run.id<=0) throw new Error('Invalid CI run ID');\nconst root='https://github.com/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION/actions/runs/'+run.id;\nreturn [{json:{...event,runId:run.id,state:run.status,conclusion:run.status==='completed'?run.conclusion:null,\n  testOutcome:'read_codesentra_execution_artifact',runUrl:root,\n  artifactsApi:'https://api.github.com/repos/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION/actions/runs/'+run.id+'/artifacts'}}];\n"
+        "jsCode": "const event = $('Validate event').first().json;\nconst prevAttempt = Number($input.first().json.pollAttempt ?? event.pollAttempt ?? 0);\nconst runs = $input.first().json.workflow_runs;\nif (!Array.isArray(runs)) throw new Error('Unexpected GitHub response');\nconst matches = runs.filter(r => r.head_sha === event.target && r.event === event.eventType && (\n  event.prNumber === null || r.pull_requests?.some(pr => Number(pr.number) === Number(event.prNumber))\n));\nmatches.sort((a,b) => b.run_number-a.run_number || b.run_attempt-a.run_attempt);\nconst run = matches[0];\nconst pollAttempt = prevAttempt + 1;\nif (!run) return [{json:{...event,pollAttempt,state:'awaiting_ci',testOutcome:'unavailable'}}];\nif (!Number.isSafeInteger(run.id)||run.id<=0) throw new Error('Invalid CI run ID');\nconst root='https://github.com/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION/actions/runs/'+run.id;\nreturn [{json:{...event,pollAttempt,runId:run.id,state:run.status,conclusion:run.status==='completed'?run.conclusion:null,\n  testOutcome:'read_codesentra_execution_artifact',runUrl:root,\n  artifactsApi:'https://api.github.com/repos/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION/actions/runs/'+run.id+'/artifacts'}}];\n"
       },
       "id": "5f5433bf-553c-50b3-aa35-7bc491f2631f",
       "name": "Return actual CI status",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        720,
-        0
-      ]
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-completed",
+              "leftValue": "={{ $('Return actual CI status').item.json.state }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cs02-if-completed",
+      "name": "If CI completed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [960, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-poll-budget",
+              "leftValue": "={{ $('Return actual CI status').item.json.pollAttempt }}",
+              "rightValue": 15,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cs02-if-poll-budget",
+      "name": "If poll attempts remain",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [960, 220]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "cs02-wait-ci",
+      "name": "Wait 30s for CI",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [720, 220],
+      "webhookId": "cs02-wait-ci-poll"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Return actual CI status').item.json.artifactsApi }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "cs02-list-artifacts",
+      "name": "List run artifacts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, -100],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
+          "name": "GitHub Actions Read (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const status = $('Return actual CI status').first().json;\nconst artifacts = $input.first().json.artifacts ?? [];\nconst execArtifact = artifacts.find(a => a.name === 'codesentra-execution' && !a.expired);\nif (!execArtifact) {\n  return [{ json: { ...status, artifactFound: false, execution: null } }];\n}\nreturn [{ json: { ...status, artifactFound: true, artifactId: execArtifact.id, archiveDownloadUrl: execArtifact.archive_download_url } }];"
+      },
+      "id": "cs02-find-artifact",
+      "name": "Find codesentra-execution artifact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1460, -100]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-artifact-found",
+              "leftValue": "={{ $('Find codesentra-execution artifact').item.json.artifactFound }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cs02-if-artifact",
+      "name": "If artifact found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1700, -100]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Find codesentra-execution artifact').item.json.archiveDownloadUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "cs02-download-artifact",
+      "name": "Download execution zip",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1940, -180],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
+          "name": "GitHub Actions Read (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "decompress",
+        "binaryPropertyName": "data",
+        "outputPrefix": "unzipped_"
+      },
+      "id": "cs02-unzip-artifact",
+      "name": "Decompress execution zip",
+      "type": "n8n-nodes-base.compression",
+      "typeVersion": 1.1,
+      "position": [2180, -180]
+    },
+    {
+      "parameters": {
+        "jsCode": "const status = $('Find codesentra-execution artifact').first().json;\nconst item = $input.first();\nconst binaries = item.binary ?? {};\nlet execution = null;\nfor (const [key, bin] of Object.entries(binaries)) {\n  if (bin.fileName === 'execution.json' || key.endsWith('execution.json')) {\n    const buf = await this.helpers.getBinaryDataBuffer(0, key);\n    execution = JSON.parse(buf.toString('utf8'));\n    break;\n  }\n}\nreturn [{ json: {\n  deliveryId: status.deliveryId,\n  eventType: status.eventType,\n  base: status.base,\n  target: status.target,\n  prNumber: status.prNumber,\n  runId: status.runId,\n  runUrl: status.runUrl,\n  state: status.state,\n  conclusion: status.conclusion,\n  execution\n} }];"
+      },
+      "id": "cs02-parse-execution",
+      "name": "Parse execution.json",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2420, -180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lljfbdodedqjpnyqdxic.supabase.co/functions/v1/codesentra-events/evidence",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Parse execution.json').item.json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "cs02-publish-evidence",
+      "name": "Publish CI evidence to CodeSentra",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2660, -180],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CODSENTRA_HEADER_CREDENTIAL_ID",
+          "name": "CodeSentra n8n Header (x-codesentra-token)"
+        }
+      },
+      "notes": "Persists parsed CI execution metrics back to Supabase so the CodeSentra web UI displays live CI evidence."
     }
   ],
   "connections": {
@@ -100,6 +337,125 @@
         [
           {
             "node": "Return actual CI status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return actual CI status": {
+      "main": [
+        [
+          {
+            "node": "If CI completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If CI completed": {
+      "main": [
+        [
+          {
+            "node": "List run artifacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If poll attempts remain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If poll attempts remain": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s for CI",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Wait 30s for CI": {
+      "main": [
+        [
+          {
+            "node": "Read advisor runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List run artifacts": {
+      "main": [
+        [
+          {
+            "node": "Find codesentra-execution artifact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find codesentra-execution artifact": {
+      "main": [
+        [
+          {
+            "node": "If artifact found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If artifact found": {
+      "main": [
+        [
+          {
+            "node": "Download execution zip",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Download execution zip": {
+      "main": [
+        [
+          {
+            "node": "Decompress execution zip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decompress execution zip": {
+      "main": [
+        [
+          {
+            "node": "Parse execution.json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse execution.json": {
+      "main": [
+        [
+          {
+            "node": "Publish CI evidence to CodeSentra",
             "type": "main",
             "index": 0
           }

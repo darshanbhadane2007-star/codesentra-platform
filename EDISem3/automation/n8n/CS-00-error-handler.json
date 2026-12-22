@@ -1,0 +1,75 @@
+{
+  "name": "CodeSentra | CS-00 Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "cs00-error-trigger",
+      "name": "When workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "err-wf",
+              "name": "workflowName",
+              "value": "={{ $('When workflow fails').item.json.workflow?.name ?? 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "err-exec",
+              "name": "executionId",
+              "value": "={{ $('When workflow fails').item.json.execution?.id ?? 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "err-node",
+              "name": "lastNodeExecuted",
+              "value": "={{ $('When workflow fails').item.json.execution?.lastNodeExecuted ?? 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "err-msg",
+              "name": "errorMessage",
+              "value": "={{ $('When workflow fails').item.json.execution?.error?.message ?? 'Unknown execution failure' }}",
+              "type": "string"
+            },
+            {
+              "id": "err-time",
+              "name": "failedAt",
+              "value": "={{ DateTime.now().toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cs00-format-error",
+      "name": "Format failure summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0],
+      "notes": "Captures structured failure metadata. Wire Slack/Email/Webhook notification downstream if desired."
+    }
+  ],
+  "connections": {
+    "When workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Format failure summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

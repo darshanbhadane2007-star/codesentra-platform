@@ -50,5 +50,5 @@ async def upload_archive(
         active_store.upload("archives/"+user["id"]+"/"+archive_name,destination.read_bytes())
     finally:
         destination.unlink(missing_ok=True)
-    return {"path": str(Path(user["id"]) / archive_name), "sizeBytes": total_bytes, "filename": filename}
+    return {"path": (Path(user["id"]) / archive_name).as_posix(), "sizeBytes": total_bytes, "filename": filename}
 

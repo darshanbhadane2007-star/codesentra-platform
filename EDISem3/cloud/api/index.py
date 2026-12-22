@@ -66,7 +66,7 @@ def same_origin(request):
 def start_device(request,response,subject):
     same_origin(request)
     data=provider._http_json("https://github.com/login/device/code",method="POST",
-        form_data={"client_id":os.environ["GITHUB_CLIENT_ID"],"scope":"read:user user:email"})
+        form_data={"client_id":os.environ["GITHUB_CLIENT_ID"],"scope":"read:user user:email repo"})
     if not data.get("device_code") or not data.get("user_code"):
         raise HTTPException(502,"GitHub device authorization is unavailable.")
     nonce=secrets.token_urlsafe(24)

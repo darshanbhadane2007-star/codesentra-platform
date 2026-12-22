@@ -133,7 +133,13 @@ export default function App() {
   })
   // Signed-out visitors start on the cinematic landing page, then pick Log in or Sign up.
   const [authView, setAuthView] = useState<'landing' | AuthMode>(window.location.pathname === '/signup' ? 'sign-up' : ['/login','/workspace'].includes(window.location.pathname) ? 'sign-in' : 'landing')
-  const [activePage, setActivePage] = useState<PageId>('dashboard')
+  const [activePage, setActivePage] = useState<PageId>(() =>
+    typeof window !== 'undefined' &&
+    window.location.search.includes('github_connected=1') &&
+    !window.location.hash.includes('github_auth=')
+      ? 'import-project'
+      : 'dashboard'
+  )
   const [projectError, setProjectError] = useState('')
   const [attempt, retry] = useState(0)
   const [allChangesets, setAllChangesets] = useState<ChangesetAnalysis[]>([])
@@ -147,6 +153,18 @@ export default function App() {
   // Only accept a callback initiated in this tab. Validate before persisting.
   const restoring = useRef(false)
   const authGeneration = useRef(0)
+  useEffect(() => {
+    if (window.location.search.includes('github_connected=1')) {
+      if (!window.location.hash.includes('github_auth=')) {
+        setActivePage('import-project')
+      }
+      const url = new URL(window.location.href)
+      url.searchParams.delete('github_connected')
+      url.searchParams.delete('github_login')
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+    }
+  }, [])
+
   useEffect(() => {
     const token = new URLSearchParams(location.hash.slice(1)).get('github_auth')
     if (!token) return

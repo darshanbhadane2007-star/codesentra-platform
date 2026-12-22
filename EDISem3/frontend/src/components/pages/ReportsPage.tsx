@@ -16,6 +16,7 @@ import type {
 import { REPORT_METRIC_META, buildReportSeries } from '../../data/chartSeries'
 import { PeakChartPanel } from '../charts/PeakChartPanel'
 import { Card, Chip, PrimaryButton, RiskBadge, SecondaryButton, SectionHeader } from '../ui/Primitives'
+import { AutomationStatusCard } from './AutomationStatusCard'
 
 interface ReportsPageProps {
   changeset: ChangesetAnalysis
@@ -411,6 +412,8 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
           </table>
         </div>
       </Card>
+
+      <AutomationStatusCard />
     </div>
   )
 }

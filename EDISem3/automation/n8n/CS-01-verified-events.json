@@ -1,0 +1,176 @@
+{
+  "name": "CodeSentra | CS-01 Verified Events Receiver",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "codesentra-verified-events",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "cs01-webhook-trigger",
+      "name": "Verified Events Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "codesentra-verified-events",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "CodeSentra n8n Header (x-codesentra-token)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst e = raw.body ?? raw;\nconst p = e.payload ?? {};\nconst repo = p.repository ?? {};\nconst sha = /^[a-f0-9]{40}$/;\nif (String(repo.id) !== '1465676546' ||\n    String(repo.full_name).toLowerCase() !== 'darshanbhadane2007-star/ai_code_change_regression') {\n  throw new Error('Repository is outside CodeSentra automation scope');\n}\nif (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(e.deliveryId)) {\n  throw new Error('Invalid deliveryId');\n}\nlet base, target, prNumber = null;\nif (e.eventType === 'push' && ['refs/heads/main','refs/heads/deploy/cloud'].includes(p.ref)) {\n  base = p.before; target = p.after;\n} else if (e.eventType === 'pull_request' && ['opened','reopened','synchronize'].includes(p.action) && ['main','deploy/cloud'].includes(p.pull_request?.base?.ref)) {\n  base = p.pull_request?.base?.sha; target = p.pull_request?.head?.sha; prNumber = p.number;\n  if (!Number.isInteger(Number(prNumber)) || Number(prNumber) <= 0) throw new Error('Invalid PR number');\n} else {\n  throw new Error('Unsupported event');\n}\nif (!sha.test(base) || !sha.test(target) || /^0+$/.test(target)) {\n  throw new Error('Invalid revision');\n}\nreturn [{ json: { deliveryId: e.deliveryId, eventType: e.eventType, payload: p, base, target, prNumber } }];"
+      },
+      "id": "cs01-validate-event",
+      "name": "Validate event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0],
+      "onError": "continueErrorOutput",
+      "notes": "Validates repo ID 1465676546, UUID deliveryId, approved branches (main, deploy/cloud), and 40-char SHAs before dedupe."
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $('Validate event').item.json.deliveryId }}",
+        "options": {}
+      },
+      "id": "cs01-dedupe-delivery",
+      "name": "Deduplicate by deliveryId",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [500, -80],
+      "notes": "Durable cross-execution deduplication keyed by GitHub deliveryId UUID."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'accepted', deliveryId: $('Validate event').item.json.deliveryId, eventType: $('Validate event').item.json.eventType, target: $('Validate event').item.json.target } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "cs01-respond-accepted",
+      "name": "Respond 202 Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, -160],
+      "notes": "Responds immediately after durable dedupe so the Supabase Edge Function (12s timeout) does not retry while CI runs."
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_CS_02_04_WORKFLOW_ID"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "cs01-execute-ci-evidence",
+      "name": "Run CS-02-04 CI Evidence",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1020, -160],
+      "notes": "Dispatches CS-02-04 asynchronously to poll GitHub Actions and read codesentra-execution."
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'duplicate', deliveryId: $('Validate event').item.json.deliveryId } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "cs01-respond-duplicate",
+      "name": "Respond 200 Duplicate",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, 40]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'validation_error', message: $json.error?.message || $json.message || 'Invalid CodeSentra event payload' } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "cs01-respond-invalid",
+      "name": "Respond 400 Invalid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [500, 160]
+    }
+  ],
+  "connections": {
+    "Verified Events Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate event": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate by deliveryId",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400 Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate by deliveryId": {
+      "main": [
+        [
+          {
+            "node": "Respond 202 Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 200 Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond 202 Accepted": {
+      "main": [
+        [
+          {
+            "node": "Run CS-02-04 CI Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

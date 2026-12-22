@@ -43,6 +43,7 @@ def test_input_limits_and_private_routes():
             assert client.get('/api/health',headers={'content-length':value}).status_code==status
         assert client.get('/api/projects').status_code==401
         assert client.get('/api/auth/me').status_code==401
+        assert client.get('/api/automation/status').status_code==401
 
 
 def test_project_lifecycle_and_models():

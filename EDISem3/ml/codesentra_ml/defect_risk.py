@@ -220,28 +220,32 @@ def predict_defect_risk(
 ) -> dict[str, Any]:
     """Predict commit defect risk scores for one or more code changes."""
     resolved = Path(model_path) if model_path else _DEFAULT_RISK_MODEL_PATH
+    probs = None
     if resolved.is_file():
-        import joblib
-        import numpy as np
-        artifact = json.loads(resolved.read_text(encoding="utf-8"))
-        raw = base64.b64decode(artifact["model_b64"])
-        pipe = joblib.load(io.BytesIO(raw))
-        meta = artifact.get("metadata", {})
-        X = np.array(
-            [[float(c.get(col, np.nan)) if c.get(col) is not None else np.nan for col in DEFECT_RISK_FEATURES] for c in commits],
-            dtype=np.float32,
-        )
-        probs = pipe.predict_proba(X)[:, 1]
-        model_used = "random_forest_jit"
-        limitations = meta.get("limitations", [])
-    else:
+        try:
+            import joblib
+            import numpy as np
+            artifact = json.loads(resolved.read_text(encoding="utf-8"))
+            raw = base64.b64decode(artifact["model_b64"])
+            pipe = joblib.load(io.BytesIO(raw))
+            meta = artifact.get("metadata", {})
+            X = np.array(
+                [[float(c.get(col, np.nan)) if c.get(col) is not None else np.nan for col in DEFECT_RISK_FEATURES] for c in commits],
+                dtype=np.float32,
+            )
+            probs = pipe.predict_proba(X)[:, 1]
+            model_used = "random_forest_jit"
+            limitations = meta.get("limitations", [])
+        except ImportError:
+            probs = None
+    if probs is None:
         # Static heuristic fallback based on lines added/deleted
         probs = [
             min(1.0, (float(c.get("la", 0)) + float(c.get("ld", 0))) / 500.0)
             for c in commits
         ]
         model_used = "heuristic"
-        limitations = ["Defect risk model artifact not found; using diff-size heuristic."]
+        limitations = ["Defect risk model dependencies unavailable; using diff-size heuristic."]
 
     results = []
     for c, p in zip(commits, probs):

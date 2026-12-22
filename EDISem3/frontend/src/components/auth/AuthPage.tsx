@@ -252,11 +252,11 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 }
                 catch (err) { setErrorMessage(err instanceof Error ? err.message : 'GitHub could not connect. Try Google or email.'); setIsLoading(false) }
               }}
-              className="flex items-center gap-2 justify-center h-10 w-full max-w-[400px] rounded border border-zinc-600 bg-zinc-900 text-sm text-white cursor-pointer disabled:cursor-default disabled:text-zinc-400">
+              className="flex items-center gap-2.5 justify-center h-10 w-full max-w-[400px] rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] hover:bg-[#141414] hover:border-[#454545] text-[13.5px] font-medium text-[#EDEDED] transition-colors cursor-pointer disabled:cursor-default disabled:opacity-60">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
-              Continue with GitHub {githubReady===false && <span className="text-xs">· Unavailable</span>}
+              Continue with GitHub {githubReady===false && <span className="text-xs text-[#878787]">· Unavailable</span>}
             </button>
-            <div className="w-full flex justify-center text-sm text-zinc-400" ref={googleButton} />
+            <div className="w-full min-h-[44px] flex items-center justify-center text-sm text-[#878787]" ref={googleButton} />
             {googleFailed && <div role="status" className="text-sm text-center">
               Google could not load. <button type="button" className="underline text-white"
                 onClick={() => retryProviders(v => v + 1)}>Retry Google</button>
@@ -332,6 +332,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
                 <input
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
@@ -351,6 +352,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
@@ -359,6 +361,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-[#878787] hover:text-[#EDEDED] transition-colors cursor-pointer"
                 >
@@ -399,7 +402,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#EDEDED] hover:bg-white active:bg-[#D4D4D4] py-2 px-4 text-button-14 font-medium text-black border border-[#EDEDED] transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#EDEDED] hover:bg-white active:bg-[#D4D4D4] py-2.5 px-4 text-[14px] font-medium text-black border border-[#EDEDED] transition-colors cursor-pointer disabled:opacity-60"
             >
               {isLoading ? (
                 <>
