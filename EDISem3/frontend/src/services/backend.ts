@@ -41,7 +41,11 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     }
     const payload = await response.json().catch(() => null)
     const detail = payload?.detail
-    const message = typeof detail === 'string' ? detail : `Backend request failed (${response.status}).`
+    const message = typeof detail === 'string'
+      ? detail
+      : response.status === 413
+        ? 'Archive is too large for direct cloud upload (3 MB max). Use GitHub Connect or Public GitHub URL for larger repositories.'
+        : `Backend request failed (${response.status}).`
     throw new ApiError(message, response.status)
   }
   if (response.status === 204) return undefined as T

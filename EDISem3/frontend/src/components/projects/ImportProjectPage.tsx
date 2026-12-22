@@ -358,9 +358,9 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
     if (!hasValidExt) {
       return `Invalid file format (${file.name}). Please provide a .zip or .tar.gz archive.`
     }
-    const maxBytes = 100 * 1024 * 1024 // 100MB
+    const maxBytes = 3 * 1000 * 1000 // Matches cloud MAX_ARCHIVE_BYTES (Vercel 4.5 MB limit)
     if (file.size > maxBytes) {
-      return `File too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Limit is 100 MB.`
+      return `File too large (${(file.size / (1024 * 1024)).toFixed(2)} MB). Cloud archive uploads are limited to 3 MB due to Vercel serverless limits — use "GitHub Connect" or "Public GitHub URL" to analyze full repositories like this one.`
     }
     return null
   }
@@ -1220,9 +1220,20 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               </div>
 
               {uploadError && (
-                <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3.5 text-[13px] text-[#DC5555] flex items-center gap-2.5">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{uploadError}</span>
+                <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3.5 text-[13px] text-[#DC5555] flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{uploadError}</span>
+                  </div>
+                  {uploadError.includes('3 MB') && (
+                    <button
+                      type="button"
+                      onClick={() => { setUploadError(null); setActiveTab('github_url') }}
+                      className="rounded-md border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 shrink-0"
+                    >
+                      Use GitHub URL →
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -1359,7 +1370,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#2E2E2E] pt-4">
                 <div className="flex items-center gap-2 text-[12px] text-[#878787]">
                   <Info className="h-4 w-4" />
-                  <span>Archives are stored privately under your account and are not extracted.</span>
+                  <span>Archives are stored privately under your account and are not extracted (3 MB max on cloud).</span>
                 </div>
 
                 <div className="flex items-center gap-3">
