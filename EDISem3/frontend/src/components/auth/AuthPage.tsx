@@ -173,7 +173,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           callback: ({ credential }: { credential: string }) => googleLogin.current(credential),
         })
         el.replaceChildren()
-        id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'continue_with',
+        id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'continue_with', locale: 'en',
           width: Math.min(400, el.clientWidth) })
       } catch { failed() }
     }
@@ -188,7 +188,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
       timer = window.setTimeout(failed, 12000)
       if (!script.isConnected) {
         script.id = 'google-identity'
-        script.src = 'https://accounts.google.com/gsi/client'
+        script.src = 'https://accounts.google.com/gsi/client?hl=en'
         script.async = true
         document.head.appendChild(script)
       }
