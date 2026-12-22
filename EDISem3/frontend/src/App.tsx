@@ -215,7 +215,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (authView === 'sign-in' && !session && !new URLSearchParams(location.search).has('github_error')) {
+    if (window.location.pathname === '/workspace' && !session && !new URLSearchParams(location.search).has('github_error')) {
       void resumeLogin()
     }
     const sync = (event: StorageEvent) => {

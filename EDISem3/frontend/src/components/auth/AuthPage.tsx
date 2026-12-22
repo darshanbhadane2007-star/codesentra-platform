@@ -173,8 +173,16 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           callback: ({ credential }: { credential: string }) => googleLogin.current(credential),
         })
         el.replaceChildren()
-        id.renderButton(el, { theme: 'filled_black', size: 'large', text: 'continue_with', locale: 'en',
-          width: Math.min(400, el.clientWidth) })
+        id.renderButton(el, {
+          theme: 'outline',
+          size: 'large',
+          type: 'standard',
+          shape: 'rectangular',
+          text: 'continue_with',
+          logo_alignment: 'left',
+          locale: 'en',
+          width: Math.max(240, Math.min(356, el.clientWidth || 356)),
+        })
       } catch { failed() }
     }
     function load() {
@@ -256,7 +264,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
               Continue with GitHub {githubReady===false && <span className="text-xs">· Unavailable</span>}
             </button>
-            <div className="w-full flex justify-center text-sm text-zinc-400" ref={googleButton} />
+            <div className="w-full max-w-[356px] min-h-[44px] flex items-center justify-center overflow-hidden rounded-[6px] text-sm text-[#878787]" ref={googleButton} />
             {googleFailed && <div role="status" className="text-sm text-center">
               Google could not load. <button type="button" className="underline text-white"
                 onClick={() => retryProviders(v => v + 1)}>Retry Google</button>
