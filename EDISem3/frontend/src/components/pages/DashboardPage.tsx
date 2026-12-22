@@ -6,6 +6,14 @@ import {
   GitPullRequest, RefreshCw, ShieldAlert, Star, Workflow,
 } from 'lucide-react'
 import type { ChangesetAnalysis, PageId, RegressionTestCase } from '../../types/analysis'
+import type { GitHubRepository, ProjectRecord } from '../../types/project'
+import {
+  analyzeGitHubRepository,
+  fetchBackendGitHubRepos,
+  getGitHubOAuthStatus,
+  startGitHubOAuth,
+} from '../../services/githubService'
+import { saveProjectRecord } from '../../services/backendStore'
 import {
   browseRepository, loadRepositorySummary, repositoryCoordinates,
   type RepositoryContent, type RepositoryEntry, type RepositorySummary,
@@ -19,6 +27,7 @@ interface Props {
   onSelectChangeset: (id: string) => void
   onNavigate: (page: PageId) => void
   onRunSelectedTests: () => void
+  onProjectImported?: (project: ProjectRecord) => void
   query: string
 }
 
@@ -61,7 +70,7 @@ export function DashboardPage(props:Props) {
   return <RepositoryWorkspace key={props.changeset.id} {...props}/>
 }
 
-function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSelectChangeset, onNavigate, query }:Props) {
+function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSelectChangeset, onNavigate, onProjectImported, query }:Props) {
   const repo = useMemo(()=>repositoryCoordinates(c.repositoryUrl),[c.repositoryUrl])
   const ref = String(c.analysis?.resolvedTarget || c.branch || 'HEAD')
   const [path,setPath] = useState('')
@@ -74,6 +83,70 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
   const [retry,setRetry] = useState(0)
   const demo = c.id.startsWith('pr-')
   const empty = c.id==='empty-workspace'
+
+  const [ghConnected, setGhConnected] = useState(false)
+  const [ghLogin, setGhLogin] = useState<string | null>(null)
+  const [ghRepos, setGhRepos] = useState<GitHubRepository[]>([])
+  const [ghLoading, setGhLoading] = useState(empty)
+  const [ghError, setGhError] = useState('')
+  const [ghFilter, setGhFilter] = useState('')
+  const [openingRepoId, setOpeningRepoId] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!empty) return
+    let alive = true
+    setGhLoading(true)
+    setGhError('')
+    getGitHubOAuthStatus()
+      .then(async (st) => {
+        if (!alive) return
+        setGhConnected(st.connected)
+        setGhLogin(st.login ?? null)
+        if (st.connected) {
+          const list = await fetchBackendGitHubRepos()
+          if (alive) setGhRepos(list)
+        }
+      })
+      .catch((err) => {
+        if (alive) setGhError(err instanceof Error ? err.message : 'Could not load GitHub repositories.')
+      })
+      .finally(() => {
+        if (alive) setGhLoading(false)
+      })
+    return () => { alive = false }
+  }, [empty, retry])
+
+  async function openGitHubRepo(item: GitHubRepository) {
+    setOpeningRepoId(item.id)
+    setGhError('')
+    try {
+      const branch = item.defaultBranch || 'main'
+      const analysis = await analyzeGitHubRepository(item.owner.login, item.name, branch, branch)
+      const saved = await saveProjectRecord({
+        userId: c.author || 'github-user',
+        name: item.name,
+        description: item.description || `GitHub repository ${item.fullName}`,
+        sourceType: 'github_oauth',
+        repoUrl: item.htmlUrl,
+        defaultBranch: branch,
+        baseRef: branch,
+        targetRef: branch,
+        language: item.language || 'Unknown',
+        status: 'ready',
+        filesCount: analysis.changedFilesCount,
+        metadata: { analysis },
+      })
+      if (saved.success && saved.data && onProjectImported) {
+        onProjectImported(saved.data)
+      } else if (!saved.success) {
+        setGhError(saved.error || 'Could not save repository.')
+      }
+    } catch (err) {
+      setGhError(err instanceof Error ? err.message : 'Failed to open repository.')
+    } finally {
+      setOpeningRepoId(null)
+    }
+  }
 
   useEffect(()=>{
     if(!repo) return
@@ -127,18 +200,138 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
     setPath(next);setRemote(null);if(repo)setLoading(true)
   }
 
-  if(empty) return <div className="cs-repository">
-    <section className="cs-repo-title">
-      <div className="cs-repo-heading"><FolderGit2 size={27}/><div><span>Workspace</span><h1>Repositories</h1></div></div>
-      <button className="cs-button cs-primary" onClick={()=>onNavigate('import-project')}>Import project <ArrowRight size={16}/></button>
-    </section>
-    <section className="cs-empty">
-      <div className="cs-empty-icon"><FolderGit2 size={31}/></div>
-      <h2>Start with a repository</h2>
-      <p>Import a GitHub repository or upload project archives to compare changes and select regression tests.</p>
-      <button className="cs-button cs-primary" onClick={()=>onNavigate('import-project')}><Code2 size={18}/> Choose a source <ArrowRight size={16}/></button>
-    </section>
-  </div>
+  if (empty) {
+    const term = (ghFilter || query).trim().toLowerCase()
+    const visibleRepos = ghRepos.filter(
+      (r) =>
+        r.fullName.toLowerCase().includes(term) ||
+        (r.language || '').toLowerCase().includes(term) ||
+        (r.description || '').toLowerCase().includes(term)
+    )
+    return (
+      <div className="cs-repository">
+        <section className="cs-repo-title">
+          <div className="cs-repo-heading">
+            <div className="cs-repo-symbol"><FolderGit2 size={24} /></div>
+            <div>
+              <h1>{ghLogin ? `${ghLogin} · Repositories` : 'Repositories'}</h1>
+              {ghConnected && <span className="cs-tag">GitHub Connected</span>}
+            </div>
+          </div>
+          <div className="cs-title-actions">
+            {ghConnected && (
+              <button className="cs-button" onClick={() => setRetry((n) => n + 1)} disabled={ghLoading}>
+                <RefreshCw size={15} className={ghLoading ? 'cs-spin' : ''} /> Refresh
+              </button>
+            )}
+            <button className="cs-button cs-primary" onClick={() => onNavigate('import-project')}>
+              Import project <ArrowRight size={16} />
+            </button>
+          </div>
+        </section>
+
+        <div className="cs-repo-grid">
+          <div className="cs-repo-main">
+            <div className="cs-repo-toolbar">
+              <div className="cs-revision">
+                <FolderGit2 size={16} />
+                <span>{ghConnected ? `${visibleRepos.length} repositories` : 'No repository selected'}</span>
+              </div>
+              <input
+                type="search"
+                value={ghFilter}
+                onChange={(e) => setGhFilter(e.target.value)}
+                placeholder="Find a repository..."
+                aria-label="Find a repository"
+                className="cs-global-search"
+                style={{ flex: 1, maxWidth: '340px' }}
+              />
+              <span className="cs-header-spacer" />
+              {!ghConnected && (
+                <button className="cs-button cs-primary" onClick={() => void startGitHubOAuth().catch((e) => setGhError(e instanceof Error ? e.message : 'GitHub connect failed.'))}>
+                  Connect GitHub
+                </button>
+              )}
+            </div>
+
+            {ghError && (
+              <div role="alert" className="cs-alert">
+                <strong>Repository load notice.</strong> {ghError}
+              </div>
+            )}
+
+            <section className="cs-panel cs-files">
+              <header className="cs-panel-header">
+                <div><Code2 size={18} /><strong>{ghConnected ? 'Your GitHub Repositories' : 'Get started with a repository'}</strong></div>
+                {ghLogin && <code>@{ghLogin}</code>}
+              </header>
+              {ghLoading ? (
+                <div className="cs-list-empty" role="status">Loading your GitHub repositories…</div>
+              ) : !ghConnected ? (
+                <div className="cs-empty" style={{ margin: '16px' }}>
+                  <div className="cs-empty-icon"><FolderGit2 size={31} /></div>
+                  <h2>Connect GitHub or import a repository</h2>
+                  <p>Authorize your GitHub account to browse your repositories directly here, or import a public URL or ZIP archive.</p>
+                  <button className="cs-button cs-primary" onClick={() => onNavigate('import-project')}>
+                    <Code2 size={18} /> Choose a source <ArrowRight size={16} />
+                  </button>
+                </div>
+              ) : visibleRepos.length === 0 ? (
+                <div className="cs-list-empty">
+                  {term ? `No repositories match "${term}".` : 'No accessible repositories returned for this GitHub account.'}
+                </div>
+              ) : (
+                visibleRepos.map((item) => (
+                  <div key={item.id} className="cs-file-row" style={{ cursor: 'default' }}>
+                    <span>
+                      <FolderGit2 size={16} className="cs-folder-icon" />
+                      <span title={item.fullName}>{item.fullName}</span>
+                      <span className="cs-tag" style={{ marginLeft: '6px' }}>{item.private ? 'Private' : 'Public'}</span>
+                    </span>
+                    <span>{item.language || '—'} · ★ {item.stargazersCount}</span>
+                    <span>
+                      <button
+                        className="cs-button cs-primary"
+                        disabled={openingRepoId !== null}
+                        onClick={() => void openGitHubRepo(item)}
+                      >
+                        {openingRepoId === item.id ? 'Opening…' : 'Open'}
+                      </button>
+                    </span>
+                  </div>
+                ))
+              )}
+              <footer className="cs-panel-footer">
+                {ghConnected ? `${visibleRepos.length} of ${ghRepos.length} repositories` : 'Ready to import'}
+                <span>CodeSentra Workspace</span>
+              </footer>
+            </section>
+          </div>
+
+          <aside className="cs-repo-aside">
+            <section className="cs-panel cs-about">
+              <h2>GitHub Account</h2>
+              <p>
+                {ghConnected
+                  ? `Signed in and connected as @${ghLogin}. Select any repository to open its GitHub file browser and run ML regression test selection.`
+                  : 'Connect your GitHub account or paste any public repository URL to start analyzing changes.'}
+              </p>
+              <button className="cs-button" onClick={() => onNavigate('import-project')}>
+                Open Import Wizard <ArrowRight size={14} />
+              </button>
+            </section>
+            <section className="cs-panel cs-about">
+              <h2>CI &amp; Automation</h2>
+              <p>Track live n8n webhook deliveries and GitHub Actions test execution evidence.</p>
+              <button className="cs-button" onClick={() => onNavigate('reports')}>
+                View Reports &amp; CI <ArrowRight size={14} />
+              </button>
+            </section>
+          </aside>
+        </div>
+      </div>
+    )
+  }
 
   return <div className="cs-repository">
     <section className="cs-repo-title">

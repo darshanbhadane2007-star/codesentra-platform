@@ -480,6 +480,7 @@ export default function App() {
           selectedTests={selectedTests}
           onSelectChangeset={handleSelectChangeset}
           onNavigate={setActivePage}
+          onProjectImported={handleProjectImported}
           onRunSelectedTests={handleRunSelectedTests}
         />
       )}
