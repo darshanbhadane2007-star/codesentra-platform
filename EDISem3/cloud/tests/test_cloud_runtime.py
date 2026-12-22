@@ -72,3 +72,27 @@ def test_project_lifecycle_and_models():
             assert "forest" in r.json()["model_used"]
         assert client.delete(url, headers=owner).status_code == 204
         assert client.get("/api/projects", headers=owner).json() == []
+
+
+def test_device_flow_token_available_without_client_secret(monkeypatch):
+    from app.services import github_oauth
+    from app.core.config import settings
+    with TestClient(app) as client:
+        import secrets
+        r = client.post("/api/auth/signup", json={
+            "name": "GH User",
+            "email": secrets.token_hex(8) + "@example.org",
+            "password": secrets.token_hex(14) + "Aa1!",
+        })
+        assert r.status_code == 201
+        token = r.json()["accessToken"]
+        me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).json()
+        monkeypatch.setattr(settings, "github_client_secret", "")
+        monkeypatch.setattr(github_oauth, "_http_json", lambda url, **kw: {
+            "id": 999999, "login": "gh-device-user", "avatar_url": "", "name": "GH User"
+        })
+        _, redirect = github_oauth.finish_authorization("connect:" + me["id"], {"access_token": "gho_test123", "scope": "read:user user:email repo"})
+        assert "github_connected=1" in redirect
+        assert github_oauth._get_user_token(me["id"]) == "gho_test123"
+        status = client.get("/api/github/status", headers={"Authorization": f"Bearer {token}"}).json()
+        assert status["connected"] is True and status["login"] == "gh-device-user"

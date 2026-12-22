@@ -286,7 +286,7 @@ def disconnect_github(user_id: str) -> None:
 
 
 def _get_user_token(user_id: str) -> str | None:
-    if not oauth_enabled():
+    if not settings.github_client_id:
         return None
     with get_connection() as connection:
         row = connection.execute(
@@ -299,10 +299,17 @@ def list_user_repos(user_id: str) -> list[dict[str, Any]]:
     token = _get_user_token(user_id)
     if not token:
         raise HTTPException(status_code=409, detail="Connect your GitHub account first.")
-    repos = _http_json(
-        f"{GITHUB_API_URL}/user/repos?sort=updated&per_page=100&affiliation=owner,collaborator,organization_member",
-        token=token,
-    )
+    repos: list[dict[str, Any]] = []
+    for page in (1, 2):
+        batch = _http_json(
+            f"{GITHUB_API_URL}/user/repos?sort=updated&per_page=100&page={page}&affiliation=owner,collaborator,organization_member",
+            token=token,
+        )
+        if not isinstance(batch, list) or not batch:
+            break
+        repos.extend(batch)
+        if len(batch) < 100:
+            break
     return [
         {
             "id": r["id"],
