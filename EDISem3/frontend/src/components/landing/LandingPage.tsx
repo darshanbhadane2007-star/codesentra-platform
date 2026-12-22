@@ -92,7 +92,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
 
         {/* Hero Center Content: Name of Site + 1 Simple Line */}
         <div id="overview" className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 text-center">
-          <h1 className="text-[54px] sm:text-[76px] lg:text-[92px] font-semibold text-white tracking-tight leading-[1.05] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+          <h1 className="text-[54px] sm:text-[76px] lg:text-[92px] font-extrabold text-[#050505] tracking-tight leading-[1.05] drop-shadow-[0_2px_20px_rgba(255,255,255,0.45)]">
             CodeSentra AI
           </h1>
 

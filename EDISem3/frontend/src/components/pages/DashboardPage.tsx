@@ -309,17 +309,19 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
           </div>
 
           <aside className="cs-repo-aside">
+            <BorderBeam className="cs-comparison-beam" size="md" colorVariant="sunset" duration={12} brightness={0.35} glowSize={0.75} borderRadius={14}>
             <section className="cs-panel cs-about">
               <h2>GitHub Account</h2>
               <p>
                 {ghConnected
-                  ? `Signed in and connected as @${ghLogin}. Select any repository to open its GitHub file browser and run ML regression test selection.`
+                  ? `Signed in and connected as @${ghLogin}. Select any repository to open its workspace and run ML regression test selection.`
                   : 'Connect your GitHub account or paste any public repository URL to start analyzing changes.'}
               </p>
               <button className="cs-button" onClick={() => onNavigate('import-project')}>
                 Open Import Wizard <ArrowRight size={14} />
               </button>
             </section>
+            </BorderBeam>
             <section className="cs-panel cs-about">
               <h2>CI &amp; Automation</h2>
               <p>Track live n8n webhook deliveries and GitHub Actions test execution evidence.</p>
