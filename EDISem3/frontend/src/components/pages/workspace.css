@@ -21,7 +21,6 @@
 .workspace :is(button,a,select,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .workspace button:not(:disabled){cursor:pointer}
 .workspace button:disabled{opacity:.5;cursor:not-allowed}
-.workspace [class*="text-[#0071F6]"]{color:var(--accent)}
 .workspace [class*="text-[#878787]"]{color:var(--dim)}
 .cs-header {position:sticky;top:0;z-index:40;background:rgba(9,9,11,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--edge);padding:0 16px}
 .cs-header-main {max-width:1280px;margin:0 auto;display:flex;gap:20px;align-items:center;height:62px;min-width:0}

@@ -109,7 +109,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
             className="flex flex-col items-center gap-1.5 font-mono text-[11px] text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
           >
             <span className="tracking-widest uppercase text-[10px]">EXPLORE PLATFORM</span>
-            <ChevronDown className="h-4 w-4 text-white/80 animate-bounce" />
+            <ChevronDown className="h-4 w-4 text-white/80" />
           </button>
         </div>
       </section>
@@ -322,7 +322,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </p>
             </div>
 
-            <div className="lg:col-span-7 rounded-[8px] border border-[#292929] bg-[#111111] p-5 shadow-2xl">
+            <div className="lg:col-span-7 rounded-[8px] border border-[#292929] bg-[#111111] p-5">
               <div className="flex items-center justify-between border-b border-[#292929] pb-3 text-[12px] font-mono text-[#A1A1AA]">
                 <div className="flex items-center gap-2">
                   <FileCode2 className="h-4 w-4 text-[#FAFAFA]" />
@@ -350,7 +350,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
 
           {/* EDITORIAL 2: Dependency Impact Graph (UI Left, Text Right) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-7 order-2 lg:order-1 rounded-[8px] border border-[#292929] bg-[#111111] p-5 shadow-2xl">
+            <div className="lg:col-span-7 order-2 lg:order-1 rounded-[8px] border border-[#292929] bg-[#111111] p-5">
               <div className="flex items-center justify-between border-b border-[#292929] pb-3 text-[12px] font-mono text-[#A1A1AA]">
                 <span className="text-[#FAFAFA]">Component Call Trace</span>
                 <span>Active Changeset Topology</span>
@@ -406,7 +406,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </p>
             </div>
 
-            <div className="lg:col-span-7 rounded-[8px] border border-[#292929] bg-[#111111] p-5 shadow-2xl">
+            <div className="lg:col-span-7 rounded-[8px] border border-[#292929] bg-[#111111] p-5">
               <div className="flex items-center justify-between border-b border-[#292929] pb-3 text-[12px] font-mono text-[#A1A1AA]">
                 <span className="text-[#FAFAFA]">Selected Regression Tests</span>
                 <span>Threshold: 72%</span>

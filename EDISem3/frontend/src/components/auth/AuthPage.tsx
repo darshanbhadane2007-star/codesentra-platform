@@ -223,7 +223,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
       {/* Main Architectural Login Card (Hirael Login 01 Structure) */}
       <div className="w-full max-w-[460px] mx-auto px-6 py-10 my-auto">
-        <div className="rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-8 shadow-2xl space-y-6">
+        <div className="rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-8 space-y-6">
           {/* Header & Typography (Strictly Roboto) */}
           <div className="space-y-2 text-center">
             <img src="/mark.svg" alt="" width="56" height="56" className="mx-auto mb-4 rounded-xl" />

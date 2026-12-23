@@ -135,7 +135,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
     switch (source) {
       case 'github_oauth':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(0,113,246,0.3)] bg-[rgba(0,113,246,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[#0071F6]">
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#30363D] bg-[#161B22] px-2 py-0.5 text-label-12-mono font-medium text-[#EDEDED]">
             <GithubIcon className="h-3 w-3" />
             GitHub App
           </span>
@@ -178,8 +178,8 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
       case 'parsing':
       case 'pending':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(0,113,246,0.3)] bg-[rgba(0,113,246,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[#0071F6]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0071F6] animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#30363D] bg-[#161B22] px-2 py-0.5 text-label-12-mono font-medium text-[#EDEDED]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#EDEDED]" />
             Processing
           </span>
         )
