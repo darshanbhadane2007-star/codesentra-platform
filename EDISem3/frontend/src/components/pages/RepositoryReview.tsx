@@ -141,7 +141,7 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
         <p>The saved test plan and risk still refer to {c.commitSha}.</p>
         {Array.from(patches).map(([path,patch])=><details key={path}><summary>{path}</summary><pre className="cs-code-preview">{patch||'Patch unavailable'}</pre></details>)}</section>}
       {!revision && files.map(f=><details key={f.id}><summary className="entry" style={{cursor:'pointer'}}><code>{f.path}</code><span>{f.status} · +{f.additions} −{f.deletions}</span></summary>
-        <pre className="cs-code-preview">{patches?.get(f.path)?.split('\n').map((line,i)=><div key={i} style={{color:line.startsWith('+')?'#79c0ff':line.startsWith('-')?'#ffa198':line.startsWith('@@')?'#d2a8ff':'inherit'}}>{line}</div>)??(patches?'No patch returned. Check the upstream diff for binary or omitted content.':'Load the inline diff above.')}</pre></details>)}
+        <pre className="cs-code-preview">{patches?.get(f.path)?.split('\n').map((line,i)=><div key={i} style={{color:line.startsWith('+')?'#22c55e':line.startsWith('-')?'#f87171':line.startsWith('@@')?'#fbbf24':'inherit'}}>{line}</div>)??(patches?'No patch returned. Check the upstream diff for binary or omitted content.':'Load the inline diff above.')}</pre></details>)}
       {!files.length && <p>{query?'No matching paths.':'No file changes.'}</p>}
     </>}
     {(page==='ai-risk'||page==='reports') && <>

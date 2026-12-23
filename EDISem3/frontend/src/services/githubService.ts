@@ -276,8 +276,8 @@ async function authorizeGitHub(connect:boolean) {
   const auth=await apiRequest<{nonce:string,code:string,interval:number,expires:number}>(
     '/auth/github/device/'+(connect?'connect':'start'),{method:'POST'})
   const modal=document.createElement('dialog')
-  modal.style.cssText='margin:auto;background:#0d1117;color:#f0f6fc;padding:24px;border:1px solid #3d444d;border-radius:12px;width:min(400px,92vw);font:15px/1.6 system-ui'
-  modal.innerHTML='<h2 style="font-size:20px;font-weight:600">Authorize with GitHub</h2><p>Enter this one-time code on GitHub. Keep this tab open and return after approval.</p><strong style="display:block;font:24px monospace;letter-spacing:2px;margin:18px 0"></strong><a href="https://github.com/login/device" target="_blank" rel="noopener noreferrer" style="color:#58a6ff;text-decoration:underline">Open GitHub ↗</a><button style="float:right">Cancel</button><p role="status" style="margin-top:18px;color:#9198a1">Waiting for approval…</p>'
+  modal.style.cssText='margin:auto;background:#0e0e11;color:#f4f4f5;padding:24px;border:1px solid #24242b;border-radius:14px;width:min(400px,92vw);font:15px/1.6 "Mona Sans",system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.7)'
+  modal.innerHTML='<h2 style="font-size:20px;font-weight:650;margin:0 0 8px">Authorize with GitHub</h2><p style="color:#a1a1aa;margin:0">Enter this one-time code on GitHub. Keep this tab open and return after approval.</p><strong style="display:block;font:24px ui-monospace,monospace;letter-spacing:2px;margin:18px 0;color:#fbbf24"></strong><a href="https://github.com/login/device" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;text-decoration:underline">Open GitHub ↗</a><button style="float:right;background:#16161b;color:#f4f4f5;border:1px solid #24242b;border-radius:8px;padding:4px 12px;cursor:pointer">Cancel</button><p role="status" style="margin-top:18px;color:#8e8e98">Waiting for approval…</p>'
   modal.querySelector('strong')!.textContent=auth.code
   modal.querySelector('button')!.onclick=()=>modal.close()
   document.body.append(modal)
