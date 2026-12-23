@@ -11,7 +11,7 @@ export function Chip({
   className?: string
 }) {
   const styles = {
-    sage: 'bg-[rgba(0,113,246,0.1)] text-[#0071F6] border border-[rgba(0,113,246,0.25)]',
+    sage: 'bg-[#161B22] text-[#EDEDED] border border-[#30363D]',
     neutral: 'bg-[#111111] text-[#A0A0A0] border border-[#2E2E2E]',
     error: 'bg-[rgba(229,72,77,0.1)] text-[#E5484D] border border-[rgba(229,72,77,0.25)]',
     success: 'bg-[rgba(34,160,107,0.1)] text-[#22A06B] border border-[rgba(34,160,107,0.25)]',
@@ -152,8 +152,8 @@ const RISK_CONFIG: Record<RiskLevel, { label: string; cls: string; dot: string }
   },
   medium: {
     label: 'MEDIUM',
-    cls: 'bg-[rgba(0,113,246,0.1)] text-[#0071F6] border-[#0071F6]/30',
-    dot: 'bg-[#0071F6]',
+    cls: 'bg-[#161B22] text-[#D4D4D4] border-[#30363D]',
+    dot: 'bg-[#A0A0A0]',
   },
   low: {
     label: 'LOW',
@@ -185,14 +185,14 @@ export function TestStatusBadge({
     failed: 'bg-[rgba(229,72,77,0.1)] text-[#E5484D] border-[#E5484D]/30',
     flaky: 'bg-[rgba(245,166,35,0.1)] text-[#F5A623] border-[#F5A623]/30',
     skipped: 'bg-[#111111] text-[#878787] border-[#2E2E2E]',
-    running: 'bg-[rgba(0,113,246,0.1)] text-[#0071F6] border-[#0071F6]/40',
+    running: 'bg-[#161B22] text-[#EDEDED] border-[#454545]',
   }
   const dot = {
     passed: 'bg-[#22A06B]',
     failed: 'bg-[#E5484D]',
     flaky: 'bg-[#F5A623]',
     skipped: 'bg-[#454545]',
-    running: 'bg-[#0071F6] animate-pulse',
+    running: 'bg-[#EDEDED]',
   }
   return (
     <span
@@ -223,7 +223,7 @@ export function SectionHeader({
         <Chip>{kicker}</Chip>
         <h1 className="text-heading-32 font-semibold text-[#EDEDED] tracking-[-0.03em]">
           {title}{' '}
-          {highlight && <span className="text-[#0071F6]">{highlight}</span>}
+          {highlight && <span className="text-[#A0A0A0]">{highlight}</span>}
         </h1>
         {description && (
           <p className="text-copy-14 text-[#878787] font-normal leading-normal">{description}</p>

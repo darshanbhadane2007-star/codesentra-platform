@@ -6,7 +6,6 @@ from app.api.dependencies import CurrentUser
 from app.schemas.projects import LocalGitAnalysisRequest, LocalGitProjectCreate, ProjectRead
 from app.services.local_git import LocalGitService
 
-
 router = APIRouter()
 service = LocalGitService()
 

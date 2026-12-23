@@ -1,22 +1,41 @@
+# Node / Frontend
 node_modules/
 dist/
 build/
 .cache/
-.env*
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
+
+# Python / ML / Backend
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+*.sqlite
+*.sqlite3
+
+# Environment & Secrets
+.env*
+!.env.example
+
+# Logs & Temp
 *-debug.log*
 logs/
 *.log
 .claude-replay.*
 .tmp-*
-/.figma/design-context/
 
-# Platform-managed agentplat state, not project source. In the
-# client-initiated single-repo workspace layout (make's `Path: "."` spec) the
-# repo root IS the workspace root, so these land inside this repo rather than
-# beside it.
+# IDE / Design / Deploy
+/.figma/design-context/
 /.plugins/
 /.opencode-skills/
 .vercel
+.DS_Store
+Thumbs.db

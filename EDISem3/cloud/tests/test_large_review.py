@@ -1,5 +1,6 @@
 """Regression fixture for the staged cloud app. No GitHub or model downloads."""
 from unittest.mock import patch
+
 from app.services import github_oauth as gh
 
 

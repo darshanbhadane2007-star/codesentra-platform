@@ -1,8 +1,8 @@
 """Prioritize selected tests inside the ephemeral CI container, then measure misses."""
 import json
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 from time import monotonic
 
 PREFIX = 'EDISem3/backend/'

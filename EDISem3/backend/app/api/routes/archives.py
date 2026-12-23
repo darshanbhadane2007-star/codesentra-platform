@@ -7,7 +7,6 @@ from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from app.api.dependencies import CurrentUser
 from app.core.config import settings
 
-
 router = APIRouter()
 ALLOWED_SUFFIXES = (".zip", ".tar.gz", ".tgz")
 CHUNK_SIZE = 1024 * 1024

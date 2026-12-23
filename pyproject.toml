@@ -1,0 +1,36 @@
+[project]
+name = "codesentra-ai"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [
+    ".venv",
+    "EDISem3/backend/.venv",
+    "EDISem3/ml/data/external",
+    "EDISem3/frontend/node_modules",
+    "EDISem3/frontend/dist",
+    "**/__pycache__",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM", "RUF"]
+ignore = [
+    "E501",  # line length handled conservatively; avoid churn in long SQL/prompt strings
+    "B008",  # FastAPI Depends() in default arguments is idiomatic
+    "C408",  # allow dict() keyword style where already used
+    "SIM102",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"EDISem3/cloud/tests/*" = ["S101"]
+"EDISem3/backend/tests/*" = ["S101"]
+"EDISem3/ml/tests/*" = ["S101"]
+"EDISem3/cloud/export_models.py" = ["E401"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"

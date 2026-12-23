@@ -6,7 +6,7 @@ import math
 import os
 import re
 import subprocess
-from pathlib import PurePosixPath, Path
+from pathlib import Path, PurePosixPath
 
 
 def git(*args):

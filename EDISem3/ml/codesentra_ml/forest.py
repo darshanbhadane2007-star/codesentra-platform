@@ -14,7 +14,6 @@ import math
 import random
 from typing import Any
 
-
 # ---------------------------------------------------------------------------
 # Decision tree
 # ---------------------------------------------------------------------------
@@ -24,20 +23,20 @@ class _Node:
     """A single node in a decision tree."""
 
     __slots__ = (
-        "feature_index",
-        "threshold",
-        "left",
-        "right",
-        "is_leaf",
-        "prediction",
         "class_counts",
+        "feature_index",
+        "is_leaf",
+        "left",
+        "prediction",
+        "right",
+        "threshold",
     )
 
     def __init__(self) -> None:
         self.feature_index: int = -1
         self.threshold: float = 0.0
-        self.left: "_Node | None" = None
-        self.right: "_Node | None" = None
+        self.left: _Node | None = None
+        self.right: _Node | None = None
         self.is_leaf: bool = False
         self.prediction: int = 0
         self.class_counts: dict[int, int] = {}
@@ -189,7 +188,7 @@ class RandomForest:
     # Fit
     # ------------------------------------------------------------------
 
-    def fit(self, X: list[list[float]], y: list[int]) -> "RandomForest":
+    def fit(self, X: list[list[float]], y: list[int]) -> RandomForest:
         """Train the forest.  Modifies self in place and returns self."""
         if not X:
             raise ValueError("X must not be empty.")
@@ -303,7 +302,7 @@ class RandomForest:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "RandomForest":
+    def from_dict(cls, data: dict[str, Any]) -> RandomForest:
         """Reconstruct a forest from a serialised dict."""
         rf = cls(
             n_estimators=data["n_estimators"],

@@ -35,7 +35,6 @@ if str(_ML_ROOT) not in sys.path:
 from codesentra_ml.defect_risk import predict_defect_risk  # noqa: E402
 from codesentra_ml.predict import predict as ml_predict  # noqa: E402
 
-
 GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"
 GITHUB_API_URL = "https://api.github.com"
@@ -61,7 +60,7 @@ def _verify_state(state: str) -> str:
     subject, ts_str, sig = parts
     expected = hmac.new(
         settings.jwt_secret.encode("utf-8"),
-        f"{subject}|{ts_str}".encode("utf-8"),
+        f"{subject}|{ts_str}".encode(),
         hashlib.sha256,
     ).hexdigest()
     if not hmac.compare_digest(sig, expected):
@@ -361,7 +360,7 @@ def _run_git(args: list[str], cwd: Path | None = None, token: str | None = None,
         # Pass token via Authorization header in git config without writing it to disk
         import base64
 
-        basic = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
+        basic = base64.b64encode(f"x-access-token:{token}".encode()).decode("ascii")
         cmd.extend(["-c", f"http.extraheader=AUTHORIZATION: basic {basic}"])
     cmd.extend(args)
     try:

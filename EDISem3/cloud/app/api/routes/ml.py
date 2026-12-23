@@ -17,10 +17,9 @@ import sys
 from pathlib import Path
 from typing import Any, Literal
 
+from app.api.dependencies import CurrentUser
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
-
-from app.api.dependencies import CurrentUser
 
 _ML_ROOT = Path(__file__).resolve().parents[3] / "ml"
 if str(_ML_ROOT) not in sys.path:

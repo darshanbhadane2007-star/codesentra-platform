@@ -2,16 +2,14 @@ import asyncio
 from tempfile import SpooledTemporaryFile
 
 import pytest
-from fastapi import HTTPException, UploadFile
-
 from app.api.routes.archives import upload_archive
 from app.core.security import get_token_subject
 from app.repositories.projects import ProjectRepository
 from app.schemas.auth import LoginRequest, SignUpRequest
-from app.schemas.projects import ProjectRead
-from app.schemas.projects import ProjectCreate
+from app.schemas.projects import ProjectCreate, ProjectRead
 from app.services.auth import AuthService
 from app.services.projects import ProjectService
+from fastapi import HTTPException, UploadFile
 
 
 def upload_file(name: str, data: bytes) -> UploadFile:

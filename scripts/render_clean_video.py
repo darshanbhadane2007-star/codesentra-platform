@@ -1,15 +1,14 @@
-import os
-import sys
 import math
+import os
 import time
 
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["MKL_NUM_THREADS"] = "1"
 
-import numpy as np
-from PIL import Image
 import cv2
 import imageio.v2 as imageio
+import numpy as np
+from PIL import Image
 
 print("Rendering pure, clean cinematic hero video (no code panels)...")
 
@@ -18,9 +17,13 @@ FPS = 24
 DURATION = 10
 TOTAL_FRAMES = FPS * DURATION  # 240 frames
 
-out_landing = r'c:\Users\Admin\Desktop\all projects\AI BASED CODE CHANGED REGRESSION TESTING\AI_CODE_CHANGE_REGRESSION\src\assets\landing\hero-cinematic.mp4'
-out_public = r'c:\Users\Admin\Desktop\all projects\AI BASED CODE CHANGED REGRESSION TESTING\AI_CODE_CHANGE_REGRESSION\public\hero-cinematic.mp4'
-src_bg_path = r'c:\Users\Admin\Desktop\all projects\AI BASED CODE CHANGED REGRESSION TESTING\AI_CODE_CHANGE_REGRESSION\src\assets\landing\ai-core-frame.webp'
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LANDING_DIR = ROOT / "EDISem3" / "frontend" / "src" / "assets" / "landing"
+out_landing = str(LANDING_DIR / "hero-cinematic.mp4")
+out_public = str(ROOT / "EDISem3" / "frontend" / "public" / "hero-cinematic.mp4")
+src_bg_path = str(LANDING_DIR / "ai-core-frame.webp")
 
 # Base artwork: 644 x 360 scaled to 1920 x 1080
 base_img = Image.open(src_bg_path).convert('RGB')
@@ -231,5 +234,6 @@ print(f"Render completed in {time.time() - t0:.1f}s.")
 
 # Copy to landing assets as well
 import shutil
+
 shutil.copyfile(out_public, out_landing)
 print("Updated video in both public/ and src/assets/landing/")

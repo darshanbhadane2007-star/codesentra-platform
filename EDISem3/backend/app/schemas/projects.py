@@ -3,7 +3,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-
 ProjectSource = Literal["github_oauth", "github_url", "local_upload", "local_git"]
 ProjectStatus = Literal["pending", "uploading", "parsing", "ready", "analyzed", "failed"]
 

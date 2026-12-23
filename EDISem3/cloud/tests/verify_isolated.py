@@ -1,10 +1,14 @@
-import os,secrets
+import os
+import secrets
+
 if os.getenv("VERCEL") or os.getenv("BLOB_READ_WRITE_TOKEN"): raise SystemExit("Use a disposable local test environment")
 os.environ.update(LOCAL_TEST="1",JWT_SECRET=secrets.token_hex(32))
-from api.index import app
-from fastapi.testclient import TestClient
-from app.services import github_oauth as gh
 from unittest.mock import patch
+
+from api.index import app
+from app.services import github_oauth as gh
+from fastapi.testclient import TestClient
+
 with TestClient(app) as c:
  def signup(name):
   creds=dict(name=name,email=name+"@example.com",password=secrets.token_urlsafe(20))
@@ -32,10 +36,12 @@ with TestClient(app) as c:
  assert c.get('/api/auth/me',headers=b).status_code==200
  print('Archive ownership, metadata rejection and token revocation passed')
 
+from unittest.mock import Mock
+
 from api.index import store
 from cryptography.fernet import Fernet
 from store import ConcurrentUpdate
-from unittest.mock import Mock
+
 os.environ.update(CODESENTRA_DATA_KEY=Fernet.generate_key().decode(),VERCEL_ENV='production')
 initial=store.path.read_bytes()
 store.test=False
@@ -50,6 +56,7 @@ store.load_blob=Mock(side_effect=lambda:setattr(store,'before',initial))
 store.load()
 assert state['version']==1 and store.path.read_bytes()==initial and 'SQLite' not in state['data']
 import gc
+
 gc.collect()
 store.path.unlink(missing_ok=True)
 store.load()

@@ -186,15 +186,15 @@ export function SettingsPage({
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
-              <div className="text-xs text-zinc-500">Display name</div>
+              <div className="text-xs text-zinc-400">Display name</div>
               <div className="mt-1 font-medium text-zinc-100">{user.name}</div>
             </div>
             <div>
-              <div className="text-xs text-zinc-500">Email</div>
+              <div className="text-xs text-zinc-400">Email</div>
               <div className="mt-1 font-medium text-zinc-100 break-all">{user.email}</div>
             </div>
             <div>
-              <div className="text-xs text-zinc-500">Organization</div>
+              <div className="text-xs text-zinc-400">Organization</div>
               <div className="mt-1 font-medium text-zinc-100">{user.organization || 'Personal'}</div>
             </div>
           </div>
@@ -205,7 +205,6 @@ export function SettingsPage({
             </button>
             <button
               className="cs-button"
-              style={{ borderColor: 'rgba(239,68,68,0.4)', color: '#f87171' }}
               onClick={onSignOut}
             >
               <LogOut size={14} />
@@ -239,7 +238,7 @@ export function SettingsPage({
                 {ghStatus.connected ? (
                   <>
                     <CheckCircle2 size={16} className="text-emerald-400" />
-                    Connected as <span className="font-mono text-amber-300">@{ghStatus.login || 'github-user'}</span>
+                    Connected as <span className="font-mono text-zinc-100">@{ghStatus.login || 'github-user'}</span>
                   </>
                 ) : (
                   <>
@@ -258,8 +257,7 @@ export function SettingsPage({
               </button>
               {ghStatus.connected && !confirmDisconnect && (
                 <button
-                  className="cs-button"
-                  style={{ borderColor: 'rgba(239,68,68,0.4)', color: '#f87171' }}
+                  className="cs-button hover:text-red-400"
                   onClick={() => setConfirmDisconnect(true)}
                 >
                   Disconnect
@@ -303,7 +301,7 @@ export function SettingsPage({
               <label htmlFor="cs-threshold-slider" className="font-medium text-zinc-100">
                 Default minimum score threshold
               </label>
-              <span className="font-mono text-sm font-semibold text-amber-400">
+              <span className="font-mono text-sm font-semibold text-zinc-100">
                 {Math.round(threshold * 100)}%
               </span>
             </div>
@@ -318,7 +316,7 @@ export function SettingsPage({
                 onThresholdChange(Number(e.target.value) / 100)
                 showSaved(`Default threshold set to ${e.target.value}%.`)
               }}
-              className="w-full accent-amber-500 cursor-pointer"
+              className="w-full accent-zinc-200 cursor-pointer"
             />
             <p className="text-xs text-zinc-400">
               Tests scored at or above this Random Forest threshold are selected automatically in your Test Plan.
@@ -371,7 +369,7 @@ export function SettingsPage({
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
             <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
-              <div className="text-xs text-zinc-500">Backend API</div>
+              <div className="text-xs text-zinc-400">Backend API</div>
               <div className="mt-1 flex items-center gap-2 font-medium text-zinc-100">
                 <span
                   className={`h-2 w-2 rounded-full ${
@@ -379,17 +377,17 @@ export function SettingsPage({
                   }`}
                 />
                 {health.detail}
-                {health.ms != null && <span className="text-xs text-zinc-500">{health.ms}ms</span>}
+                {health.ms != null && <span className="text-xs text-zinc-400">{health.ms}ms</span>}
               </div>
             </div>
             <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
-              <div className="text-xs text-zinc-500">Webhook Outbox</div>
+              <div className="text-xs text-zinc-400">Webhook Outbox</div>
               <div className="mt-1 font-medium text-zinc-100">
                 {automationError ? 'Unavailable' : automation ? (automation.enabled ? 'Enabled' : 'Paused') : 'Checking…'}
               </div>
             </div>
             <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
-              <div className="text-xs text-zinc-500">CI Deliveries / Results</div>
+              <div className="text-xs text-zinc-400">CI Deliveries / Results</div>
               <div className="mt-1 font-mono font-medium text-zinc-100">
                 {automation ? `${automation.recentDeliveries.length} / ${automation.recentCiResults.length}` : '—'}
               </div>

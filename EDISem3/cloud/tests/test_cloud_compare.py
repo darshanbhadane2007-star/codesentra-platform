@@ -1,7 +1,7 @@
 """Run with the cloud overlay on PYTHONPATH."""
 import pytest
-from fastapi import HTTPException
 from app.services import github_oauth as gh
+from fastapi import HTTPException
 
 pytestmark = pytest.mark.skipif(not hasattr(gh, "_read_repo"), reason="cloud overlay only")
 

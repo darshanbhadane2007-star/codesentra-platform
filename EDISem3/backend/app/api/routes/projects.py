@@ -5,7 +5,6 @@ from app.repositories.projects import ProjectRepository
 from app.schemas.projects import ProjectCreate, ProjectRead
 from app.services.projects import ProjectService
 
-
 router = APIRouter()
 service = ProjectService(ProjectRepository())
 

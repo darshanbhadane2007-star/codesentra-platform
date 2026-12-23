@@ -1,8 +1,8 @@
 import os
-import requests
-from fastapi import APIRouter, HTTPException
 
+import requests
 from app.api.dependencies import CurrentUser
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter()
 

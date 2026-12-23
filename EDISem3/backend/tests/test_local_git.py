@@ -1,16 +1,15 @@
-import subprocess
 import sqlite3
+import subprocess
 from pathlib import Path
 
 import pytest
-from fastapi import HTTPException
-
+from app.core.config import settings
+from app.db.database import get_connection, initialize_database
 from app.schemas.auth import SignUpRequest
 from app.schemas.projects import LocalGitProjectCreate
 from app.services.auth import AuthService
 from app.services.local_git import LocalGitService
-from app.core.config import settings
-from app.db.database import get_connection, initialize_database
+from fastapi import HTTPException
 
 
 def git(repo: Path, *args: str) -> str:

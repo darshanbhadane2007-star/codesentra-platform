@@ -222,8 +222,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
       </div>
 
       {/* Main Architectural Login Card (Hirael Login 01 Structure) */}
-      <div className="w-full max-w-[460px] mx-auto px-6 py-10 my-auto">
-        <div className="rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-8 shadow-2xl space-y-6">
+      <main className="w-full max-w-[460px] mx-auto px-6 py-10 my-auto">
+        <div className="rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-8 space-y-6">
           {/* Header & Typography (Strictly Roboto) */}
           <div className="space-y-2 text-center">
             <img src="/mark.svg" alt="" width="56" height="56" className="mx-auto mb-4 rounded-xl" />
@@ -316,13 +316,16 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[13px] font-medium text-[#A0A0A0]">
+                  <label htmlFor="auth-organization" className="block text-[13px] font-medium text-[#A0A0A0]">
                     Company / Organization
                   </label>
                   <div className="relative">
                     <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
                     <input
+                      id="auth-organization"
+                      name="organization"
                       type="text"
+                      autoComplete="organization"
                       value={organization}
                       onChange={(e) => setOrganization(e.target.value)}
                       placeholder="Acme Platform Engineering"
@@ -335,13 +338,16 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             )}
 
             <div className="space-y-1.5">
-              <label className="block text-[13px] font-medium text-[#A0A0A0]">
+              <label htmlFor="auth-email" className="block text-[13px] font-medium text-[#A0A0A0]">
                 Email Address
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
                 <input
+                  id="auth-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
@@ -353,24 +359,28 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block text-[13px] font-medium text-[#A0A0A0]">
+                <label htmlFor="auth-password" className="block text-[13px] font-medium text-[#A0A0A0]">
                   Password
                 </label>
               </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
                 <input
+                  id="auth-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
                   disabled={isLoading}
-                  className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-10 text-[13.5px] text-[#EDEDED] placeholder-[#85858F] focus:border-[#EDEDED] focus:outline-none transition-colors"
+                  className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-11 text-[13.5px] text-[#EDEDED] placeholder-[#85858F] focus:border-[#EDEDED] focus:outline-none transition-colors"
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#878787] hover:text-[#EDEDED] transition-colors cursor-pointer"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-[4px] text-[#878787] hover:text-[#EDEDED] transition-colors cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -381,6 +391,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             <div className="space-y-2.5 pt-1">
               <label className="flex items-center gap-2 cursor-pointer select-none text-[13px] text-[#878787] hover:text-[#A0A0A0]">
                 <input
+                  id="auth-remember"
+                  name="rememberMe"
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
@@ -458,7 +470,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             )}
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Subtle Footer */}
       <div className="w-full max-w-7xl mx-auto px-6 py-6 text-center text-[12px] text-[#878787] border-t border-[#2E2E2E]/50">

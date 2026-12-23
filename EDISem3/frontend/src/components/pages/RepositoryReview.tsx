@@ -229,12 +229,16 @@ jobs:
       />
     )}
     {page==='code-comparison'  && <>
-      <p>{a.changedFilesCount} files · +{a.linesAdded} −{a.linesDeleted}</p>
-      <a target="_blank" rel="noopener noreferrer" href={'https://github.com/'+c.repo+'/'+diff}>Open full diff on GitHub ↗</a>
-      {c.repositoryUrl && <button onClick={()=>loadDiff()}>Load inline diff</button>}
-      {c.repositoryUrl && <><button onClick={()=>listHistory('pulls')}>Open pull requests</button>
-        <button onClick={()=>listHistory('commits')}>Recent commits</button>
-        {history.map((item,i)=><button className="entry" key={i} onClick={()=>loadDiff(item.base,item.target,!item.number)}>{item.number?'#'+item.number:item.target.slice(0,8)} · {item.title}</button>)}</>}
+      <div className="cs-panel" style={{padding:'14px 16px',marginBottom:'14px',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:'10px'}}>
+        <span style={{fontSize:'13px',color:'#d4d4d8',fontFamily:'Geist Mono, monospace'}}>{a.changedFilesCount} files · +{a.linesAdded} −{a.linesDeleted}</span>
+        <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
+          <a className="cs-button" target="_blank" rel="noopener noreferrer" href={'https://github.com/'+c.repo+'/'+diff}>Open diff on GitHub ↗</a>
+          {c.repositoryUrl && <button className="cs-button" onClick={()=>loadDiff()}>Load inline diff</button>}
+          {c.repositoryUrl && <button className="cs-button" onClick={()=>listHistory('pulls')}>Pull requests</button>}
+          {c.repositoryUrl && <button className="cs-button" onClick={()=>listHistory('commits')}>Recent commits</button>}
+        </div>
+      </div>
+      {c.repositoryUrl && history.map((item,i)=><button className="entry" key={i} onClick={()=>loadDiff(item.base,item.target,!item.number)}>{item.number?'#'+item.number:item.target.slice(0,8)} · {item.title}</button>)}
       {revision && patches && <section><h2>Diff preview · {revision.slice(0,8)}</h2>
         <p>The saved test plan and risk still refer to {c.commitSha}.</p>
         {Array.from(patches).map(([path,patch])=><details key={path}><summary>{path}</summary><pre className="cs-code-preview">{patch||'Patch unavailable'}</pre></details>)}</section>}
@@ -243,32 +247,68 @@ jobs:
       {!files.length && <p>{query?'No matching paths.':'No file changes.'}</p>}
     </>}
     {(page==='ai-risk'||page==='reports') && <>
-      <h2>{c.overallRiskScore}/100 · {c.overallRiskLevel} change risk</h2>
-      <p>{a.changedFilesCount} files changed, with {a.linesAdded} lines added and {a.linesDeleted} removed.</p>
-      <p>Risk estimate from {a.defectRisk?.modelUsed}. {summary}.</p>
-      {a.defectRisk?.attribution?.contributions && <section>
-        <h2>Risk contributions</h2>
-        <p>Exact grouped SHAP values relative to zero change ({(100*a.defectRisk.attribution.baseline).toFixed(1)}%). Values in percentage points explain the displayed model or heuristic.</p>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        <div className="cs-panel p-4">
+          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Change Risk</div>
+          <div className="mt-1 text-xl font-semibold text-zinc-100">{c.overallRiskScore}/100 <span className="text-xs font-normal text-zinc-400 uppercase">· {c.overallRiskLevel}</span></div>
+        </div>
+        <div className="cs-panel p-4">
+          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Changed Files</div>
+          <div className="mt-1 text-xl font-semibold text-zinc-100">{a.changedFilesCount}</div>
+        </div>
+        <div className="cs-panel p-4">
+          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Line Diff</div>
+          <div className="mt-1 text-xl font-semibold text-zinc-100">+{a.linesAdded} <span className="text-zinc-400">/ −{a.linesDeleted}</span></div>
+        </div>
+        <div className="cs-panel p-4">
+          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Tests Selected</div>
+          <div className="mt-1 text-xl font-semibold text-zinc-100">{chosen.length} <span className="text-xs font-normal text-zinc-400">/ {a.totalTestsDiscovered} found</span></div>
+        </div>
+      </div>
+      <div className="cs-panel p-4 mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300">
+        <span>Model: <strong>{a.defectRisk?.modelUsed || 'heuristic'}</strong> · {a.hunks??'Unknown'} diff hunks · {new Set(c.diffFiles.map(f=>f.module)).size} modules</span>
+        <span className="text-zinc-400">{summary}</span>
+      </div>
+      {a.defectRisk?.attribution?.contributions && <section className="cs-panel p-5 mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+          <h2 style={{margin:0}}>Risk contributions</h2>
+          <span className="text-xs text-zinc-400">Grouped SHAP values vs baseline ({(100*a.defectRisk.attribution.baseline).toFixed(1)}%)</span>
+        </div>
         {Object.entries(a.defectRisk.attribution.contributions).map(([label,value])=>
-          <div key={label} className="entry"><span>{label}</span><strong>{Number(value)>0?'+':''}{(100*Number(value)).toFixed(2)} pp</strong></div>)}
+          <div key={label} className="entry"><span>{label}</span><strong className="font-mono">{Number(value)>0?'+':''}{(100*Number(value)).toFixed(2)} pp</strong></div>)}
       </section>}
-      <p>{a.hunks??'Unknown'} visible diff hunks · {a.missingPatches??'Unknown'} missing patches · {new Set(c.diffFiles.map(f=>f.module)).size} directories. These are observations, not model attribution.</p>
-      <p>{c.diffFiles.some(f=>/auth|session|password|permission/i.test(f.path))?'Authentication paths changed. Review session and permission tests.':'Review changed paths and uncovered modules.'} {chosen.length<c.tests.length?'Run the full suite before merging critical changes.':''}</p>
-      <p>{chosen.length} selected from {c.tests.length} scored test files. {a.totalTestsDiscovered} test files found.</p>
-      {page==='ai-risk' && <section>
-        <h2>Python import impact</h2>
-        <a className="cs-text-link" href="/codesentra-impact.py" download>Download static analyzer</a>
-        <p>Download the plan under Test runs. In a trusted clone with both revisions run <code>python codesentra-impact.py plan.json &gt; impact.json</code></p>
-        <input type="file" aria-label="Load impact JSON" onChange={e=>{const file=e.target.files?.[0];if(file)void inspect(file)}}/>
-        {impact && <><p>{impact.functions.length} changed function names · {impact.skipped.length} unparsed files. Static imports across both revisions, without runtime coverage.</p>
-        <label>Maximum depth {depth} <input type="range" min="0" max={Object.values(impact.depth).reduce((a,b)=>Math.max(a,b),1)} value={depth} onChange={e=>setDepth(+e.target.value)}/></label>
+      <div className="cs-panel p-4 mb-5 text-xs text-zinc-300">
+        {c.diffFiles.some(f=>/auth|session|password|permission/i.test(f.path))?'Authentication paths changed. Review session and permission tests.':'Review changed paths and uncovered modules.'} {chosen.length<c.tests.length?'Run the full suite before merging critical changes.':''}
+      </div>
+      {page==='ai-risk' && <section className="cs-panel p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+          <div>
+            <h2 style={{margin:0}}>Python import impact</h2>
+            <p style={{margin:'4px 0 0'}}>Run <code>python codesentra-impact.py plan.json &gt; impact.json</code> locally, then upload <code>impact.json</code>.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <a className="cs-button" href="/codesentra-impact.py" download>Download analyzer</a>
+            <label className="cs-button cs-primary" style={{cursor:'pointer',margin:0}}>
+              Import impact.json
+              <input type="file" accept=".json,application/json" aria-label="Load impact JSON" style={{display:'none'}} onChange={e=>{const file=e.target.files?.[0];if(file)void inspect(file)}}/>
+            </label>
+          </div>
+        </div>
+        {impact && <div className="mt-4 space-y-2"><p>{impact.functions.length} changed function names · {impact.skipped.length} unparsed files. Static imports across both revisions.</p>
+        <label className="block text-xs text-zinc-300">Maximum depth {depth} <input type="range" min="0" max={Object.values(impact.depth).reduce((a,b)=>Math.max(a,b),1)} value={depth} onChange={e=>setDepth(+e.target.value)}/></label>
         {Object.entries(impact.depth).filter(([path,n])=>n<=depth&&match(path)).map(([path,n])=><details key={path}><summary className="entry">{path} · depth {n}</summary>
           {impact.functions.filter(f=>f.path===path).map(f=><p key={f.name}>{f.name} · branch count change {f.branchDelta}</p>)}
           {Object.hasOwnProperty.call(impact.imports,path)&&impact.imports[path].map(dest=><p key={dest}>→ {dest}</p>)}
-        </details>)}</>}
+        </details>)}</div>}
       </section>}
       {page==='reports' && <>
-        <div className="flex flex-wrap gap-2">{['json','csv','html','pdf'].map(fmt=><button key={fmt} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print / Save PDF':fmt.toUpperCase()}</button>)}</div>
+        <div className="cs-panel p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-sm font-medium text-zinc-100">Export Regression Report</div>
+            <div className="text-xs text-zinc-400">Download full test selection, risk scores, and run evidence.</div>
+          </div>
+          <div className="flex flex-wrap gap-2">{['json','csv','html','pdf'].map(fmt=><button key={fmt} className={fmt==='pdf'?'cs-button cs-primary':'cs-button'} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print / Save PDF':fmt.toUpperCase()}</button>)}</div>
+        </div>
         <div className="mt-6"><AutomationStatusCard /></div>
       </>}
     </>}

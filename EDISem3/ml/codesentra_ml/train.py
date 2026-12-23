@@ -17,10 +17,10 @@ from typing import Any
 from .forest import RandomForest
 from .metrics import evaluate, heuristic_baseline_predict
 from .model_io import (
-    SklearnForestWrapper,
     _DEFAULT_COVERAGE_MODEL_PATH,
     _DEFAULT_MODEL_PATH,
     _DEFAULT_REGRESSION_MODEL_PATH,
+    SklearnForestWrapper,
     save_model,
 )
 from .split import grouped_k_fold, leave_one_group_out
@@ -28,7 +28,6 @@ from .validate import (
     FEATURE_COLUMNS,
     audit,
     filter_by_label_source,
-    load_csv,
     load_multiple_csvs,
     prepare_features,
     validate,
