@@ -48,6 +48,7 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
   const [workflows,setWorkflows]=useState<{id?:number,name:string,path:string,filename:string,state:string}[]>([])
   const [workflowsLoaded,setWorkflowsLoaded]=useState(false)
   const [copiedYaml,setCopiedYaml]=useState(false)
+  const [installingWf,setInstallingWf]=useState(false)
   const [recentRuns,setRecentRuns]=useState<{id?:number,number?:number,title:string,status?:string,conclusion?:string|null,branch?:string,target?:string,htmlUrl?:string}[]>([])
   const [runsLoading,setRunsLoading]=useState(false)
   const [receipt,setReceipt]=useState<{key:string,id:string,status:string,seconds:number}|null>(null)
@@ -94,6 +95,26 @@ jobs:
       void loadRuns()
     }
   },[page,repoPath])
+  async function installWorkflow(){
+    if(!c.repositoryUrl)return
+    setInstallingWf(true)
+    setMessage('Adding .github/workflows/codesentra-verify.yml to '+c.repo+'…')
+    try{
+      await apiRequest(repoPath+'/file',{
+        method:'PUT',
+        body:JSON.stringify({
+          path:'.github/workflows/codesentra-verify.yml',
+          branch:c.branch||'main',
+          content:starterYaml,
+          message:'Add CodeSentra Verify GitHub Actions workflow',
+        }),
+      })
+      setMessage('Workflow installed! Loading it now…')
+      setTimeout(()=>void loadWorkflows(),1800)
+    }catch(e){
+      setMessage(e instanceof Error?e.message:'Could not install workflow on GitHub.')
+    }finally{setInstallingWf(false)}
+  }
   async function copyStarterYaml(){
     try{
       await navigator.clipboard.writeText(starterYaml)
@@ -200,10 +221,10 @@ jobs:
         <h3 style={{margin:'0 0 8px',fontSize:'15px',fontWeight:650}}>Option A · Run real tests via GitHub Actions</h3>
         {!workflowsLoaded ? <p style={{color:'#a1a1aa',fontSize:'13px'}}>Checking workflows in <code>{c.repo}</code>…</p>
         : workflows.length===0 ? <div style={{fontSize:'13px',color:'#a1a1aa',display:'grid',gap:'10px'}}>
-          <p style={{margin:0}}><code>{c.repo}</code> does not have a GitHub Actions workflow file yet (<code>.github/workflows/*.yml</code>). Add one once to enable 1-click cloud test runs:</p>
+          <p style={{margin:0}}><code>{c.repo}</code> does not have a GitHub Actions workflow file yet. Click once below to install it automatically and unlock real cloud test runs:</p>
           <div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
-            <button className="cs-button cs-primary" onClick={()=>void copyStarterYaml()}>{copiedYaml?'Copied YAML ✓':'Copy starter workflow YAML'}</button>
-            <a className="cs-button" href={`https://github.com/${c.repo}/new/${encodeURIComponent(c.branch||'main')}?filename=.github/workflows/codesentra-verify.yml`} target="_blank" rel="noopener noreferrer">Add workflow on GitHub ↗</a>
+            <button className="cs-button cs-primary" disabled={installingWf} onClick={()=>void installWorkflow()}>{installingWf?'Installing workflow…':'Install workflow & enable tests'}</button>
+            <button className="cs-button" onClick={()=>void copyStarterYaml()}>{copiedYaml?'Copied YAML ✓':'Copy YAML'}</button>
             <button className="cs-button" onClick={()=>void loadWorkflows()}>Re-check</button>
           </div>
         </div>
