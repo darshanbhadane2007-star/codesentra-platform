@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiRequest } from '../../services/backend'
 import type {ChangesetAnalysis, PageId, RegressionTestCase} from '../../types/analysis'
 import { AutomationStatusCard } from './AutomationStatusCard'
+import { TestRunsPage } from './TestRunsPage'
 
 interface Props {
   project: ChangesetAnalysis
@@ -215,58 +216,18 @@ jobs:
     <h1>{pages.find(([id])=>id===page)?.[1]}</h1>
     <nav>{pages.map(([id,name])=><button key={id} aria-pressed={id===page} onClick={()=>navigate(id)}>{name}</button>)}</nav>
     {message && <p role="status">{message}</p>}
-    {page==='test-results' && <>
-      <h2>{summary}</h2>
-      {c.repositoryUrl && <section className="cs-panel" style={{padding:'18px',margin:'16px 0'}}>
-        <h3 style={{margin:'0 0 8px',fontSize:'15px',fontWeight:650}}>Option A · Run real tests via GitHub Actions</h3>
-        {!workflowsLoaded ? <p style={{color:'#a1a1aa',fontSize:'13px'}}>Checking workflows in <code>{c.repo}</code>…</p>
-        : workflows.length===0 ? <div style={{fontSize:'13px',color:'#a1a1aa',display:'grid',gap:'10px'}}>
-          <p style={{margin:0}}><code>{c.repo}</code> does not have a GitHub Actions workflow file yet. Click once below to install it automatically and unlock real cloud test runs:</p>
-          <div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
-            <button className="cs-button cs-primary" disabled={installingWf} onClick={()=>void installWorkflow()}>{installingWf?'Installing workflow…':'Install workflow & enable tests'}</button>
-            <button className="cs-button" onClick={()=>void copyStarterYaml()}>{copiedYaml?'Copied YAML ✓':'Copy YAML'}</button>
-            <button className="cs-button" onClick={()=>void loadWorkflows()}>Re-check</button>
-          </div>
-        </div>
-        : <>
-          <p style={{margin:'0 0 12px',color:'#a1a1aa',fontSize:'13px'}}>Dispatches a real workflow in <code>{c.repo}</code> on branch <code>{c.branch||'main'}</code> (no untrusted code runs on Vercel).</p>
-          <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
-            <select value={workflowFile} onChange={e=>setWorkflowFile(e.target.value)} aria-label="Select workflow"
-              style={{padding:'7px 10px',borderRadius:'8px',border:'1px solid #24242b',background:'#0a0a0d',color:'#f4f4f5',fontSize:'13px'}}>
-              {workflows.map(w=><option key={w.path} value={w.filename}>{w.name} ({w.filename})</option>)}
-            </select>
-            <button className="cs-button cs-primary" disabled={dispatching||!workflowFile} onClick={()=>void triggerCloudRun()}>
-              {dispatching?'Triggering…':'Run on GitHub Actions'}
-            </button>
-            <button className="cs-button" disabled={runsLoading} onClick={()=>void loadRuns()}>
-              {runsLoading?'Refreshing…':'Refresh runs'}
-            </button>
-            <button className="cs-button" onClick={()=>navigate('actions')}>Open Actions tab</button>
-          </div>
-        </>}
-        {recentRuns.length>0 && <div style={{marginTop:'14px',display:'grid',gap:'6px'}}>
-          {recentRuns.map((r,i)=><div key={r.id??i} style={{display:'flex',justifyContent:'space-between',gap:'10px',padding:'8px 10px',border:'1px solid #24242b',borderRadius:'8px',fontSize:'12px'}}>
-            <span><strong>#{r.number??'?'}</strong> · {r.title} <span style={{color:'#8e8e98'}}>({r.branch})</span></span>
-            <span style={{color:r.conclusion==='success'?'#22c55e':r.conclusion==='failure'?'#f87171':'#fbbf24'}}>
-              {(r.conclusion||r.status||'queued').replace(/_/g,' ')}
-              {r.htmlUrl && <> · <a href={r.htmlUrl} target="_blank" rel="noopener noreferrer" style={{textDecoration:'underline'}}>Log</a></>}
-            </span>
-          </div>)}
-        </div>}
-      </section>}
-      <section className="cs-panel" style={{padding:'18px',margin:'16px 0'}}>
-        <h3 style={{margin:'0 0 8px',fontSize:'15px',fontWeight:650}}>Option B · Run locally in isolated Docker</h3>
-        <p style={{fontSize:'13px',color:'#a1a1aa'}}>Requires a trusted local image with pytest or Vitest and project dependencies. Select one framework per run.</p>
-        <div style={{display:'flex',flexWrap:'wrap',gap:'8px',margin:'10px 0'}}>
-          <button className="cs-button" disabled={!chosen.length||!plan.target} onClick={()=>save('plan.json',key,'application/json')}>Download plan ({chosen.length})</button>
-          <a className="cs-button" href="/codesentra-run.py" download>Download Python runner</a>
-        </div>
-        <p style={{fontSize:'12px',color:'#8e8e98'}}>From the repository root at <code>{plan.target}</code>, run:</p>
-        <code style={{display:'block',padding:'8px 10px',background:'#0a0a0d',borderRadius:'6px',margin:'6px 0 12px'}}>python codesentra-run.py plan.json sha256:YOUR_IMAGE_ID</code>
-        <p style={{fontSize:'12px',color:'#8e8e98'}}>Import the result JSON receipt here (self-reported, kept in this review):</p>
-        <input type="file" accept=".json" aria-label="Import run result" onChange={e=>{const f=e.target.files?.[0];if(f)void importRun(f);e.target.value=''}}/>
-      </section>
-    </>}
+    {page==='test-results' && (
+      <TestRunsPage
+        changeset={c}
+        chosen={chosen}
+        planJson={key}
+        planTarget={plan.target}
+        receipt={run}
+        onImportReceipt={importRun}
+        onDownloadPlan={()=>save('plan.json',key,'application/json')}
+        onNavigate={navigate}
+      />
+    )}
     {page==='code-comparison'  && <>
       <p>{a.changedFilesCount} files · +{a.linesAdded} −{a.linesDeleted}</p>
       <a target="_blank" rel="noopener noreferrer" href={'https://github.com/'+c.repo+'/'+diff}>Open full diff on GitHub ↗</a>

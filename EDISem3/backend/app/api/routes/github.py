@@ -301,6 +301,41 @@ def list_workflows(owner: str, repo: str, user: CurrentUser) -> list[dict[str, A
     return out
 
 
+@github_router.get("/repos/{owner}/{repo}/runs/{run_id}/jobs")
+def get_run_jobs(owner: str, repo: str, run_id: int, user: CurrentUser) -> dict[str, Any]:
+    """Fetch real GitHub Actions jobs and steps for a workflow run."""
+    if run_id < 1:
+        raise HTTPException(422, "Invalid workflow run ID.")
+    root = repository_browser._repo_base(owner, repo)
+    data = repository_browser._get(f"{root}/actions/runs/{run_id}/jobs", user["id"])
+    raw_jobs = data.get("jobs") if isinstance(data, dict) else None
+    if not isinstance(raw_jobs, list):
+        return {"jobs": []}
+    jobs = []
+    for job in raw_jobs:
+        steps = [
+            {
+                "number": s.get("number"),
+                "name": s.get("name") or f"Step {s.get('number')}",
+                "status": s.get("status") or "queued",
+                "conclusion": s.get("conclusion"),
+            }
+            for s in (job.get("steps") or [])
+            if isinstance(s, dict)
+        ]
+        jobs.append({
+            "id": job.get("id"),
+            "name": job.get("name") or "job",
+            "status": job.get("status") or "queued",
+            "conclusion": job.get("conclusion"),
+            "startedAt": job.get("started_at"),
+            "completedAt": job.get("completed_at"),
+            "htmlUrl": job.get("html_url"),
+            "steps": steps,
+        })
+    return {"jobs": jobs}
+
+
 @github_router.post("/repos/{owner}/{repo}/run-tests", status_code=202)
 def run_tests_via_actions(
     owner: str,
