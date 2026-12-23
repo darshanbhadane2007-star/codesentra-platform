@@ -12,6 +12,7 @@ export type PageId =
   | 'reports'
   | 'import-project'
   | 'projects'
+  | 'settings'
 
 export type RiskLevel = 'critical' | 'high' | 'medium' | 'low'
 

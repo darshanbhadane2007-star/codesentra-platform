@@ -1,5 +1,6 @@
 import { RepositoryReview } from './components/pages/RepositoryReview'
 import { RepoActivityPage } from './components/pages/RepoActivityPage'
+import { SettingsPage } from './components/pages/SettingsPage'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage } from './components/auth/AuthPage'
 import { LandingPage } from './components/landing/LandingPage'
@@ -145,7 +146,19 @@ export default function App() {
   const [attempt, retry] = useState(0)
   const [allChangesets, setAllChangesets] = useState<ChangesetAnalysis[]>([])
   const [selectedChangesetId, setSelectedChangesetId] = useState<string>('')
-  const [threshold, setThreshold] = useState<number>(0.25)
+  const [threshold, setThreshold] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('codesentra.settings.threshold'))
+      return Number.isFinite(saved) && saved >= 0 && saved <= 1 ? saved : 0.25
+    } catch {
+      return 0.25
+    }
+  })
+  const updateThreshold = (value: number) => {
+    const clamped = Math.max(0, Math.min(1, value))
+    setThreshold(clamped)
+    try { localStorage.setItem('codesentra.settings.threshold', String(clamped)) } catch {}
+  }
   const [manualOverrides, setManualOverrides] = useState<Record<string, boolean>>({})
   const [completedMitigations, setCompletedMitigations] = useState<Record<string, boolean>>({})
   const [globalQuery, setGlobalQuery] = useState('')
@@ -420,7 +433,7 @@ export default function App() {
     )
   }
 
-  const needsData = !['dashboard','projects','import-project','reports','issues','pulls','actions'].includes(activePage) &&
+  const needsData = !['dashboard','projects','import-project','reports','issues','pulls','actions','settings'].includes(activePage) &&
     (!selectedChangeset.diffFiles.length ||
      (session.method !== 'passkey' && ['impact-analysis','dependency-graph','test-results'].includes(activePage)))
   return (
@@ -450,7 +463,7 @@ export default function App() {
       )}
       {session.method !== 'passkey' && selectedChangeset.analysis && ['code-comparison','test-selection','ai-risk','reports','test-results'].includes(activePage) ?
         <RepositoryReview key={selectedChangeset.id} project={selectedChangeset} page={activePage} chosen={selectedTests}
-          query={globalQuery} threshold={threshold} setThreshold={setThreshold} toggle={handleToggleManualOverride}
+          query={globalQuery} threshold={threshold} setThreshold={updateThreshold} toggle={handleToggleManualOverride}
           reset={()=>setManualOverrides({})} navigate={setActivePage}/> : needsData ? <section className="p-6 border border-line rounded-xl">
         <h1 className="text-xl font-semibold">No results for this view</h1>
         <p className="my-4 text-muted">This project has no saved {activePage === 'test-results' ? 'test run' : 'analysis'} for this view. Choose another project or review your import.</p>
@@ -542,6 +555,16 @@ export default function App() {
           allChangesets={allChangesets}
           trendData={REPORT_TREND_DATA}
           hotspots={MODULE_HOTSPOTS}
+        />
+      )}
+      {activePage === 'settings' && (
+        <SettingsPage
+          user={session}
+          threshold={threshold}
+          onThresholdChange={updateThreshold}
+          onResetOverrides={() => setManualOverrides({})}
+          onNavigate={setActivePage}
+          onSignOut={() => handleSignOut()}
         />
       )}
     </>}

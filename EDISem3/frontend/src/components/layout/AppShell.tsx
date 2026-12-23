@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import {
   CircleDot, GitPullRequest, PlayCircle, Activity, BarChart3, CheckSquare, ChevronDown, Code2, FileDiff, FolderGit2,
   GitBranch, Globe2, HardDriveUpload, LogOut, Menu, Network, Play, Search,
-  ShieldAlert, Terminal, X,
+  Settings, ShieldAlert, Terminal, X,
 } from 'lucide-react'
 import type { ChangesetAnalysis, PageId } from '../../types/analysis'
 import type { UserSession } from '../../types/auth'
@@ -35,6 +35,7 @@ const primary = [
   { id: 'test-selection', label: 'Test plan', icon: CheckSquare },
   { id: 'ai-risk', label: 'Risk', icon: ShieldAlert },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
+  { id: 'settings', label: 'Settings', icon: Settings },
 ] as const
 const secondary = [
   { id: 'dependency-graph', label: 'Dependency graph', icon: Network },
@@ -100,6 +101,7 @@ export function AppShell({
               <strong>{user.name}</strong><small>{user.email}</small>
               <div className="cs-menu-divider" />
               {onViewLanding && <button onClick={() => { setMenu(null); onViewLanding() }}><Globe2 size={16}/> Public website</button>}
+              <button onClick={() => navigate('settings')}><Settings size={16}/> Settings</button>
               <button onClick={() => { setMenu(null); onSignOut() }}><LogOut size={16}/> Sign out</button>
             </div>}
           </div>
