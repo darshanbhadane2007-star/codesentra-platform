@@ -178,10 +178,10 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           size: 'large',
           type: 'standard',
           shape: 'rectangular',
-          text: 'continue_with',
+          text: 'signin',
           logo_alignment: 'left',
           locale: 'en',
-          width: Math.max(240, Math.min(356, el.clientWidth || 356)),
+          width: Math.max(130, Math.min(200, el.clientWidth || 168)),
         })
       } catch { failed() }
     }
@@ -222,7 +222,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
       </div>
 
       {/* Main Architectural Login Card (Hirael Login 01 Structure) */}
-      <div className="w-full max-w-[420px] mx-auto px-6 py-10 my-auto">
+      <div className="w-full max-w-[460px] mx-auto px-6 py-10 my-auto">
         <div className="rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-8 shadow-2xl space-y-6">
           {/* Header & Typography (Strictly Roboto) */}
           <div className="space-y-2 text-center">
@@ -245,26 +245,28 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             </div>
           )}
 
-          <div className="flex flex-col items-center gap-3">
-            <button type="button" disabled={!githubReady || isLoading}
-              onClick={async () => {
-                setIsLoading(true)
-                if (isSignUp && !agreedToTerms) {
-                  setIsLoading(false)
-                  setErrorMessage('Please accept the Terms of Service first.')
-                  return
-                }
-                try {
-                  sessionStorage.setItem('codesentra.github.remember', String(rememberMe))
-                  await startGitHubSignUpOrLogin()
-                }
-                catch (err) { setErrorMessage(err instanceof Error ? err.message : 'GitHub could not connect. Try Google or email.'); setIsLoading(false) }
-              }}
-              className="flex items-center gap-2 justify-center h-10 w-full max-w-[400px] rounded border border-zinc-600 bg-zinc-900 text-sm text-white cursor-pointer disabled:cursor-default disabled:text-zinc-400">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
-              Continue with GitHub {githubReady===false && <span className="text-xs">· Unavailable</span>}
-            </button>
-            <div className="w-full max-w-[356px] min-h-[44px] flex items-center justify-center overflow-hidden rounded-[6px] text-sm text-[#878787]" ref={googleButton} />
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3 w-full items-center">
+              <button type="button" disabled={!githubReady || isLoading}
+                onClick={async () => {
+                  setIsLoading(true)
+                  if (isSignUp && !agreedToTerms) {
+                    setIsLoading(false)
+                    setErrorMessage('Please accept the Terms of Service first.')
+                    return
+                  }
+                  try {
+                    sessionStorage.setItem('codesentra.github.remember', String(rememberMe))
+                    await startGitHubSignUpOrLogin()
+                  }
+                  catch (err) { setErrorMessage(err instanceof Error ? err.message : 'GitHub could not connect. Try Google or email.'); setIsLoading(false) }
+                }}
+                className="flex items-center gap-2 justify-center h-[40px] w-full rounded-[4px] border border-[#8e918f]/60 bg-[#131314] hover:bg-[#1f1f22] transition-colors text-[14px] font-medium text-white cursor-pointer disabled:cursor-default disabled:text-zinc-400">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
+                <span>GitHub{githubReady===false ? ' · Off' : ''}</span>
+              </button>
+              <div className="w-full h-[40px] flex items-center justify-center overflow-hidden rounded-[4px] text-xs text-[#878787]" ref={googleButton} />
+            </div>
             {googleFailed && <div role="status" className="text-sm text-center">
               Google could not load. <button type="button" className="underline text-white"
                 onClick={() => retryProviders(v => v + 1)}>Retry Google</button>
