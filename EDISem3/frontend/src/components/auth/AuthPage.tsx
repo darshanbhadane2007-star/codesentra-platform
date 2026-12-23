@@ -391,6 +391,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             <div className="space-y-2.5 pt-1">
               <label className="flex items-center gap-2 cursor-pointer select-none text-[13px] text-[#878787] hover:text-[#A0A0A0]">
                 <input
+                  id="auth-remember"
+                  name="rememberMe"
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
