@@ -183,12 +183,12 @@ export default function App() {
     const token = new URLSearchParams(location.hash.slice(1)).get('github_auth')
     if (!token) return
     history.replaceState(null, '', location.pathname + location.search)
-    let remember: string | null = null
+    let remember: string | null = 'true'
     try {
-      remember = sessionStorage.getItem('codesentra.github.remember')
+      const stored = sessionStorage.getItem('codesentra.github.remember')
       sessionStorage.removeItem('codesentra.github.remember')
-    } catch { return }
-    if (remember === null) return
+      if (stored !== null) remember = stored
+    } catch { /* default to remembering session */ }
     const generation = ++authGeneration.current
     void (async () => {
       try {

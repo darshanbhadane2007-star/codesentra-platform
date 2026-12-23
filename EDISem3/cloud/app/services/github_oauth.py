@@ -230,13 +230,19 @@ def finish_authorization(subject, token_resp):
             user_id = subject.split(":", 1)[1]
             if not connection.execute("SELECT 1 FROM users WHERE id=?", (user_id,)).fetchone():
                 raise HTTPException(403, "Sign in to CodeSentra again before connecting GitHub.")
+            # If the user just proved live GitHub ownership via OAuth/Device Flow,
+            # transfer the repository binding instead of permanently locking them out.
             if existing and str(existing["user_id"]) != user_id:
-                raise HTTPException(409, "This GitHub account is linked to another CodeSentra account.")
+                old_user_id = str(existing["user_id"])
+                connection.execute("DELETE FROM github_tokens WHERE user_id=?", (old_user_id,))
+                connection.execute("DELETE FROM github_accounts WHERE github_id=?", (github_id,))
             previous = connection.execute("SELECT github_id FROM github_accounts WHERE user_id=?", (user_id,)).fetchone()
             if previous and str(previous["github_id"]) != github_id:
-                raise HTTPException(409, "This CodeSentra account is linked to another GitHub account.")
-            if not existing:
-                connection.execute("INSERT INTO github_accounts (github_id,user_id) VALUES (?,?)", (github_id, user_id))
+                connection.execute("DELETE FROM github_accounts WHERE user_id=?", (user_id,))
+            connection.execute(
+                "INSERT INTO github_accounts (github_id,user_id) VALUES (?,?) ON CONFLICT(github_id) DO UPDATE SET user_id=excluded.user_id",
+                (github_id, user_id),
+            )
 
         connection.execute(
             """
@@ -252,7 +258,7 @@ def finish_authorization(subject, token_resp):
             (user_id, login, avatar_url, _seal_token(access_token), scope),
         )
 
-    base = f"{settings.frontend_url.rstrip('/')}/?github_connected=1&github_login={urllib.parse.quote(login)}"
+    base = f"{settings.frontend_url.rstrip('/')}/workspace?github_connected=1&github_login={urllib.parse.quote(login)}"
     if auth_jwt:
         redirect = f"{base}#github_auth={urllib.parse.quote(auth_jwt)}"
     else:
@@ -283,6 +289,7 @@ def get_github_status(user_id: str) -> dict[str, Any]:
 def disconnect_github(user_id: str) -> None:
     with get_connection() as connection:
         connection.execute("DELETE FROM github_tokens WHERE user_id = ?", (user_id,))
+        connection.execute("DELETE FROM github_accounts WHERE user_id = ?", (user_id,))
 
 
 def _get_user_token(user_id: str) -> str | None:

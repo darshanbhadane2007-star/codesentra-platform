@@ -1,6 +1,6 @@
 import os, asyncio, json, time, uuid
 from store import active_store as store, ConcurrentUpdate
-os.environ.update(GITHUB_CLIENT_ID='Ov23lix1OuFBZVCyjhaq',GITHUB_REDIRECT_URI='https://codesentra-darshan.vercel.app/api/auth/github/callback',GITHUB_SCOPES='read:user user:email',DATABASE_PATH=str(store.path), ARCHIVE_DIR=str(store.root/'uploads'),MAX_ARCHIVE_BYTES='3000000',CORS_ORIGINS='https://codesentra-darshan.vercel.app',FRONTEND_URL='https://codesentra-darshan.vercel.app',LOCAL_REPOSITORY_ROOTS=str(store.root/'disabled'))
+os.environ.update(GITHUB_CLIENT_ID='Ov23lix1OuFBZVCyjhaq',GITHUB_REDIRECT_URI='https://codesentra-darshan.vercel.app/api/auth/github/callback',GITHUB_SCOPES='read:user user:email repo',DATABASE_PATH=str(store.path), ARCHIVE_DIR=str(store.root/'uploads'),MAX_ARCHIVE_BYTES='3000000',CORS_ORIGINS='https://codesentra-darshan.vercel.app',FRONTEND_URL='https://codesentra-darshan.vercel.app',LOCAL_REPOSITORY_ROOTS=str(store.root/'disabled'))
 assert len(os.environ['JWT_SECRET'])>=32
 from app.main import app
 from app.db.database import initialize_database
@@ -79,7 +79,7 @@ def start_device(request,response,subject,scope="read:user user:email"):
 
 @app.post("/api/auth/github/device/start")
 def start(request:Request,response:Response):
-    return start_device(request,response,"auth","read:user user:email")
+    return start_device(request,response,"auth","read:user user:email repo")
 
 @app.post("/api/auth/github/device/connect")
 def connect(request:Request,response:Response,user:CurrentUser):
