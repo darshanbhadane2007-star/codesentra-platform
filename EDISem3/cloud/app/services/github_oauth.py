@@ -453,22 +453,29 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
     deletions = sum(c.get("deletions", 0) for c in changes)
     changed_paths = [c["path"] for c in changes]
 
-    # Compute JIT commit defect risk using git-jit-defects model
+    # Compute JIT commit defect risk using git-jit-defects model (including commit message features)
     dirs = {str(Path(p).parent) for p in changed_paths}
     exts = {Path(p).suffix for p in changed_paths if Path(p).suffix}
     test_files_changed = sum(1 for p in changed_paths if "test" in p.lower())
     test_ratio = test_files_changed / len(changed_paths) if changed_paths else 0.0
+    commit_msg = str((commit.get("commit") or {}).get("message") or "")
+    msg_len = len(commit_msg)
+    msg_ref = 1 if re.search(r"(#\d+|\bfix(?:es|ed)?\b|\bclose[sd]?\b|\bresolve[sd]?\b|CVE-\d+)", commit_msg, re.I) else 0
 
     from app.services.attribution import explain
     risk_resp, attribution = explain(predict_defect_risk, {
         "commit_id": resolved_target[:10], "nfiles": len(changed_paths),
         "la": additions, "ld": deletions, "hunks": hunks,
         "ndirs": len(dirs), "nexts": len(exts), "test_ratio": round(test_ratio, 3),
+        "msg_len": msg_len, "msg_ref": msg_ref,
     })
     risk_pred = risk_resp["predictions"][-1]
 
     # Score every discovered test candidate with our trained Random Forest
+    changed_set = set(changed_paths)
     def _overlap_pct(test_path: str) -> float:
+        if test_path in changed_set:
+            return 100.0
         t_parts = {tok for seg in Path(test_path).with_suffix("").parts for tok in re.split(r"[_.\-/]+", seg.lower()) if len(tok) >= 3 and tok not in {"test", "tests", "spec", "app", "src", "api", "routes", "services", "edisem3"}}
         if not t_parts or not changed_paths:
             return 0.0
@@ -500,21 +507,36 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
         for offset in range(0, len(ml_candidates), 128):
             pred_res = ml_predict(ml_candidates[offset:offset+128], target="regression").to_dict()
             ml_scores_by_id.update({p["test_id"]: p for p in pred_res["predictions"]})
+        limitations = list(pred_res.get("data_limitations") or [])
+        limitations.append(
+            "Live features used: diff size, path overlap, test-file modified, commit message. "
+            "CI pass/fail history and author history are imputed until workflow runs accumulate."
+        )
         ml_meta = {
             "model_used": pred_res["model_used"],
             "label_meaning": pred_res["label_meaning"],
-            "data_limitations": pred_res["data_limitations"],
+            "data_limitations": limitations,
+            "featuresAvailable": ["diff_size", "path_overlap", "test_modified", "commit_message"],
+            "featuresImputed": ["prior_test_runs", "prior_test_failures", "prior_test_failure_rate", "prior_test_duration_ms"],
         }
 
     enriched_tests = []
     for cand in candidates:
         ml_info = ml_scores_by_id.get(cand["path"], {})
+        test_modified = cand["path"] in changed_set
+        score = ml_info.get("score")
+        reason = cand.get("reason", "")
+        if test_modified:
+            score = max(float(score or 0.0), 0.9)
+            reason = "Test file was directly modified in this change."
         enriched_tests.append(
             {
                 **cand,
-                "mlScore": ml_info.get("score"),
-                "mlSelected": ml_info.get("selected"),
-                "mlConfidence": ml_info.get("confidence"),
+                "reason": reason,
+                "testModified": test_modified,
+                "mlScore": round(float(score), 4) if score is not None else None,
+                "mlSelected": True if test_modified else ml_info.get("selected"),
+                "mlConfidence": "high" if test_modified else ml_info.get("confidence"),
             }
         )
 
