@@ -186,14 +186,18 @@ jobs:
     [repoPath]
   )
 
-  const loadRuns = useCallback(async () => {
+  const loadRuns = useCallback(async (selectNewest = false) => {
     if (!c.repositoryUrl) return
     setLoadingRuns(true)
     try {
       const rows = await apiRequest<ActionRun[]>(`${repoPath}/history/actions`)
       const list = Array.isArray(rows) ? rows.slice(0, 10) : []
       setRuns(list)
-      setSelectedRunId((prev) => prev ?? list[0]?.id ?? null)
+      setSelectedRunId((prev) => {
+        if (!list.length) return null
+        if (selectNewest || !prev) return list[0].id ?? null
+        return list.some((r) => r.id === prev) ? prev : (list[0].id ?? null)
+      })
     } catch (e) {
       setNotice({ kind: 'err', text: e instanceof Error ? e.message : 'Could not load workflow runs.' })
     } finally {
@@ -203,7 +207,7 @@ jobs:
 
   useEffect(() => {
     void loadWorkflows()
-    void loadRuns()
+    void loadRuns(true)
   }, [loadWorkflows, loadRuns])
 
   useEffect(() => {
@@ -259,7 +263,7 @@ jobs:
     setDispatching(true)
     setNotice({ kind: 'info', text: `Starting ${workflowFile} on ${c.branch || 'main'}…` })
     try {
-      await apiRequest(`${repoPath}/run-tests`, {
+      const res = await apiRequest<{ ref?: string }>(`${repoPath}/run-tests`, {
         method: 'POST',
         body: JSON.stringify({
           ref: c.branch || 'main',
@@ -267,9 +271,10 @@ jobs:
           selectedFiles: chosen.map((t) => t.filePath),
         }),
       })
-      setNotice({ kind: 'ok', text: `Test run queued on GitHub Actions (${c.branch || 'main'}). Live status will refresh every 5s.` })
+      const ranRef = res?.ref || c.branch || 'main'
+      setNotice({ kind: 'ok', text: `Test run queued on GitHub Actions (${ranRef}). Live status refreshes every 5s.` })
       window.setTimeout(() => {
-        void loadRuns()
+        void loadRuns(true)
       }, 2500)
     } catch (e) {
       setNotice({ kind: 'err', text: e instanceof Error ? e.message : 'Could not trigger test run.' })

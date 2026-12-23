@@ -378,24 +378,29 @@ def run_tests_via_actions(
     if not token:
         raise HTTPException(409, "Connect your GitHub account first to trigger workflow runs.")
     url = f"{root}/actions/workflows/{urllib.parse.quote(payload.workflow, safe='')}/dispatches"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    target_ref = payload.ref
     try:
-        resp = requests.post(
-            url,
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-            },
-            json={"ref": payload.ref},
-            timeout=15,
-        )
+        resp = requests.post(url, headers=headers, json={"ref": target_ref}, timeout=15)
+        # If the comparison branch lacks the workflow file, fall back to the repo's default branch
+        if resp.status_code in (404, 422):
+            meta_resp = requests.get(root, headers=headers, timeout=10)
+            if meta_resp.status_code == 200:
+                default_branch = str((meta_resp.json() or {}).get("default_branch") or "")
+                if default_branch and default_branch != target_ref:
+                    target_ref = default_branch
+                    resp = requests.post(url, headers=headers, json={"ref": target_ref}, timeout=15)
     except requests.RequestException as exc:
         raise HTTPException(502, "Could not reach GitHub Actions API.") from exc
     if resp.status_code == 204:
         return {
             "dispatched": True,
             "workflow": payload.workflow,
-            "ref": payload.ref,
+            "ref": target_ref,
             "selectedCount": len(payload.selectedFiles),
             "actionsUrl": f"https://github.com/{owner}/{repo}/actions/workflows/{payload.workflow}",
         }
