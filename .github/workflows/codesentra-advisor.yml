@@ -28,7 +28,7 @@ jobs:
         run: |
           if [[ "$BASE" =~ ^0+$ ]]; then BASE=$(git rev-parse HEAD^); fi
           python3 -I tools/pr_advisor.py "$BASE" "$HEAD" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: codesentra-plan
           path: ${{ runner.temp }}/codesentra-plan.json
@@ -83,7 +83,7 @@ jobs:
           PY
           if [ "$rc" = 0 ]; then cp "$RUNNER_TEMP/outcomes/links.json" "$RUNNER_TEMP/prior/"; fi
           exit "$rc"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: codesentra-execution
