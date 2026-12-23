@@ -118,7 +118,7 @@ export function AppShell({
             </React.Fragment>)}
           </nav>
           <div className="cs-menu-anchor cs-more">
-            <button className="cs-button" aria-expanded={menu === 'views'} onClick={() => setMenu(menu === 'views' ? null : 'views')}>
+            <button className="cs-button" aria-label="More navigation views" aria-expanded={menu === 'views'} onClick={() => setMenu(menu === 'views' ? null : 'views')}>
               <Menu size={16}/><span>More</span><ChevronDown size={13}/>
             </button>
             {menu === 'views' && <div className="cs-popover">

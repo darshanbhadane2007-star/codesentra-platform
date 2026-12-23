@@ -47,6 +47,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
 
   return (
     <div className="min-h-screen w-full bg-[#050505] text-[#FAFAFA] font-sans antialiased selection:bg-[#111111] selection:text-white">
+      <main>
       {/* =========================================================================
           SECTION 1: HERO (CLEAR 4K CINEMATIC VIDEO · MINIMAL SITE HERO)
       ========================================================================== */}
@@ -332,7 +333,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </div>
 
               <div className="mt-3 rounded-[6px] border border-[#292929] bg-[#050505] p-3.5 font-mono text-[12px] leading-[22px]">
-                <div className="text-[#666666]">@@ -142,5 +142,6 @@ def process_transaction(amount, currency):</div>
+                <div className="text-[#8A8A8A]">@@ -142,5 +142,6 @@ def process_transaction(amount, currency):</div>
                 <div className="text-[#A1A1AA]">      ledger_entry = self.ledger.draft(amount, currency)</div>
                 <div className="bg-[#DC5555]/15 text-[#DC5555] px-1.5 rounded -mx-1.5">
                   -   if not self.gateway.is_active: raise GatewayDown()
@@ -357,8 +358,8 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </div>
 
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-[6px] border border-[#4169E1]/50 bg-[#050505] p-3.5 space-y-1.5">
-                  <div className="font-mono text-[10px] uppercase text-[#4169E1]">0-Hop Modified</div>
+                <div className="rounded-[6px] border border-[#525252] bg-[#050505] p-3.5 space-y-1.5">
+                  <div className="font-mono text-[10px] uppercase text-[#D4D4D4]">0-Hop Modified</div>
                   <div className="font-mono text-[13px] font-semibold text-[#FAFAFA]">PaymentGateway</div>
                   <div className="text-[11px] text-[#A1A1AA]">process_transaction()</div>
                 </div>
@@ -550,6 +551,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           </div>
         </div>
       </section>
+      </main>
 
       {/* =========================================================================
           SECTION 7: MINIMAL ENTERPRISE FOOTER
