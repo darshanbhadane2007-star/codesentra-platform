@@ -15,8 +15,23 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .forest import RandomForest
-from .validate import FEATURE_COLUMNS
+import sys as _sys
+try:
+    from .forest import RandomForest
+    from .validate import FEATURE_COLUMNS
+except ImportError:
+    _base_pkg = Path(__file__).resolve().parents[3] / "ml" / "codesentra_ml"
+    if _base_pkg.is_dir():
+        _pkg_str = str(_base_pkg)
+        if _pkg_str not in __path__ if "__path__" in globals() else True:
+            _ml_root = str(_base_pkg.parent)
+            if _ml_root not in _sys.path:
+                _sys.path.append(_ml_root)
+        _mod = _sys.modules.get(__package__)
+        if _mod is not None and hasattr(_mod, "__path__") and _pkg_str not in _mod.__path__:
+            _mod.__path__.append(_pkg_str)
+    from .forest import RandomForest
+    from .validate import FEATURE_COLUMNS
 
 ARTIFACT_VERSION = 1
 
