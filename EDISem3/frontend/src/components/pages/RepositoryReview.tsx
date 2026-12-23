@@ -249,20 +249,20 @@ jobs:
     {(page==='ai-risk'||page==='reports') && <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         <div className="cs-panel p-4">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Change Risk</div>
-          <div className="mt-1 text-xl font-semibold text-zinc-100">{c.overallRiskScore}/100 <span className="text-xs font-normal text-zinc-400 uppercase">· {c.overallRiskLevel}</span></div>
+          <div className="text-[12px] font-medium text-[#737373]">Change risk</div>
+          <div className="mt-1 text-[18px] font-semibold text-[#171717]">{c.overallRiskScore}/100 <span className="text-[12px] font-normal text-[#737373]">· {c.overallRiskLevel}</span></div>
         </div>
         <div className="cs-panel p-4">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Changed Files</div>
-          <div className="mt-1 text-xl font-semibold text-zinc-100">{a.changedFilesCount}</div>
+          <div className="text-[12px] font-medium text-[#737373]">Changed files</div>
+          <div className="mt-1 text-[18px] font-semibold text-[#171717]">{a.changedFilesCount}</div>
         </div>
         <div className="cs-panel p-4">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Line Diff</div>
-          <div className="mt-1 text-xl font-semibold text-zinc-100">+{a.linesAdded} <span className="text-zinc-400">/ −{a.linesDeleted}</span></div>
+          <div className="text-[12px] font-medium text-[#737373]">Line diff</div>
+          <div className="mt-1 text-[18px] font-semibold text-[#171717]">+{a.linesAdded} <span className="text-[#737373]">/ −{a.linesDeleted}</span></div>
         </div>
         <div className="cs-panel p-4">
-          <div className="text-[11px] uppercase tracking-wider text-zinc-400">Tests Selected</div>
-          <div className="mt-1 text-xl font-semibold text-zinc-100">{chosen.length} <span className="text-xs font-normal text-zinc-400">/ {a.totalTestsDiscovered} found</span></div>
+          <div className="text-[12px] font-medium text-[#737373]">Tests selected</div>
+          <div className="mt-1 text-[18px] font-semibold text-[#171717]">{chosen.length} <span className="text-[12px] font-normal text-[#737373]">/ {a.totalTestsDiscovered} found</span></div>
         </div>
       </div>
       <div className="cs-panel p-4 mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300">
@@ -304,10 +304,10 @@ jobs:
       {page==='reports' && <>
         <div className="cs-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-medium text-zinc-100">Export Regression Report</div>
-            <div className="text-xs text-zinc-400">Download full test selection, risk scores, and run evidence.</div>
+            <div className="text-[14px] font-semibold text-[#171717]">Export regression report</div>
+            <div className="text-[13px] text-[#737373]">Download selected tests, risk scores, and run results.</div>
           </div>
-          <div className="flex flex-wrap gap-2">{['json','csv','html','pdf'].map(fmt=><button key={fmt} className={fmt==='pdf'?'cs-button cs-primary':'cs-button'} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print / Save PDF':fmt.toUpperCase()}</button>)}</div>
+          <div className="flex flex-wrap gap-2">{['json','csv','html','pdf'].map(fmt=><button key={fmt} className={fmt==='pdf'?'cs-button cs-primary':'cs-button'} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print or save PDF':fmt.toUpperCase()}</button>)}</div>
         </div>
         <div className="mt-6"><AutomationStatusCard /></div>
       </>}
