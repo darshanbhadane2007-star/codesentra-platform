@@ -239,17 +239,33 @@ def commit_file_to_github(
     }
     if payload.sha:
         body["sha"] = payload.sha
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    target_branch = payload.branch
     try:
         resp = requests.put(
             f"{root}/contents/{encoded_path}",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Accept": "application/vnd.github+json",
-                "X-GitHub-Api-Version": "2022-11-28",
-            },
+            headers=headers,
             json=body,
             timeout=20,
         )
+        # If the selected branch doesn't exist, retry against the repo's real default branch
+        if resp.status_code == 404:
+            meta_resp = requests.get(root, headers=headers, timeout=10)
+            if meta_resp.status_code == 200:
+                default_branch = str((meta_resp.json() or {}).get("default_branch") or "")
+                if default_branch and default_branch != target_branch:
+                    target_branch = default_branch
+                    body["branch"] = target_branch
+                    resp = requests.put(
+                        f"{root}/contents/{encoded_path}",
+                        headers=headers,
+                        json=body,
+                        timeout=20,
+                    )
     except requests.RequestException as exc:
         raise HTTPException(502, "Could not reach GitHub API.") from exc
     if resp.status_code in (200, 201):
@@ -258,18 +274,29 @@ def commit_file_to_github(
         content = res.get("content") if isinstance(res.get("content"), dict) else {}
         return {
             "path": payload.path,
-            "branch": payload.branch,
+            "branch": target_branch,
             "commitSha": str(commit.get("sha") or "")[:12],
             "contentSha": str(content.get("sha") or ""),
-            "htmlUrl": commit.get("html_url") or f"https://github.com/{owner}/{repo}/blob/{urllib.parse.quote(payload.branch, safe='')}/{encoded_path}",
+            "htmlUrl": commit.get("html_url") or f"https://github.com/{owner}/{repo}/blob/{urllib.parse.quote(target_branch, safe='')}/{encoded_path}",
         }
+    gh_msg = ""
+    try:
+        gh_msg = str((resp.json() or {}).get("message") or "")
+    except Exception:
+        pass
+    is_workflow = payload.path.startswith(".github/workflows/")
     if resp.status_code == 409:
         raise HTTPException(409, "File changed on GitHub since you opened it (conflict). Refresh the file and retry.")
-    if resp.status_code in (401, 403):
-        raise HTTPException(403, "GitHub denied pushing to this repository. Ensure you have write permission and repo scope.")
+    if resp.status_code in (401, 403) or (resp.status_code == 404 and is_workflow):
+        hint = (
+            " Disconnect and reconnect GitHub in Settings to grant 'workflow' permission."
+            if is_workflow
+            else " Ensure your account has write access and 'repo' scope."
+        )
+        raise HTTPException(403, f"GitHub refused creating/updating '{payload.path}' ({resp.status_code}: {gh_msg or 'missing permission'}).{hint}")
     if resp.status_code == 404:
-        raise HTTPException(404, "Repository or branch not found on GitHub.")
-    raise HTTPException(502, f"GitHub commit failed ({resp.status_code}).")
+        raise HTTPException(404, f"Repository or branch '{target_branch}' not found on GitHub. ({gh_msg or 'check repository access'})")
+    raise HTTPException(502, f"GitHub commit failed ({resp.status_code}: {gh_msg}).")
 
 
 @github_router.get("/repos/{owner}/{repo}/workflows")
