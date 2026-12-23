@@ -6,7 +6,7 @@
 
 CodeSentra compares Git revisions, scores changed commits and candidate tests using trained Random Forest models, visualizes blast radius in an interactive dependency graph, and dispatches real test runs through GitHub Actions or an isolated local Docker runner.
 
-[Live App](https://codesentra-darshan.vercel.app) · [Sign In](https://codesentra-darshan.vercel.app/login) · [Workspace](https://codesentra-darshan.vercel.app/workspace) · [Security Assessment](security/security-checklist.md) · [Audit Report](AUDIT.md) · [Benchmarks](EDISem3/benchmarks/README.md)
+[Live App](https://codesentra-darshan.vercel.app) · [Sign In](https://codesentra-darshan.vercel.app/login) · [Workspace](https://codesentra-darshan.vercel.app/workspace) · [Security Assessment](security/security-checklist.md) · [Audit Report](docs/AUDIT.md) · [Benchmarks](EDISem3/benchmarks/README.md)
 
 ---
 
@@ -90,8 +90,12 @@ Cloud export verification for `rf_regression_v2`: `100 / 100` matching predictio
 ├── Dockerfile             # Non-root Python 3.12 API container with /api/health check
 ├── docker-compose.yml     # Local API container configuration
 ├── start-local.ps1        # One-command Windows local dev launcher
-├── AUDIT.md               # Phase 1–8 engineering audit log
-└── FIXES.md               # Root-cause fixes & verification proof
+├── docs/
+│   ├── AUDIT.md           # Phase 1–8 engineering audit log
+│   └── FIXES.md           # Root-cause fixes & verification proof
+├── scripts/
+│   └── render_clean_video.py # Hero video generator utility
+├── pyproject.toml         # Ruff lint/format configuration
 ```
 
 ---
