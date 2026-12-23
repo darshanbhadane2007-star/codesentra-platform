@@ -1,5 +1,6 @@
 import { RepositoryReview } from './components/pages/RepositoryReview'
 import { RepoActivityPage } from './components/pages/RepoActivityPage'
+import { ImpactGraphPage } from './components/pages/ImpactGraphPage'
 import { SettingsPage } from './components/pages/SettingsPage'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage } from './components/auth/AuthPage'
@@ -433,7 +434,7 @@ export default function App() {
     )
   }
 
-  const needsData = !['dashboard','projects','import-project','reports','issues','pulls','actions','settings'].includes(activePage) &&
+  const needsData = !['dashboard','projects','import-project','reports','issues','pulls','actions','settings','impact-analysis','dependency-graph'].includes(activePage) &&
     (!selectedChangeset.diffFiles.length ||
      (session.method !== 'passkey' && ['impact-analysis','dependency-graph','test-results'].includes(activePage)))
   return (
@@ -513,14 +514,23 @@ export default function App() {
           onNavigate={setActivePage}
         />
       )}
-      {activePage === 'impact-analysis' && (
+      {(activePage === 'impact-analysis' || activePage === 'dependency-graph') && session.method !== 'passkey' && (
+        <ImpactGraphPage
+          changeset={selectedChangeset}
+          chosen={selectedTests}
+          threshold={threshold}
+          query={globalQuery}
+          onNavigate={setActivePage}
+        />
+      )}
+      {activePage === 'impact-analysis' && session.method === 'passkey' && (
         <ImpactAnalysisPage
           changeset={selectedChangeset}
           globalQuery={globalQuery}
           onNavigate={setActivePage}
         />
       )}
-      {activePage === 'dependency-graph' && (
+      {activePage === 'dependency-graph' && session.method === 'passkey' && (
         <DependencyVisualizationPage
           changeset={selectedChangeset}
           onNavigate={setActivePage}
