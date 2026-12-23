@@ -205,7 +205,6 @@ export function SettingsPage({
             </button>
             <button
               className="cs-button"
-              style={{ borderColor: 'rgba(239,68,68,0.4)', color: '#f87171' }}
               onClick={onSignOut}
             >
               <LogOut size={14} />
@@ -239,7 +238,7 @@ export function SettingsPage({
                 {ghStatus.connected ? (
                   <>
                     <CheckCircle2 size={16} className="text-emerald-400" />
-                    Connected as <span className="font-mono text-amber-300">@{ghStatus.login || 'github-user'}</span>
+                    Connected as <span className="font-mono text-zinc-100">@{ghStatus.login || 'github-user'}</span>
                   </>
                 ) : (
                   <>
@@ -258,8 +257,7 @@ export function SettingsPage({
               </button>
               {ghStatus.connected && !confirmDisconnect && (
                 <button
-                  className="cs-button"
-                  style={{ borderColor: 'rgba(239,68,68,0.4)', color: '#f87171' }}
+                  className="cs-button hover:text-red-400"
                   onClick={() => setConfirmDisconnect(true)}
                 >
                   Disconnect
@@ -303,7 +301,7 @@ export function SettingsPage({
               <label htmlFor="cs-threshold-slider" className="font-medium text-zinc-100">
                 Default minimum score threshold
               </label>
-              <span className="font-mono text-sm font-semibold text-amber-400">
+              <span className="font-mono text-sm font-semibold text-zinc-100">
                 {Math.round(threshold * 100)}%
               </span>
             </div>
@@ -318,7 +316,7 @@ export function SettingsPage({
                 onThresholdChange(Number(e.target.value) / 100)
                 showSaved(`Default threshold set to ${e.target.value}%.`)
               }}
-              className="w-full accent-amber-500 cursor-pointer"
+              className="w-full accent-zinc-200 cursor-pointer"
             />
             <p className="text-xs text-zinc-400">
               Tests scored at or above this Random Forest threshold are selected automatically in your Test Plan.

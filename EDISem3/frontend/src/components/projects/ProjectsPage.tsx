@@ -196,37 +196,22 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <SectionHeader
-        kicker="PROJECT REPOSITORIES"
-        title="Project Management"
-        highlight="& Workspaces"
-        description="Inspect, switch, and launch differential regression analysis across connected GitHub repositories and uploaded codebase archives."
-        actions={
-          <div className="flex items-center gap-2.5">
-            <SecondaryButton size="sm" onClick={() => loadProjects(false)} disabled={isRefreshing || isLoading}>
-              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </SecondaryButton>
-            <PrimaryButton size="sm" onClick={() => onNavigate('import-project')}>
-              <Plus className="h-3.5 w-3.5" />
-              Import Project
-            </PrimaryButton>
-          </div>
-        }
-      />
-
-      {/* Storage Backend Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-[6px] border border-[#1F1F1F] bg-[#0A0A0A] px-3.5 py-2.5 text-copy-13">
-        <div className="flex items-center gap-2.5 text-[#A0A0A0]">
-          <Database className="h-4 w-4 text-[#EDEDED]" />
-          <span>Storage Engine:</span>
-          <span className={`inline-flex items-center gap-1.5 font-medium ${isLocalMode ? 'text-[#F5A623]' : 'text-[#22A06B]'}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${isLocalMode ? 'bg-[#F5A623]' : 'bg-[#22A06B]'}`} />
-            {isLocalMode ? 'Local demo storage' : 'CodeSentra API & SQLite'}
-          </span>
+      <div className="flex flex-col gap-3 border-b border-[#23232A] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-[20px] font-semibold tracking-tight text-[#EDEDED]">Repositories</h1>
+          <p className="mt-0.5 text-[13px] text-[#9CA3AF]">
+            Connected GitHub repositories and local archives ({projects.length} total).
+          </p>
         </div>
-        <div className="text-label-12-mono text-[#878787]">
-          Total Projects: <span className="text-[#EDEDED] font-medium">{projects.length}</span>
+        <div className="flex items-center gap-2">
+          <SecondaryButton size="sm" onClick={() => loadProjects(false)} disabled={isRefreshing || isLoading}>
+            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            Refresh
+          </SecondaryButton>
+          <PrimaryButton size="sm" onClick={() => onNavigate('import-project')}>
+            <Plus className="h-3.5 w-3.5" />
+            Import repository
+          </PrimaryButton>
         </div>
       </div>
 
@@ -321,132 +306,108 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
           </div>
         </Card>
       ) : (
-        /* Project Cards Grid */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        /* GitHub-style Repository List */
+        <div className="rounded-[8px] border border-[#23232A] bg-[#0B0B0E] divide-y divide-[#1E1E24] overflow-hidden">
           {filteredProjects.map((project) => (
             <div
               key={project.id}
               onClick={(event) => project.sourceType === 'local_git' ? handleAnalyzeLocal(event, project.id) : onSelectProject(project)}
-              className="group relative flex flex-col justify-between rounded-[8px] border border-[#2E2E2E] bg-[#000000] p-4.5 hover:border-[#454545] hover:bg-[#0A0A0A] transition-colors cursor-pointer"
+              className="group flex flex-col gap-3 px-4 py-4 hover:bg-[#121216] transition-colors cursor-pointer sm:flex-row sm:items-center sm:justify-between"
             >
-              {/* Card Top: Source badge, status & delete button */}
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[15px] font-semibold text-[#EDEDED] group-hover:text-white group-hover:underline truncate max-w-full">
+                    {project.name}
+                  </span>
                   {formatSourceBadge(project.sourceType)}
-                  <div className="flex items-center gap-1.5">
-                    {formatStatusBadge(project.status)}
-                    <button
-                      type="button"
-                      onClick={(e) => handleDelete(e, project.id)}
-                      disabled={deletingId === project.id}
-                      className="p-1 rounded text-[#878787] hover:text-[#E5484D] hover:bg-[rgba(229,72,77,0.1)] transition-colors cursor-pointer"
-                      title="Delete project"
-                    >
-                      {deletingId === project.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E5484D]" />
-                      ) : (
-                        <Trash2 className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </div>
+                  {formatStatusBadge(project.status)}
                 </div>
 
-                {/* Project Title & Description */}
-                <h3 className="text-label-14 font-semibold text-[#EDEDED] group-hover:text-white transition-colors truncate">
-                  {project.name}
-                </h3>
                 {project.description ? (
-                  <p className="mt-1 text-copy-13 text-[#878787] line-clamp-2 leading-normal">
+                  <p className="text-[13px] text-[#9CA3AF] line-clamp-1 max-w-2xl">
                     {project.description}
                   </p>
-                ) : (
-                  <p className="mt-1 text-copy-13 text-[#666666] italic">No description provided</p>
-                )}
-              </div>
+                ) : null}
 
-              {/* Card Middle: Comparison Branch / Commit / Files */}
-              <div className="my-3 rounded-[6px] border border-[#1F1F1F] bg-[#0A0A0A] p-2.5 text-label-12-mono space-y-1.5">
-                <div className="flex items-center justify-between text-[#878787]">
-                  <span className="flex items-center gap-1.5">
-                    <GitBranch className="h-3 w-3 text-[#A0A0A0]" />
-                    Baseline:
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-mono text-[#9CA3AF]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-[#A1A1AA]" />
+                    {project.language || 'Codebase'}
+                    {project.filesCount > 0 ? ` · ${project.filesCount} files` : ''}
                   </span>
-                  <span className="font-medium text-[#EDEDED] truncate max-w-[130px]">
-                    {project.baseRef || 'main'}
+                  <span className="inline-flex items-center gap-1">
+                    <GitBranch className="h-3 w-3" />
+                    <span className="text-[#EDEDED]">{project.baseRef || 'main'}</span>
+                    <span>→</span>
+                    <span className="text-[#22A06B]">{project.targetRef || 'HEAD'}</span>
                   </span>
-                </div>
-                <div className="flex items-center justify-between text-[#878787]">
-                  <span className="flex items-center gap-1.5">
-                    <GitCommitHorizontal className="h-3 w-3 text-[#22A06B]" />
-                    Target:
-                  </span>
-                  <span className="font-medium text-[#22A06B] truncate max-w-[130px]">
-                    {project.targetRef || 'HEAD'}
-                  </span>
-                </div>
-                {project.repoUrl && (
-                  <div className="flex items-center justify-between text-[#878787] pt-1 border-t border-[#1F1F1F]">
-                    <span className="flex items-center gap-1.5">
-                      <ExternalLink className="h-3 w-3" />
-                      Repo:
-                    </span>
+                  {project.repoUrl && (
                     <a
                       href={project.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="text-[#EDEDED] hover:underline truncate max-w-[150px]"
+                      className="inline-flex items-center gap-1 text-[#9CA3AF] hover:text-[#EDEDED] hover:underline"
                     >
+                      <ExternalLink className="h-3 w-3" />
                       {project.repoUrl.replace(/^https?:\/\/github\.com\//, '')}
                     </a>
+                  )}
+                </div>
+
+                {project.sourceType === 'local_git' && (
+                  <div className="pt-1 space-y-2" onClick={(event) => event.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={(event) => handleAnalyzeLocal(event, project.id)}
+                      disabled={analyzingProjectId === project.id}
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#141418] px-2.5 py-1 text-[12px] text-[#EDEDED] hover:border-[#454545] disabled:opacity-60"
+                    >
+                      {analyzingProjectId === project.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
+                      Refresh local analysis
+                    </button>
+                    {localAnalysisError[project.id] && (
+                      <p className="text-[12px] text-[#E5484D]">{localAnalysisError[project.id]}</p>
+                    )}
+                    {localAnalysis[project.id] && (
+                      <div className="rounded-[6px] border border-[#23232A] bg-[#09090B] p-2.5 text-[12px] text-[#9CA3AF]">
+                        <div className="font-mono text-[#EDEDED]">
+                          {localAnalysis[project.id].summary.changedFiles} changed files · {localAnalysis[project.id].summary.impactedTestFiles} test-file matches
+                        </div>
+                        <div className="mt-1 max-h-24 space-y-1 overflow-y-auto">
+                          {localAnalysis[project.id].testCandidates.slice(0, 4).map((candidate) => (
+                            <div key={candidate.testId} className="truncate">
+                              <code>{candidate.testId}</code>
+                              <span className="ml-2 text-[#A1A1AA]">{candidate.impactType === 'direct_import' ? 'direct import' : 'path match'}</span>
+                            </div>
+                          ))}
+                          {localAnalysis[project.id].testCandidates.length === 0 && <div>No static test matches found.</div>}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
 
-              {project.sourceType === 'local_git' && (
-                <div className="space-y-2" onClick={(event) => event.stopPropagation()}>
-                  <button
-                    type="button"
-                    onClick={(event) => handleAnalyzeLocal(event, project.id)}
-                    disabled={analyzingProjectId === project.id}
-                    className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#2E2E2E] bg-[#090909] px-2.5 py-1.5 text-[11px] text-[#EDEDED] hover:border-[#555] disabled:opacity-60"
-                  >
-                    {analyzingProjectId === project.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
-                    Refresh local analysis
-                  </button>
-                  {localAnalysisError[project.id] && (
-                    <p className="text-[11px] text-[#E5484D]">{localAnalysisError[project.id]}</p>
-                  )}
-                  {localAnalysis[project.id] && (
-                    <div className="rounded-[5px] border border-[#1F1F1F] bg-[#070707] p-2.5 text-[11px] text-[#A0A0A0]">
-                      <div className="font-mono text-[#EDEDED]">
-                        {localAnalysis[project.id].summary.changedFiles} changed files · {localAnalysis[project.id].summary.impactedTestFiles} test-file matches
-                      </div>
-                      <div className="mt-1 max-h-24 space-y-1 overflow-y-auto">
-                        {localAnalysis[project.id].testCandidates.slice(0, 4).map((candidate) => (
-                          <div key={candidate.testId} className="truncate">
-                            <code>{candidate.testId}</code>
-                            <span className="ml-2 text-[#60A5FA]">{candidate.impactType === 'direct_import' ? 'direct import' : 'path match'}</span>
-                          </div>
-                        ))}
-                        {localAnalysis[project.id].testCandidates.length === 0 && <div>No static test matches found.</div>}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Card Bottom: Metadata and Open Action */}
-              <div className="flex items-center justify-between pt-2 border-t border-[#1F1F1F] text-label-12-mono text-[#878787]">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#EDEDED]" />
-                  <span>{project.language || 'Codebase'}</span>
-                  {project.filesCount > 0 && <span>· {project.filesCount} files</span>}
-                </div>
-                <div className="flex items-center gap-1 text-[#EDEDED] font-medium group-hover:translate-x-0.5 transition-transform">
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#141418] px-3 py-1.5 text-[12px] font-medium text-[#EDEDED] group-hover:border-[#454545]">
                   <span>{project.sourceType === 'local_git' ? 'Analyze' : 'Open'}</span>
-                  <ArrowRight className="h-3 w-3" />
-                </div>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => handleDelete(e, project.id)}
+                  disabled={deletingId === project.id}
+                  aria-label={`Delete ${project.name}`}
+                  className="p-1.5 rounded-[6px] border border-transparent text-[#878787] hover:text-[#E5484D] hover:border-[#E5484D]/30 hover:bg-[rgba(229,72,77,0.08)] transition-colors cursor-pointer"
+                  title="Delete project"
+                >
+                  {deletingId === project.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-[#E5484D]" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+                </button>
               </div>
             </div>
           ))}
