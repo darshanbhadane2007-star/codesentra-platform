@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { apiRequest } from '../../services/backend'
+import { disconnectGitHubOAuth, startGitHubOAuth } from '../../services/githubService'
 import type { ChangesetAnalysis, PageId, RegressionTestCase } from '../../types/analysis'
 
 interface WorkflowInfo {
@@ -356,7 +357,7 @@ jobs:
         {notice && (
           <div
             role="status"
-            className="mt-4 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-xs"
+            className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-xs"
             style={{
               borderColor:
                 notice.kind === 'ok'
@@ -374,8 +375,25 @@ jobs:
                 notice.kind === 'ok' ? '#86efac' : notice.kind === 'err' ? '#fca5a5' : '#fcd34d',
             }}
           >
-            {notice.kind === 'err' ? <AlertCircle size={14} /> : <CheckCircle2 size={14} />}
-            <span>{notice.text}</span>
+            <div className="flex items-center gap-2">
+              {notice.kind === 'err' ? <AlertCircle size={14} /> : <CheckCircle2 size={14} />}
+              <span>{notice.text}</span>
+            </div>
+            {notice.kind === 'err' && notice.text.toLowerCase().includes('workflow') && (
+              <button
+                className="cs-button cs-primary"
+                onClick={async () => {
+                  try {
+                    await disconnectGitHubOAuth().catch(() => {})
+                    await startGitHubOAuth()
+                  } catch (err) {
+                    setNotice({ kind: 'err', text: err instanceof Error ? err.message : 'GitHub reconnect failed.' })
+                  }
+                }}
+              >
+                Reconnect GitHub (grant workflow)
+              </button>
+            )}
           </div>
         )}
       </section>
