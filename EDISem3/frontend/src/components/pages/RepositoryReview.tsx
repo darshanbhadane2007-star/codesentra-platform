@@ -43,11 +43,36 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
     }catch{setImpact(undefined);setMessage('Invalid impact file or mismatched revisions.')}
   }
   const [message,setMessage]=useState('')
+  const [dispatching,setDispatching]=useState(false)
+  const [workflowFile,setWorkflowFile]=useState('codesentra-verify.yml')
+  const [recentRuns,setRecentRuns]=useState<{id?:number,number?:number,title:string,status?:string,conclusion?:string|null,branch?:string,target?:string,htmlUrl?:string}[]>([])
+  const [runsLoading,setRunsLoading]=useState(false)
   const [receipt,setReceipt]=useState<{key:string,id:string,status:string,seconds:number}|null>(null)
   const key=JSON.stringify(plan)
   const run=receipt?.key===key?receipt:null
   const summary=run?'Imported run '+run.id+' · '+run.status+' · '+run.seconds+' s':'No result for this selection'
   const repoPath='/github/repos/'+c.repo.split('/').map(encodeURIComponent).join('/')
+  async function loadRuns(){
+    setRunsLoading(true)
+    try {
+      const rows=await apiRequest<typeof recentRuns>(repoPath+'/history/actions')
+      setRecentRuns(Array.isArray(rows)?rows.slice(0,8):[])
+    }catch(e){setMessage(e instanceof Error?e.message:'Could not load workflow runs.')}
+    finally{setRunsLoading(false)}
+  }
+  async function triggerCloudRun(){
+    setDispatching(true)
+    setMessage('Triggering '+workflowFile+' on '+c.branch+'…')
+    try {
+      const res=await apiRequest<{dispatched:boolean,workflow:string,ref:string,actionsUrl:string}>(repoPath+'/run-tests',{
+        method:'POST',
+        body:JSON.stringify({ref:c.branch||'main',workflow:workflowFile,selectedFiles:plan.files}),
+      })
+      setMessage('Workflow '+res.workflow+' queued on '+res.ref+'. Refreshing runs…')
+      setTimeout(()=>void loadRuns(),2500)
+    }catch(e){setMessage(e instanceof Error?e.message:'Could not trigger GitHub Actions run.')}
+    finally{setDispatching(false)}
+  }
   async function listHistory(kind:string){
     setHistory([])
     setMessage('Loading '+kind+'…')
@@ -122,13 +147,42 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
     {message && <p role="status">{message}</p>}
     {page==='test-results' && <>
       <h2>{summary}</h2>
-      <p>Run selected files in an isolated Docker container on a trusted machine. Requires a trusted local image with pytest or Vitest and the project dependencies. Select one framework per run.</p>
-      <button className="action" disabled={!chosen.length||!plan.target} onClick={()=>save('plan.json',key,'application/json')}>Download plan ({chosen.length})</button>
-      <a href="/codesentra-run.py" download>Download Python runner</a>
-      <p>From the repository root at {plan.target}, run</p>
-      <code>python codesentra-run.py plan.json sha256:YOUR_IMAGE_ID</code>
-      <p>Import the result JSON here. Results are user-supplied, kept in this review and never used as a verified merge check.</p>
-      <input type="file" accept=".json" aria-label="Import run result" onChange={e=>{const f=e.target.files?.[0];if(f)void importRun(f);e.target.value=''}}/>
+      {c.repositoryUrl && <section className="cs-panel" style={{padding:'18px',margin:'16px 0'}}>
+        <h3 style={{margin:'0 0 8px',fontSize:'15px',fontWeight:650}}>Option A · Run real tests via GitHub Actions</h3>
+        <p style={{margin:'0 0 12px',color:'#a1a1aa',fontSize:'13px'}}>Dispatches your repository&apos;s workflow via GitHub Actions on branch <code>{c.branch||'main'}</code> (no untrusted code runs on Vercel).</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
+          <input value={workflowFile} onChange={e=>setWorkflowFile(e.target.value)} aria-label="Workflow filename"
+            placeholder="codesentra-verify.yml" style={{padding:'7px 10px',borderRadius:'8px',border:'1px solid #24242b',background:'#0a0a0d',color:'#f4f4f5',fontSize:'13px'}}/>
+          <button className="cs-button cs-primary" disabled={dispatching||!workflowFile.trim()} onClick={()=>void triggerCloudRun()}>
+            {dispatching?'Triggering…':'Run on GitHub Actions'}
+          </button>
+          <button className="cs-button" disabled={runsLoading} onClick={()=>void loadRuns()}>
+            {runsLoading?'Refreshing…':'Refresh runs'}
+          </button>
+          <button className="cs-button" onClick={()=>navigate('actions')}>Open Actions tab</button>
+        </div>
+        {recentRuns.length>0 && <div style={{marginTop:'14px',display:'grid',gap:'6px'}}>
+          {recentRuns.map((r,i)=><div key={r.id??i} style={{display:'flex',justifyContent:'space-between',gap:'10px',padding:'8px 10px',border:'1px solid #24242b',borderRadius:'8px',fontSize:'12px'}}>
+            <span><strong>#{r.number??'?'}</strong> · {r.title} <span style={{color:'#8e8e98'}}>({r.branch})</span></span>
+            <span style={{color:r.conclusion==='success'?'#22c55e':r.conclusion==='failure'?'#f87171':'#fbbf24'}}>
+              {(r.conclusion||r.status||'queued').replace(/_/g,' ')}
+              {r.htmlUrl && <> · <a href={r.htmlUrl} target="_blank" rel="noopener noreferrer" style={{textDecoration:'underline'}}>Log</a></>}
+            </span>
+          </div>)}
+        </div>}
+      </section>}
+      <section className="cs-panel" style={{padding:'18px',margin:'16px 0'}}>
+        <h3 style={{margin:'0 0 8px',fontSize:'15px',fontWeight:650}}>Option B · Run locally in isolated Docker</h3>
+        <p style={{fontSize:'13px',color:'#a1a1aa'}}>Requires a trusted local image with pytest or Vitest and project dependencies. Select one framework per run.</p>
+        <div style={{display:'flex',flexWrap:'wrap',gap:'8px',margin:'10px 0'}}>
+          <button className="cs-button" disabled={!chosen.length||!plan.target} onClick={()=>save('plan.json',key,'application/json')}>Download plan ({chosen.length})</button>
+          <a className="cs-button" href="/codesentra-run.py" download>Download Python runner</a>
+        </div>
+        <p style={{fontSize:'12px',color:'#8e8e98'}}>From the repository root at <code>{plan.target}</code>, run:</p>
+        <code style={{display:'block',padding:'8px 10px',background:'#0a0a0d',borderRadius:'6px',margin:'6px 0 12px'}}>python codesentra-run.py plan.json sha256:YOUR_IMAGE_ID</code>
+        <p style={{fontSize:'12px',color:'#8e8e98'}}>Import the result JSON receipt here (self-reported, kept in this review):</p>
+        <input type="file" accept=".json" aria-label="Import run result" onChange={e=>{const f=e.target.files?.[0];if(f)void importRun(f);e.target.value=''}}/>
+      </section>
     </>}
     {page==='code-comparison'  && <>
       <p>{a.changedFilesCount} files · +{a.linesAdded} −{a.linesDeleted}</p>
