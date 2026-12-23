@@ -77,6 +77,6 @@ def browse_repository(user_id: str, owner: str, repo: str, ref: str, path: str =
             pass
     return {
         "kind": "file", "path": path, "name": result.get("name", ""),
-        "size": size, "text": preview,
+        "size": size, "sha": result.get("sha", ""), "text": preview,
         "message": "" if preview is not None else "Preview is unavailable for this binary, linked or large file. Open the file on GitHub.",
     }

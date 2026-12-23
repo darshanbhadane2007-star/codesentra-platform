@@ -15,8 +15,8 @@ import {
 } from '../../services/githubService'
 import { saveProjectRecord } from '../../services/backendStore'
 import {
-  browseRepository, loadRepositorySummary, repositoryCoordinates,
-  type RepositoryContent, type RepositoryEntry, type RepositorySummary,
+  browseRepository, commitRepositoryFile, loadCompareStatus, loadRepositorySummary, repositoryCoordinates,
+  type CompareStatus, type RepositoryContent, type RepositoryEntry, type RepositorySummary,
 } from '../../services/repositoryBrowser'
 import './workspace.css'
 
@@ -195,9 +195,44 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
   const fileHref=repoUrl?`${repoUrl}/${content.kind==='file'?'blob':'tree'}/${encodeURIComponent(ref)}${path?'/'+path.split('/').map(encodeURIComponent).join('/') : ''}`:null
   const selectedCount=selectedTests.length
 
+  const [compareStatus,setCompareStatus]=useState<CompareStatus|null>(null)
+  const [editing,setEditing]=useState(false)
+  const [draft,setDraft]=useState('')
+  const [commitMsg,setCommitMsg]=useState('')
+  const [pushing,setPushing]=useState(false)
+  const [pushResult,setPushResult]=useState<{ok:boolean,text:string,url?:string}|null>(null)
+
+  useEffect(()=>{
+    if(!repo || !c.baseBranch || !c.branch || c.baseBranch===c.branch){setCompareStatus(null);return}
+    let alive=true
+    loadCompareStatus(repo.owner,repo.repo,c.baseBranch,c.branch)
+      .then(st=>{if(alive)setCompareStatus(st)})
+      .catch(()=>{if(alive)setCompareStatus(null)})
+    return ()=>{alive=false}
+  },[repo,c.baseBranch,c.branch,retry])
+
+  async function pushFile(){
+    if(!repo || content.kind!=='file' || !commitMsg.trim()) return
+    setPushing(true);setPushResult(null)
+    try{
+      const res=await commitRepositoryFile(repo.owner,repo.repo,{
+        path:content.path,
+        branch:c.branch||'main',
+        content:draft,
+        message:commitMsg.trim(),
+        sha:content.sha,
+      })
+      setPushResult({ok:true,text:`Pushed commit ${res.commitSha} to ${res.branch}.`,url:res.htmlUrl})
+      setEditing(false);setCommitMsg('')
+      setRemote(prev=>prev&&prev.kind==='file'?{...prev,text:draft,sha:res.contentSha}:prev)
+    }catch(e){
+      setPushResult({ok:false,text:e instanceof Error?e.message:'Failed to push changes to GitHub.'})
+    }finally{setPushing(false)}
+  }
+
   function changePath(next:string) {
     if (next === path) return
-    setPath(next);setRemote(null);if(repo)setLoading(true)
+    setPath(next);setRemote(null);setEditing(false);setPushResult(null);if(repo)setLoading(true)
   }
 
   if (empty) {
@@ -389,10 +424,30 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
              <footer className="cs-panel-footer">{filteredEntries.length} {filteredEntries.length===1?'entry':'entries'} {query?'· filtered':''}<span>{snapshot?'Saved comparison':'At selected revision'}</span></footer>
            </>:<>
              <div className="cs-preview-toolbar">
-               <strong>{content.name}</strong><div>{fileHref&&<a href={fileHref} target="_blank" rel="noopener noreferrer" className="cs-button">Open source <ExternalLink size={14}/></a>}
-               {content.text!==null&&<button className="cs-button" onClick={()=>saveText(content.name,content.text!)}><ArrowDownToLine size={14}/> Download</button>}</div>
+               <strong>{content.name}</strong>
+               <div>
+                 {repo&&content.text!==null&&!editing&&<button className="cs-button cs-primary" onClick={()=>{setDraft(content.text!);setCommitMsg(`Update ${content.name}`);setPushResult(null);setEditing(true)}}>Edit &amp; Push</button>}
+                 {editing&&<button className="cs-button" onClick={()=>{setEditing(false);setPushResult(null)}}>Cancel edit</button>}
+                 {fileHref&&<a href={fileHref} target="_blank" rel="noopener noreferrer" className="cs-button">Open source <ExternalLink size={14}/></a>}
+                 {content.text!==null&&<button className="cs-button" onClick={()=>saveText(content.name,content.text!)}><ArrowDownToLine size={14}/> Download</button>}
+               </div>
              </div>
+             {pushResult&&<div role="status" className="cs-alert" style={{margin:'10px 14px',borderColor:pushResult.ok?'rgba(34,197,94,0.4)':'rgba(239,68,68,0.4)',color:pushResult.ok?'#86efac':'#fca5a5'}}>
+               <span>{pushResult.text}</span>
+               {pushResult.url&&<a href={pushResult.url} target="_blank" rel="noopener noreferrer" style={{marginLeft:'8px',textDecoration:'underline',color:'#fbbf24'}}>View commit ↗</a>}
+             </div>}
              {content.text===null?<div className="cs-list-empty">{content.message}<button className="cs-button" onClick={()=>onNavigate('code-comparison')}>Review changes</button></div>:
+               editing ? <div style={{padding:'14px',display:'grid',gap:'10px'}}>
+                 <textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={18} aria-label="Edit file content"
+                   style={{width:'100%',padding:'12px',borderRadius:'8px',border:'1px solid #24242b',background:'#0a0a0d',color:'#f4f4f5',font:'12px/1.6 ui-monospace,monospace',resize:'vertical'}}/>
+                 <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
+                   <input value={commitMsg} onChange={e=>setCommitMsg(e.target.value)} placeholder="Commit message" aria-label="Commit message"
+                     style={{flex:'1 1 220px',padding:'8px 10px',borderRadius:'8px',border:'1px solid #24242b',background:'#0a0a0d',color:'#f4f4f5',fontSize:'13px'}}/>
+                   <button className="cs-button cs-primary" disabled={pushing||!commitMsg.trim()} onClick={()=>void pushFile()}>
+                     {pushing?'Pushing…':`Commit & Push to ${c.branch||'main'}`}
+                   </button>
+                 </div>
+               </div> :
                <pre className="cs-code-preview">{content.text}</pre>}
            </>}
         </section>
@@ -423,6 +478,10 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
           <p><File size={15}/>{changed.length} changed files</p>
           {c.analysis&&<p><ShieldAlert size={15}/>Change risk {c.overallRiskScore}/100</p>}
           <div className="cs-branch-compare"><code>{c.baseBranch}</code><ArrowRight size={14}/><code>{c.branch}</code></div>
+          {compareStatus&&<div style={{margin:'10px 0',padding:'8px 10px',borderRadius:'8px',fontSize:'12px',border:`1px solid ${compareStatus.conflictHint?'rgba(239,68,68,0.45)':'rgba(34,197,94,0.35)'}`,background:compareStatus.conflictHint?'rgba(239,68,68,0.1)':'rgba(34,197,94,0.08)',color:compareStatus.conflictHint?'#fca5a5':'#86efac'}}>
+            <strong>{compareStatus.conflictHint?'Diverged · Check merge conflicts':compareStatus.status==='identical'?'Up to date':`Status: ${compareStatus.status}`}</strong>
+            <div style={{color:'#a1a1aa',marginTop:'2px'}}>{compareStatus.aheadBy} ahead · {compareStatus.behindBy} behind · {compareStatus.totalCommits} commits</div>
+          </div>}
           <p><CheckCircle2 size={16}/> {selectedCount} selected test {selectedCount===1?'file':'files'}</p>
           <button className="cs-button" onClick={()=>onNavigate('test-selection')}>Open test plan <ArrowRight size={14}/></button>
           <button className="cs-button" onClick={()=>onNavigate('reports')}>View report <ArrowRight size={14}/></button>

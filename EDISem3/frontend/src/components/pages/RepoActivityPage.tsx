@@ -13,7 +13,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { apiRequest } from '../../services/backend'
-import { repositoryCoordinates } from '../../services/repositoryBrowser'
+import { loadPullMergeStatus, repositoryCoordinates, type PullMergeStatus } from '../../services/repositoryBrowser'
 import type { ChangesetAnalysis, PageId } from '../../types/analysis'
 import { AutomationStatusCard } from './AutomationStatusCard'
 
@@ -69,6 +69,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
   const [patches, setPatches] = useState<DiffPatch[] | null>(null)
   const [diffLoading, setDiffLoading] = useState(false)
   const [diffError, setDiffError] = useState<string | null>(null)
+  const [mergeStatus, setMergeStatus] = useState<PullMergeStatus | null>(null)
 
   const repoPath = coords
     ? `/github/repos/${encodeURIComponent(coords.owner)}/${encodeURIComponent(coords.repo)}`
@@ -104,6 +105,12 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
     setDiffLoading(true)
     setDiffError(null)
     setPatches(null)
+    setMergeStatus(null)
+    if (coords && pr.number) {
+      void loadPullMergeStatus(coords.owner, coords.repo, pr.number)
+        .then(setMergeStatus)
+        .catch(() => setMergeStatus(null))
+    }
     try {
       const params = new URLSearchParams({ base: pr.base, target: pr.target, single: 'false' })
       const rows = await apiRequest<DiffPatch[]>(`${repoPath}/diff?${params}`)
@@ -347,6 +354,42 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
               <strong>
                 PR #{selectedPr.number} · {selectedPr.title}
               </strong>
+              {mergeStatus && (
+                <span
+                  className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize"
+                  style={{
+                    borderColor: mergeStatus.merged
+                      ? 'rgba(168,85,247,0.45)'
+                      : mergeStatus.mergeableState === 'dirty'
+                        ? 'rgba(239,68,68,0.5)'
+                        : mergeStatus.mergeableState === 'clean'
+                          ? 'rgba(34,197,94,0.45)'
+                          : 'rgba(245,158,11,0.45)',
+                    background: mergeStatus.merged
+                      ? 'rgba(168,85,247,0.12)'
+                      : mergeStatus.mergeableState === 'dirty'
+                        ? 'rgba(239,68,68,0.12)'
+                        : mergeStatus.mergeableState === 'clean'
+                          ? 'rgba(34,197,94,0.12)'
+                          : 'rgba(245,158,11,0.12)',
+                    color: mergeStatus.merged
+                      ? '#d8b4fe'
+                      : mergeStatus.mergeableState === 'dirty'
+                        ? '#fca5a5'
+                        : mergeStatus.mergeableState === 'clean'
+                          ? '#86efac'
+                          : '#fcd34d',
+                  }}
+                >
+                  {mergeStatus.merged
+                    ? 'Merged'
+                    : mergeStatus.mergeableState === 'dirty'
+                      ? 'Merge conflict'
+                      : mergeStatus.mergeableState === 'clean'
+                        ? 'Clean · Ready to merge'
+                        : mergeStatus.mergeableState.replace(/_/g, ' ')}
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <button className="cs-button cs-primary" onClick={() => onNavigate('code-comparison')}>

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from typing import Any
+import base64
 import re
+import base64
 import requests
 import secrets
 import urllib.parse
@@ -32,6 +34,14 @@ class GitHubRunTestsRequest(BaseModel):
     ref: str = Field(default="main", min_length=1, max_length=200)
     workflow: str = Field(default="codesentra-verify.yml", min_length=1, max_length=100)
     selectedFiles: list[str] = Field(default_factory=list, max_length=200)
+
+
+class GitHubCommitFileRequest(BaseModel):
+    path: str = Field(..., min_length=1, max_length=1000)
+    branch: str = Field(..., min_length=1, max_length=200)
+    content: str = Field(..., max_length=512_000)
+    message: str = Field(..., min_length=1, max_length=200)
+    sha: str | None = Field(default=None, max_length=100)
 
 
 _WORKFLOW_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.(yml|yaml)$")
@@ -149,6 +159,117 @@ def revision_diff(owner: str, repo: str, user: CurrentUser,
     if not isinstance(result, dict) or not isinstance(result.get("files"), list):
         raise HTTPException(502, "Diff unavailable")
     return [{"path": f["filename"], "patch": f.get("patch")} for f in result["files"]]
+
+
+@github_router.get("/repos/{owner}/{repo}/compare-status")
+def compare_status(
+    owner: str,
+    repo: str,
+    user: CurrentUser,
+    base: str = Query(..., min_length=1, max_length=200),
+    head: str = Query(..., min_length=1, max_length=200),
+) -> dict[str, Any]:
+    """Compare two branches/commits and report ahead/behind/diverged merge status."""
+    root = repository_browser._repo_base(owner, repo)
+    url = f"{root}/compare/{urllib.parse.quote(base, safe='')}...{urllib.parse.quote(head, safe='')}"
+    data = repository_browser._get(url, user["id"])
+    if not isinstance(data, dict):
+        raise HTTPException(502, "Comparison unavailable.")
+    st = str(data.get("status") or "unknown")
+    merge_base = data.get("merge_base_commit") if isinstance(data.get("merge_base_commit"), dict) else {}
+    return {
+        "status": st,
+        "aheadBy": int(data.get("ahead_by") or 0),
+        "behindBy": int(data.get("behind_by") or 0),
+        "totalCommits": int(data.get("total_commits") or 0),
+        "mergeBaseSha": str(merge_base.get("sha") or "")[:12],
+        "conflictHint": st == "diverged",
+        "filesCount": len(data.get("files") or []),
+    }
+
+
+@github_router.get("/repos/{owner}/{repo}/pulls/{number}")
+def pull_merge_status(owner: str, repo: str, number: int, user: CurrentUser) -> dict[str, Any]:
+    """Return live mergeability and conflict status for a pull request."""
+    if number < 1:
+        raise HTTPException(422, "Invalid pull request number.")
+    root = repository_browser._repo_base(owner, repo)
+    data = repository_browser._get(f"{root}/pulls/{number}", user["id"])
+    if not isinstance(data, dict):
+        raise HTTPException(502, "Pull request unavailable.")
+    return {
+        "number": data.get("number", number),
+        "title": data.get("title", ""),
+        "state": data.get("state", "open"),
+        "merged": bool(data.get("merged")),
+        "mergeable": data.get("mergeable"),
+        "mergeableState": str(data.get("mergeable_state") or "unknown"),
+        "changedFiles": int(data.get("changed_files") or 0),
+        "additions": int(data.get("additions") or 0),
+        "deletions": int(data.get("deletions") or 0),
+        "htmlUrl": data.get("html_url"),
+    }
+
+
+@github_router.put("/repos/{owner}/{repo}/file")
+def commit_file_to_github(
+    owner: str,
+    repo: str,
+    payload: GitHubCommitFileRequest,
+    user: CurrentUser,
+) -> dict[str, Any]:
+    """Commit and push a file edit directly to GitHub via the Contents API."""
+    parts = payload.path.split("/")
+    if (
+        "\\" in payload.path
+        or payload.path.startswith("/")
+        or any(part in ("", ".", "..", ".git") for part in parts)
+        or any(ord(c) < 32 for c in payload.path + payload.branch + payload.message)
+    ):
+        raise HTTPException(422, "Invalid repository file path or branch.")
+    root = repository_browser._repo_base(owner, repo)
+    token = github_oauth._get_user_token(user["id"])
+    if not token:
+        raise HTTPException(409, "Connect your GitHub account first to push changes.")
+    encoded_path = "/".join(urllib.parse.quote(p, safe="") for p in parts)
+    body: dict[str, Any] = {
+        "message": payload.message.strip(),
+        "content": base64.b64encode(payload.content.encode("utf-8")).decode("ascii"),
+        "branch": payload.branch,
+    }
+    if payload.sha:
+        body["sha"] = payload.sha
+    try:
+        resp = requests.put(
+            f"{root}/contents/{encoded_path}",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+            json=body,
+            timeout=20,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(502, "Could not reach GitHub API.") from exc
+    if resp.status_code in (200, 201):
+        res = resp.json()
+        commit = res.get("commit") if isinstance(res.get("commit"), dict) else {}
+        content = res.get("content") if isinstance(res.get("content"), dict) else {}
+        return {
+            "path": payload.path,
+            "branch": payload.branch,
+            "commitSha": str(commit.get("sha") or "")[:12],
+            "contentSha": str(content.get("sha") or ""),
+            "htmlUrl": commit.get("html_url") or f"https://github.com/{owner}/{repo}/blob/{urllib.parse.quote(payload.branch, safe='')}/{encoded_path}",
+        }
+    if resp.status_code == 409:
+        raise HTTPException(409, "File changed on GitHub since you opened it (conflict). Refresh the file and retry.")
+    if resp.status_code in (401, 403):
+        raise HTTPException(403, "GitHub denied pushing to this repository. Ensure you have write permission and repo scope.")
+    if resp.status_code == 404:
+        raise HTTPException(404, "Repository or branch not found on GitHub.")
+    raise HTTPException(502, f"GitHub commit failed ({resp.status_code}).")
 
 
 @github_router.get("/repos/{owner}/{repo}/workflows")

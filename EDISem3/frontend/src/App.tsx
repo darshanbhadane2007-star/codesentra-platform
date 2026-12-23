@@ -318,7 +318,7 @@ export default function App() {
     setAllChangesets((prev) => [cs, ...prev.filter((c) => c.id !== cs.id)])
     setManualOverrides({})
     setSelectedChangesetId(cs.id)
-    if (project.sourceType !== 'local_git') setActivePage(cs.diffFiles.length ? 'code-comparison' : 'dashboard')
+    if (project.sourceType !== 'local_git') setActivePage('dashboard')
   }
 
   const handleSelectProject = (project: ProjectRecord) => {
