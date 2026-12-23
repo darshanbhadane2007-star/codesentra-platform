@@ -6,6 +6,37 @@ from app.main import app
 from app.db.database import initialize_database
 from fastapi.responses import JSONResponse
 lock=asyncio.Lock()
+_rate_buckets: dict[str, list[float]] = {}
+_RATE_LIMITS = {
+    "/api/auth/login": (15, 60.0),
+    "/api/auth/signup": (10, 60.0),
+    "/api/auth/google": (15, 60.0),
+    "/api/auth/github/device/start": (10, 60.0),
+    "/api/auth/github/device/connect": (10, 60.0),
+    "/api/auth/github/device/poll": (30, 60.0),
+}
+
+
+def _check_rate_limit(request, path: str):
+    limit_cfg = _RATE_LIMITS.get(path)
+    if not limit_cfg or request.method != "POST":
+        return None
+    max_hits, window = limit_cfg
+    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
+    key = f"{path}:{ip}"
+    now = time.monotonic()
+    hits = [ts for ts in _rate_buckets.get(key, []) if now - ts < window]
+    if len(hits) >= max_hits:
+        return JSONResponse(
+            {"detail": "Too many requests. Please wait a minute and try again."},
+            status_code=429,
+            headers={"Retry-After": str(int(window))},
+        )
+    hits.append(now)
+    _rate_buckets[key] = hits
+    return None
 
 @app.middleware('http')
 async def state(request, call_next):
@@ -34,6 +65,9 @@ async def dispatch(request, call_next):
     if int(length)>3200000:
         return JSONResponse({'detail':'3 MB maximum upload'},413)
     path=request.url.path
+    limited = _check_rate_limit(request, path)
+    if limited is not None:
+        return limited
     if '/local-git' in path:
         return JSONResponse({'detail':'Local disk access requires the desktop server. Use a public GitHub URL or a ZIP.'},422)
     if path == '/api/auth/github/available':

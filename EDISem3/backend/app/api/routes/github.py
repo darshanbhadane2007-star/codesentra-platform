@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from typing import Any
+import re
+import requests
 import secrets
 import urllib.parse
 from fastapi import Request, Response, HTTPException
@@ -24,6 +26,15 @@ class GitHubAnalyzeRequest(BaseModel):
     repo: str = Field(..., min_length=1, max_length=100)
     baseRef: str = Field(..., min_length=1, max_length=200)
     targetRef: str = Field(..., min_length=1, max_length=200)
+
+
+class GitHubRunTestsRequest(BaseModel):
+    ref: str = Field(default="main", min_length=1, max_length=200)
+    workflow: str = Field(default="codesentra-verify.yml", min_length=1, max_length=100)
+    selectedFiles: list[str] = Field(default_factory=list, max_length=200)
+
+
+_WORKFLOW_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.(yml|yaml)$")
 
 
 @auth_github_router.get("/available")
@@ -138,6 +149,60 @@ def revision_diff(owner: str, repo: str, user: CurrentUser,
     if not isinstance(result, dict) or not isinstance(result.get("files"), list):
         raise HTTPException(502, "Diff unavailable")
     return [{"path": f["filename"], "patch": f.get("patch")} for f in result["files"]]
+
+
+@github_router.post("/repos/{owner}/{repo}/run-tests", status_code=202)
+def run_tests_via_actions(
+    owner: str,
+    repo: str,
+    payload: GitHubRunTestsRequest,
+    user: CurrentUser,
+) -> dict[str, Any]:
+    """Trigger a real GitHub Actions workflow_dispatch run on the selected repository."""
+    if not _WORKFLOW_FILE_RE.fullmatch(payload.workflow):
+        raise HTTPException(400, "Workflow filename must be a simple .yml or .yaml file name.")
+    root = repository_browser._repo_base(owner, repo)
+    token = github_oauth._get_user_token(user["id"])
+    if not token:
+        raise HTTPException(409, "Connect your GitHub account first to trigger workflow runs.")
+    url = f"{root}/actions/workflows/{urllib.parse.quote(payload.workflow, safe='')}/dispatches"
+    try:
+        resp = requests.post(
+            url,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+            json={"ref": payload.ref},
+            timeout=15,
+        )
+    except requests.RequestException as exc:
+        raise HTTPException(502, "Could not reach GitHub Actions API.") from exc
+    if resp.status_code == 204:
+        return {
+            "dispatched": True,
+            "workflow": payload.workflow,
+            "ref": payload.ref,
+            "selectedCount": len(payload.selectedFiles),
+            "actionsUrl": f"https://github.com/{owner}/{repo}/actions/workflows/{payload.workflow}",
+        }
+    if resp.status_code == 404:
+        raise HTTPException(
+            404,
+            f"Workflow '{payload.workflow}' not found on {owner}/{repo} or missing Actions permission.",
+        )
+    if resp.status_code == 422:
+        raise HTTPException(
+            422,
+            f"Workflow '{payload.workflow}' does not support workflow_dispatch on ref '{payload.ref}'.",
+        )
+    if resp.status_code in (401, 403):
+        raise HTTPException(
+            403,
+            "GitHub denied workflow dispatch. Ensure your account has Actions write access on this repository.",
+        )
+    raise HTTPException(502, f"GitHub Actions dispatch failed ({resp.status_code}).")
 
 
 @github_router.get("/repos/{owner}/{repo}/history/{kind}")

@@ -282,6 +282,7 @@ def get_github_status(user_id: str) -> dict[str, Any]:
 def disconnect_github(user_id: str) -> None:
     with get_connection() as connection:
         connection.execute("DELETE FROM github_tokens WHERE user_id = ?", (user_id,))
+        connection.execute("DELETE FROM github_accounts WHERE user_id = ?", (user_id,))
 
 
 def _get_user_token(user_id: str) -> str | None:
