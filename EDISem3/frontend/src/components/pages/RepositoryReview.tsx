@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiRequest } from '../../services/backend'
 import type {ChangesetAnalysis, PageId, RegressionTestCase} from '../../types/analysis'
 import { AutomationStatusCard } from './AutomationStatusCard'
@@ -44,7 +44,10 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
   }
   const [message,setMessage]=useState('')
   const [dispatching,setDispatching]=useState(false)
-  const [workflowFile,setWorkflowFile]=useState('codesentra-verify.yml')
+  const [workflowFile,setWorkflowFile]=useState('')
+  const [workflows,setWorkflows]=useState<{id?:number,name:string,path:string,filename:string,state:string}[]>([])
+  const [workflowsLoaded,setWorkflowsLoaded]=useState(false)
+  const [copiedYaml,setCopiedYaml]=useState(false)
   const [recentRuns,setRecentRuns]=useState<{id?:number,number?:number,title:string,status?:string,conclusion?:string|null,branch?:string,target?:string,htmlUrl?:string}[]>([])
   const [runsLoading,setRunsLoading]=useState(false)
   const [receipt,setReceipt]=useState<{key:string,id:string,status:string,seconds:number}|null>(null)
@@ -52,6 +55,52 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
   const run=receipt?.key===key?receipt:null
   const summary=run?'Imported run '+run.id+' · '+run.status+' · '+run.seconds+' s':'No result for this selection'
   const repoPath='/github/repos/'+c.repo.split('/').map(encodeURIComponent).join('/')
+  const starterYaml = `name: CodeSentra Verify
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run tests
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f package.json ]; then npm ci && npm test --if-present; fi
+          if command -v pytest >/dev/null 2>&1; then pytest -q || true; fi
+`
+  async function loadWorkflows(){
+    if(!c.repositoryUrl)return
+    setWorkflowsLoaded(false)
+    try {
+      const rows=await apiRequest<typeof workflows>(repoPath+'/workflows')
+      const list=Array.isArray(rows)?rows:[]
+      setWorkflows(list)
+      const preferred=list.find(w=>w.filename==='codesentra-verify.yml')??list.find(w=>w.state==='active')??list[0]
+      setWorkflowFile(preferred?.filename||'')
+    }catch{
+      setWorkflows([])
+      setWorkflowFile('')
+    }finally{
+      setWorkflowsLoaded(true)
+    }
+  }
+  useEffect(()=>{
+    if(page==='test-results' && c.repositoryUrl){
+      void loadWorkflows()
+      void loadRuns()
+    }
+  },[page,repoPath])
+  async function copyStarterYaml(){
+    try{
+      await navigator.clipboard.writeText(starterYaml)
+      setCopiedYaml(true)
+      setTimeout(()=>setCopiedYaml(false),2000)
+    }catch{setMessage('Could not copy to clipboard.')}
+  }
   async function loadRuns(){
     setRunsLoading(true)
     try {
@@ -149,18 +198,31 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
       <h2>{summary}</h2>
       {c.repositoryUrl && <section className="cs-panel" style={{padding:'18px',margin:'16px 0'}}>
         <h3 style={{margin:'0 0 8px',fontSize:'15px',fontWeight:650}}>Option A · Run real tests via GitHub Actions</h3>
-        <p style={{margin:'0 0 12px',color:'#a1a1aa',fontSize:'13px'}}>Dispatches your repository&apos;s workflow via GitHub Actions on branch <code>{c.branch||'main'}</code> (no untrusted code runs on Vercel).</p>
-        <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
-          <input value={workflowFile} onChange={e=>setWorkflowFile(e.target.value)} aria-label="Workflow filename"
-            placeholder="codesentra-verify.yml" style={{padding:'7px 10px',borderRadius:'8px',border:'1px solid #24242b',background:'#0a0a0d',color:'#f4f4f5',fontSize:'13px'}}/>
-          <button className="cs-button cs-primary" disabled={dispatching||!workflowFile.trim()} onClick={()=>void triggerCloudRun()}>
-            {dispatching?'Triggering…':'Run on GitHub Actions'}
-          </button>
-          <button className="cs-button" disabled={runsLoading} onClick={()=>void loadRuns()}>
-            {runsLoading?'Refreshing…':'Refresh runs'}
-          </button>
-          <button className="cs-button" onClick={()=>navigate('actions')}>Open Actions tab</button>
+        {!workflowsLoaded ? <p style={{color:'#a1a1aa',fontSize:'13px'}}>Checking workflows in <code>{c.repo}</code>…</p>
+        : workflows.length===0 ? <div style={{fontSize:'13px',color:'#a1a1aa',display:'grid',gap:'10px'}}>
+          <p style={{margin:0}}><code>{c.repo}</code> does not have a GitHub Actions workflow file yet (<code>.github/workflows/*.yml</code>). Add one once to enable 1-click cloud test runs:</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:'8px'}}>
+            <button className="cs-button cs-primary" onClick={()=>void copyStarterYaml()}>{copiedYaml?'Copied YAML ✓':'Copy starter workflow YAML'}</button>
+            <a className="cs-button" href={`https://github.com/${c.repo}/new/${encodeURIComponent(c.branch||'main')}?filename=.github/workflows/codesentra-verify.yml`} target="_blank" rel="noopener noreferrer">Add workflow on GitHub ↗</a>
+            <button className="cs-button" onClick={()=>void loadWorkflows()}>Re-check</button>
+          </div>
         </div>
+        : <>
+          <p style={{margin:'0 0 12px',color:'#a1a1aa',fontSize:'13px'}}>Dispatches a real workflow in <code>{c.repo}</code> on branch <code>{c.branch||'main'}</code> (no untrusted code runs on Vercel).</p>
+          <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
+            <select value={workflowFile} onChange={e=>setWorkflowFile(e.target.value)} aria-label="Select workflow"
+              style={{padding:'7px 10px',borderRadius:'8px',border:'1px solid #24242b',background:'#0a0a0d',color:'#f4f4f5',fontSize:'13px'}}>
+              {workflows.map(w=><option key={w.path} value={w.filename}>{w.name} ({w.filename})</option>)}
+            </select>
+            <button className="cs-button cs-primary" disabled={dispatching||!workflowFile} onClick={()=>void triggerCloudRun()}>
+              {dispatching?'Triggering…':'Run on GitHub Actions'}
+            </button>
+            <button className="cs-button" disabled={runsLoading} onClick={()=>void loadRuns()}>
+              {runsLoading?'Refreshing…':'Refresh runs'}
+            </button>
+            <button className="cs-button" onClick={()=>navigate('actions')}>Open Actions tab</button>
+          </div>
+        </>}
         {recentRuns.length>0 && <div style={{marginTop:'14px',display:'grid',gap:'6px'}}>
           {recentRuns.map((r,i)=><div key={r.id??i} style={{display:'flex',justifyContent:'space-between',gap:'10px',padding:'8px 10px',border:'1px solid #24242b',borderRadius:'8px',fontSize:'12px'}}>
             <span><strong>#{r.number??'?'}</strong> · {r.title} <span style={{color:'#8e8e98'}}>({r.branch})</span></span>

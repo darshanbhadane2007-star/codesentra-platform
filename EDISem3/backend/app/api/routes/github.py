@@ -151,6 +151,35 @@ def revision_diff(owner: str, repo: str, user: CurrentUser,
     return [{"path": f["filename"], "patch": f.get("patch")} for f in result["files"]]
 
 
+@github_router.get("/repos/{owner}/{repo}/workflows")
+def list_workflows(owner: str, repo: str, user: CurrentUser) -> list[dict[str, Any]]:
+    """List actual GitHub Actions workflow files on the selected repository."""
+    root = repository_browser._repo_base(owner, repo)
+    try:
+        data = repository_browser._get(f"{root}/actions/workflows", user["id"])
+    except HTTPException as exc:
+        if exc.status_code in (403, 404):
+            return []
+        raise
+    rows = data.get("workflows") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for item in rows:
+        path = str(item.get("path") or "")
+        filename = path.rsplit("/", 1)[-1]
+        if not filename.endswith((".yml", ".yaml")):
+            continue
+        out.append({
+            "id": item.get("id"),
+            "name": item.get("name") or filename,
+            "path": path,
+            "filename": filename,
+            "state": item.get("state") or "unknown",
+        })
+    return out
+
+
 @github_router.post("/repos/{owner}/{repo}/run-tests", status_code=202)
 def run_tests_via_actions(
     owner: str,
