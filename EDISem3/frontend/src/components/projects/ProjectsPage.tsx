@@ -221,10 +221,10 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
         <div className="inline-flex rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] p-0.5 text-button-12 font-medium">
           {(
             [
-              { id: 'all', label: 'All Projects' },
-              { id: 'github_url', label: 'GitHub URL' },
-              { id: 'github_oauth', label: 'GitHub App' },
-              { id: 'local_upload', label: 'Local ZIP' },
+              { id: 'all', label: 'All projects' },
+              { id: 'github_url', label: 'Public URL' },
+              { id: 'github_oauth', label: 'GitHub' },
+              { id: 'local_upload', label: 'ZIP archive' },
               { id: 'local_git', label: 'Local Git' },
             ] as const
           ).map((tab) => (
@@ -249,7 +249,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search projects, branches..."
+            placeholder="Search repositories or branches..."
             className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] pl-8 pr-2.5 py-1 text-copy-13 text-[#EDEDED] placeholder-[#666666] focus:border-[#EDEDED] focus:outline-none transition-colors"
           />
         </div>
@@ -300,7 +300,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
             ) : (
               <PrimaryButton size="sm" onClick={() => onNavigate('import-project')}>
                 <Plus className="h-3.5 w-3.5" />
-                Import First Project
+                Import repository
               </PrimaryButton>
             )}
           </div>

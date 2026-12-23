@@ -179,7 +179,7 @@ export function SettingsPage({
         <div className="cs-panel-header">
           <div>
             <User size={16} />
-            <strong>Account &amp; Session</strong>
+            <strong>Account and session</strong>
           </div>
           <span className="cs-tag capitalize">{user.method}</span>
         </div>
@@ -219,7 +219,7 @@ export function SettingsPage({
         <div className="cs-panel-header">
           <div>
             <GitBranch size={16} />
-            <strong>GitHub Integration</strong>
+            <strong>GitHub connection</strong>
           </div>
           <button className="cs-button" onClick={() => void refreshGitHub()} disabled={ghStatus.loading}>
             <RefreshCw size={13} className={ghStatus.loading ? 'animate-spin' : ''} />
@@ -291,7 +291,7 @@ export function SettingsPage({
         <div className="cs-panel-header">
           <div>
             <SlidersHorizontal size={16} />
-            <strong>Regression Testing Preferences</strong>
+            <strong>Regression test preferences</strong>
           </div>
           <span className="cs-micro">Auto-saved</span>
         </div>

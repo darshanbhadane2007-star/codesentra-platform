@@ -30,24 +30,24 @@ export function AutomationStatusCard() {
 
   return (
     <Card padded="none" className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-mist px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-mist px-5 py-3.5">
         <div>
-          <Chip>n8n CI Automation</Chip>
-          <h2 className="mt-2 flex items-center gap-2 text-[20px] font-semibold text-ink">
-            <Workflow className="h-5 w-5 text-ink-soft" />
-            Verified Webhook Gateway &amp; CI Evidence
+          <div className="text-[12px] font-medium text-muted">Workflows</div>
+          <h2 className="mt-0.5 flex items-center gap-2 text-[16px] font-semibold text-ink">
+            <Workflow className="h-4 w-4 text-ink-soft" />
+            Webhook gateway and run evidence
           </h2>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {status && (
             <span
-              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] ${
+              className={`rounded-[6px] border px-2 py-0.5 text-[12px] font-medium ${
                 status.enabled
-                  ? 'border-sage/40 bg-sage/10 text-sage-deep'
+                  ? 'border-[#BBF7D0] bg-[#F0FDF4] text-[#16A34A]'
                   : 'border-line bg-paper text-muted'
               }`}
             >
-              {status.enabled ? 'Dispatcher Enabled' : 'Dispatcher Paused'}
+              {status.enabled ? 'Dispatcher enabled' : 'Dispatcher paused'}
             </span>
           )}
           <SecondaryButton size="sm" onClick={() => void load()} disabled={loading}>
@@ -78,14 +78,14 @@ export function AutomationStatusCard() {
                   ['Queued', status.counts.queued],
                   ['Running', status.counts.running],
                   ['Forwarded', status.counts.forwarded],
-                  ['Dead Letter', status.counts.dead_letter],
+                  ['Dead letter', status.counts.dead_letter],
                 ] as const
               ).map(([label, count]) => (
-                <div key={label} className="rounded-lg border border-line bg-paper px-4 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                <div key={label} className="rounded-[6px] border border-line bg-paper px-4 py-3">
+                  <div className="text-[12px] font-medium text-muted">
                     {label}
                   </div>
-                  <div className="mt-1 font-mono text-[20px] font-semibold text-ink">
+                  <div className="mt-1 font-mono text-[18px] font-semibold text-ink">
                     {count}
                   </div>
                 </div>
@@ -93,18 +93,18 @@ export function AutomationStatusCard() {
             </div>
 
             <div>
-              <h3 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">
-                Recent CI Evidence (CS-02-04)
+              <h3 className="text-[14px] font-semibold text-ink">
+                Recent workflow runs
               </h3>
               {status.recentCiResults.length === 0 ? (
                 <p className="mt-2 text-[13px] text-muted">
-                  No CI evidence recorded yet. Once CS-01 is published and the dispatcher is enabled, push/PR runs will appear here.
+                  No workflow evidence recorded yet. Push or pull request runs appear here once the dispatcher is enabled.
                 </p>
               ) : (
-                <div className="mt-2 overflow-x-auto rounded-lg border border-line">
+                <div className="mt-2 overflow-x-auto rounded-[6px] border border-line">
                   <table className="w-full border-collapse text-left text-[13px]">
                     <thead>
-                      <tr className="border-b border-line bg-paper text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                      <tr className="border-b border-line bg-paper text-[12px] font-medium text-muted">
                         <th className="px-4 py-2.5">Commit</th>
                         <th className="px-4 py-2.5">Event</th>
                         <th className="px-4 py-2.5">Conclusion</th>
