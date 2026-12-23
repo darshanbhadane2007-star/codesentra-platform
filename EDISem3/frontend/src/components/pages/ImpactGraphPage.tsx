@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
   ArrowRight,
   CheckCircle2,
@@ -6,7 +6,10 @@ import {
   FlaskConical,
   FolderTree,
   Maximize2,
+  Pause,
+  Play,
   ShieldAlert,
+  Sparkles,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react'
@@ -63,13 +66,16 @@ function moduleOf(path: string): string {
 
 export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigate }: Props) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [hoverId, setHoverId] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'above' | 'selected'>('all')
   const [zoom, setZoom] = useState(1)
+  const [playing, setPlaying] = useState(true)
+  const [autoTrace, setAutoTrace] = useState(false)
 
   const selectedIds = useMemo(() => new Set(chosen.map((t) => t.id)), [chosen])
   const q = query.trim().toLowerCase()
 
-  const { nodes, edges, width, height, stats } = useMemo(() => {
+  const { nodes, edges, fileNodeIds, width, height, stats } = useMemo(() => {
     const files = changeset.diffFiles
       .filter((f) => !q || f.path.toLowerCase().includes(q))
       .slice(0, 18)
@@ -93,15 +99,15 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
     const modules = Array.from(modSet).sort()
 
     const maxRows = Math.max(files.length, modules.length, visibleTests.length, 4)
-    const rowGap = 54
-    const topPad = 68
-    const H = Math.max(460, topPad + maxRows * rowGap + 40)
+    const rowGap = 56
+    const topPad = 70
+    const H = Math.max(480, topPad + maxRows * rowGap + 44)
     const W = 1040
 
     const colX = { file: 160, module: 520, test: 880 }
     const distributeY = (idx: number, count: number) => {
       if (count <= 1) return H / 2
-      const span = Math.max(rowGap, H - topPad - 50)
+      const span = Math.max(rowGap, H - topPad - 52)
       const step = Math.min(rowGap, span / (count - 1))
       const total = step * (count - 1)
       return topPad + (span - total) / 2 + idx * step
@@ -109,12 +115,14 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
 
     const builtNodes: GraphNode[] = []
     const builtEdges: GraphEdge[] = []
+    const fIds: string[] = []
 
-    const fileMap = new Map<string, GraphNode>()
     files.forEach((f, i) => {
       const churn = f.additions + f.deletions
-      const node: GraphNode = {
-        id: `f:${f.path}`,
+      const id = `f:${f.path}`
+      fIds.push(id)
+      builtNodes.push({
+        id,
         kind: 'file',
         label: shortLabel(f.path),
         fullPath: f.path,
@@ -123,9 +131,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
         meta: `${f.status} · +${f.additions} −${f.deletions}`,
         status: f.status,
         churn,
-      }
-      builtNodes.push(node)
-      fileMap.set(f.path, node)
+      })
     })
 
     const modMap = new Map<string, GraphNode>()
@@ -143,7 +149,6 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
       modMap.set(m, node)
     })
 
-    // File -> Module edges
     files.forEach((f) => {
       const m = moduleOf(f.path)
       if (modMap.has(m)) {
@@ -156,7 +161,6 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
       }
     })
 
-    // Test nodes + Module -> Test edges (based on real path/token overlap)
     const fileTokens = files.map((f) => ({ path: f.path, mod: moduleOf(f.path), tokens: tokensOf(f.path) }))
     visibleTests.forEach((t, i) => {
       const isSel = selectedIds.has(t.id)
@@ -200,7 +204,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
           id: `mt:${m}->${t.id}`,
           from: `m:${m}`,
           to: tNode.id,
-          weight: Math.max(0.2, Math.min(1, t.confidence)),
+          weight: Math.max(0.25, Math.min(1, t.confidence)),
         })
       })
     })
@@ -208,6 +212,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
     return {
       nodes: builtNodes,
       edges: builtEdges,
+      fileNodeIds: fIds,
       width: W,
       height: H,
       stats: {
@@ -219,22 +224,35 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
     }
   }, [changeset, filter, q, selectedIds, threshold])
 
+  // Auto-trace cycles through changed files to visualize blast radius live
+  useEffect(() => {
+    if (!autoTrace || !fileNodeIds.length) return
+    let idx = Math.max(0, fileNodeIds.indexOf(activeId || ''))
+    setActiveId(fileNodeIds[idx])
+    const timer = window.setInterval(() => {
+      idx = (idx + 1) % fileNodeIds.length
+      setActiveId(fileNodeIds[idx])
+    }, 2200)
+    return () => window.clearInterval(timer)
+  }, [autoTrace, fileNodeIds])
+
+  const focusId = hoverId ?? activeId
   const nodeById = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
+
   const connected = useMemo(() => {
-    if (!activeId) return null
-    const set = new Set<string>([activeId])
+    if (!focusId) return null
+    const set = new Set<string>([focusId])
     const edgeSet = new Set<string>()
     edges.forEach((e) => {
-      if (e.from === activeId || e.to === activeId) {
+      if (e.from === focusId || e.to === focusId) {
         set.add(e.from)
         set.add(e.to)
         edgeSet.add(e.id)
       }
     })
-    // One more hop for full blast-radius highlight
     edges.forEach((e) => {
       if (set.has(e.from) || set.has(e.to)) {
-        if (edgeSet.size < 40) {
+        if (edgeSet.size < 45) {
           edgeSet.add(e.id)
           set.add(e.from)
           set.add(e.to)
@@ -242,16 +260,21 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
       }
     })
     return { nodes: set, edges: edgeSet }
-  }, [activeId, edges])
+  }, [focusId, edges])
 
-  const activeNode = activeId ? nodeById.get(activeId) ?? null : null
+  const activeNode = focusId ? nodeById.get(focusId) ?? null : null
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 cs-fade-up">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 pb-4">
         <div>
-          <span className="cs-micro">Live Blast-Radius Graph</span>
+          <span className="cs-micro inline-flex items-center gap-1.5">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${playing ? 'bg-amber-400 animate-ping' : 'bg-zinc-500'}`}
+            />
+            {autoTrace ? 'Auto-Tracing Blast Radius' : playing ? 'Live Signal Flow' : 'Paused'}
+          </span>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-100">
             Change Impact &amp; Dependency Map
           </h1>
@@ -268,8 +291,8 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
               onClick={() => setFilter(f)}
               className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                 filter === f
-                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-                  : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100'
+                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.18)]'
+                  : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100 hover:border-zinc-700'
               }`}
             >
               {f === 'all' ? 'All tests' : f === 'above' ? `Score ≥ ${Math.round(threshold * 100)}%` : 'Selected only'}
@@ -280,43 +303,37 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="cs-panel p-4">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <FileCode2 size={14} className="text-amber-400" /> Changed files
+        {[
+          { label: 'Changed files', value: stats.files, icon: FileCode2, color: 'text-amber-400' },
+          { label: 'Affected modules', value: stats.modules, icon: FolderTree, color: 'text-amber-400' },
+          { label: 'Mapped tests', value: stats.tests, icon: FlaskConical, color: 'text-emerald-400' },
+          {
+            label: 'Change risk',
+            value: `${changeset.overallRiskScore}/100`,
+            sub: changeset.overallRiskLevel,
+            icon: ShieldAlert,
+            color: changeset.overallRiskScore >= 65 ? 'text-red-400' : 'text-amber-400',
+          },
+        ].map(({ label, value, sub, icon: Icon, color }) => (
+          <div key={label} className="cs-panel cs-panel-hover p-4">
+            <div className="flex items-center gap-2 text-xs text-zinc-400">
+              <Icon size={14} className={color} /> {label}
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-2xl font-semibold text-zinc-100">{value}</span>
+              {sub && <span className="text-xs text-zinc-500 uppercase">{sub}</span>}
+            </div>
           </div>
-          <div className="mt-2 text-2xl font-semibold text-zinc-100">{stats.files}</div>
-        </div>
-        <div className="cs-panel p-4">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <FolderTree size={14} className="text-amber-400" /> Affected modules
-          </div>
-          <div className="mt-2 text-2xl font-semibold text-zinc-100">{stats.modules}</div>
-        </div>
-        <div className="cs-panel p-4">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <FlaskConical size={14} className="text-emerald-400" /> Mapped tests
-          </div>
-          <div className="mt-2 text-2xl font-semibold text-zinc-100">{stats.tests}</div>
-        </div>
-        <div className="cs-panel p-4">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <ShieldAlert size={14} className={changeset.overallRiskScore >= 65 ? 'text-red-400' : 'text-amber-400'} />
-            Change risk
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold text-zinc-100">{changeset.overallRiskScore}</span>
-            <span className="text-xs text-zinc-500 uppercase">/ 100 · {changeset.overallRiskLevel}</span>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Interactive Graph + Side Inspector */}
+      {/* Interactive Animated Graph + Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_280px] gap-4 items-start">
         <section className="cs-panel overflow-hidden">
           <div className="cs-panel-header flex-wrap gap-2">
             <div className="flex items-center gap-2 text-xs text-zinc-300">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Changed files
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" /> Changed files
               </span>
               <span className="text-zinc-600">→</span>
               <span className="inline-flex items-center gap-1.5">
@@ -324,10 +341,28 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
               </span>
               <span className="text-zinc-600">→</span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Tests
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e]" /> Tests
               </span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                className={`cs-button ${autoTrace ? 'cs-primary' : ''}`}
+                onClick={() => {
+                  const next = !autoTrace
+                  setAutoTrace(next)
+                  if (next) setPlaying(true)
+                  else setActiveId(null)
+                }}
+              >
+                <Sparkles size={13} /> {autoTrace ? 'Stop trace' : 'Auto-trace'}
+              </button>
+              <button
+                className="cs-button"
+                aria-label={playing ? 'Pause signal flow' : 'Play signal flow'}
+                onClick={() => setPlaying((p) => !p)}
+              >
+                {playing ? <Pause size={13} /> : <Play size={13} />}
+              </button>
               <button
                 className="cs-button"
                 aria-label="Zoom out"
@@ -345,7 +380,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
               >
                 <ZoomIn size={13} />
               </button>
-              <button className="cs-button" onClick={() => { setZoom(1); setActiveId(null) }}>
+              <button className="cs-button" onClick={() => { setZoom(1); setActiveId(null); setAutoTrace(false) }}>
                 <Maximize2 size={13} /> Reset
               </button>
             </div>
@@ -356,7 +391,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
               <span>No changed files or tests match this filter.</span>
             </div>
           ) : (
-            <div className="overflow-auto bg-[#070709]" style={{ maxHeight: 620 }}>
+            <div className="overflow-auto bg-[#060608]" style={{ maxHeight: 640 }}>
               <svg
                 viewBox={`0 0 ${width} ${height}`}
                 style={{
@@ -364,55 +399,109 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
                   minWidth: 760,
                   display: 'block',
                   backgroundImage:
-                    'radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)',
-                  backgroundSize: '22px 22px',
+                    'radial-gradient(rgba(245,158,11,0.08) 1px, transparent 1px)',
+                  backgroundSize: '24px 24px',
                 }}
                 role="img"
-                aria-label="Interactive dependency impact graph"
+                aria-label="Animated interactive dependency impact graph"
                 onClick={(e) => {
-                  if (e.target === e.currentTarget) setActiveId(null)
+                  if (e.target === e.currentTarget) {
+                    setActiveId(null)
+                    setAutoTrace(false)
+                  }
                 }}
               >
+                <defs>
+                  <filter id="csGlowAmber" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="3.2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <filter id="csGlowGreen" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
                 {/* Column headers */}
-                <text x="160" y="34" textAnchor="middle" fill="#a1a1aa" fontSize="11" fontWeight="600" letterSpacing="1.2">
+                <text x="160" y="34" textAnchor="middle" fill="#fbbf24" fontSize="11" fontWeight="700" letterSpacing="1.4">
                   CHANGED FILES
                 </text>
-                <text x="520" y="34" textAnchor="middle" fill="#a1a1aa" fontSize="11" fontWeight="600" letterSpacing="1.2">
+                <text x="520" y="34" textAnchor="middle" fill="#a1a1aa" fontSize="11" fontWeight="700" letterSpacing="1.4">
                   MODULES
                 </text>
-                <text x="880" y="34" textAnchor="middle" fill="#a1a1aa" fontSize="11" fontWeight="600" letterSpacing="1.2">
+                <text x="880" y="34" textAnchor="middle" fill="#4ade80" fontSize="11" fontWeight="700" letterSpacing="1.4">
                   RANKED TESTS
                 </text>
 
-                {/* Bezier Edges */}
-                {edges.map((e) => {
+                {/* Animated Bezier Edges + Traveling Signal Pulses */}
+                {edges.map((e, idx) => {
                   const a = nodeById.get(e.from)
                   const b = nodeById.get(e.to)
                   if (!a || !b) return null
                   const x1 = a.x + 104
                   const x2 = b.x - 104
                   const cx = (x1 + x2) / 2
+                  const d = `M ${x1} ${a.y} C ${cx} ${a.y}, ${cx} ${b.y}, ${x2} ${b.y}`
                   const isHi = !connected || connected.edges.has(e.id)
-                  const stroke = connected?.edges.has(e.id)
-                    ? '#fbbf24'
-                    : b.kind === 'test' && b.selected
-                      ? '#22c55e'
-                      : '#52525b'
+                  const isSelectedEdge = connected?.edges.has(e.id)
+                  const isGreen = b.kind === 'test' && b.selected
+                  const stroke = isSelectedEdge ? '#fbbf24' : isGreen ? '#22c55e' : '#52525b'
+                  const dur = isSelectedEdge ? '1.35s' : `${(2.8 - e.weight * 0.9).toFixed(2)}s`
+                  const begin = `${((idx * 0.23) % 2.4).toFixed(2)}s`
+
                   return (
-                    <path
-                      key={e.id}
-                      d={`M ${x1} ${a.y} C ${cx} ${a.y}, ${cx} ${b.y}, ${x2} ${b.y}`}
-                      fill="none"
-                      stroke={stroke}
-                      strokeWidth={connected?.edges.has(e.id) ? 2.4 : 1.1 + e.weight * 1.4}
-                      strokeOpacity={isHi ? (connected ? 0.92 : 0.42 + e.weight * 0.35) : 0.08}
-                    />
+                    <g key={e.id}>
+                      {/* Base curve */}
+                      <path
+                        d={d}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={isSelectedEdge ? 2.4 : 1.0 + e.weight * 1.1}
+                        strokeOpacity={isHi ? (connected ? 0.85 : 0.24 + e.weight * 0.25) : 0.05}
+                        style={{ transition: 'stroke-opacity 180ms ease, stroke-width 180ms ease' }}
+                      />
+                      {/* Animated dashed energy flow overlay */}
+                      {playing && isHi && (
+                        <path
+                          d={d}
+                          fill="none"
+                          stroke={isSelectedEdge ? '#fcd34d' : isGreen ? '#4ade80' : '#f59e0b'}
+                          strokeWidth={isSelectedEdge ? 2 : 1.25}
+                          strokeDasharray="6 14"
+                          strokeOpacity={isSelectedEdge ? 0.95 : 0.52}
+                          className="cs-edge-flow"
+                          style={{ animationDuration: isSelectedEdge ? '0.9s' : '1.9s' }}
+                        />
+                      )}
+                      {/* Traveling glowing signal dot */}
+                      {playing && isHi && (idx < 36 || isSelectedEdge) && (
+                        <circle
+                          r={isSelectedEdge ? 3.8 : 2.5}
+                          fill={isSelectedEdge ? '#fde68a' : isGreen ? '#86efac' : '#fbbf24'}
+                          filter={isGreen && !isSelectedEdge ? 'url(#csGlowGreen)' : 'url(#csGlowAmber)'}
+                          opacity={isSelectedEdge ? 1 : 0.88}
+                        >
+                          <animateMotion
+                            dur={dur}
+                            begin={begin}
+                            repeatCount="indefinite"
+                            path={d}
+                          />
+                        </circle>
+                      )}
+                    </g>
                   )
                 })}
 
-                {/* Nodes */}
-                {nodes.map((n) => {
-                  const isActive = activeId === n.id
+                {/* Nodes with hover spotlight & active pulse ring */}
+                {nodes.map((n, idx) => {
+                  const isActive = focusId === n.id
                   const isDimmed = connected !== null && !connected.nodes.has(n.id)
                   const accent =
                     n.kind === 'file'
@@ -429,24 +518,54 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
                   return (
                     <g
                       key={n.id}
-                      transform={`translate(${n.x - 104}, ${n.y - 20})`}
-                      style={{ cursor: 'pointer', opacity: isDimmed ? 0.22 : 1, transition: 'opacity 160ms ease' }}
-                      onClick={() => setActiveId(isActive ? null : n.id)}
+                      transform={`translate(${n.x - 104}, ${n.y - 21})`}
+                      className="cs-graph-node"
+                      style={{
+                        cursor: 'pointer',
+                        opacity: isDimmed ? 0.18 : 1,
+                        transition: 'opacity 180ms ease, transform 180ms ease',
+                        animationDelay: `${Math.min(idx * 25, 420)}ms`,
+                      }}
+                      onMouseEnter={() => setHoverId(n.id)}
+                      onMouseLeave={() => setHoverId(null)}
+                      onClick={() => {
+                        setAutoTrace(false)
+                        setActiveId(activeId === n.id ? null : n.id)
+                      }}
                     >
+                      {isActive && playing && (
+                        <rect
+                          x={-4}
+                          y={-4}
+                          width={216}
+                          height={50}
+                          rx={13}
+                          fill="none"
+                          stroke="#fbbf24"
+                          strokeWidth={1.6}
+                          className="cs-node-pulse"
+                        />
+                      )}
                       <rect
                         width={208}
-                        height={40}
+                        height={42}
                         rx={10}
-                        fill={isActive ? '#1b1b22' : '#101015'}
+                        fill={isActive ? '#1c1c25' : '#0f0f14'}
                         stroke={isActive ? '#fbbf24' : accent}
                         strokeWidth={isActive ? 2 : 1}
                         strokeOpacity={isActive ? 1 : 0.65}
                       />
-                      <circle cx={14} cy={20} r={4} fill={accent} />
-                      <text x={26} y={17} fill="#f4f4f5" fontSize="11.5" fontWeight="600">
+                      <circle
+                        cx={14}
+                        cy={21}
+                        r={4.2}
+                        fill={accent}
+                        filter={isActive || (n.kind === 'test' && n.selected) ? 'url(#csGlowAmber)' : undefined}
+                      />
+                      <text x={26} y={18} fill="#f4f4f5" fontSize="11.5" fontWeight="600">
                         {n.label}
                       </text>
-                      <text x={26} y={31} fill="#8e8e98" fontSize="9.8">
+                      <text x={26} y={32} fill="#8e8e98" fontSize="9.8">
                         {n.meta}
                       </text>
                     </g>
@@ -458,9 +577,9 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
         </section>
 
         {/* Inspector Drawer */}
-        <aside className="cs-panel p-5 space-y-4">
+        <aside className="cs-panel cs-panel-hover p-5 space-y-4">
           <h2 className="text-sm font-semibold text-zinc-100">
-            {activeNode ? 'Selected Node' : 'Inspector'}
+            {activeNode ? 'Selected Node' : 'Blast-Radius Inspector'}
           </h2>
           {activeNode ? (
             <div className="space-y-3 text-xs">
@@ -482,13 +601,13 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
                   {activeNode.selected ? 'Included in Test Plan' : 'Excluded by threshold / override'}
                 </div>
               )}
-              <button className="cs-button w-full justify-between" onClick={() => setActiveId(null)}>
+              <button className="cs-button w-full justify-between" onClick={() => { setActiveId(null); setAutoTrace(false) }}>
                 Clear selection
               </button>
             </div>
           ) : (
             <p className="text-xs leading-relaxed text-zinc-400">
-              Click any file, module, or test node in the graph to highlight its connected blast radius and inspect details.
+              Hover or click any node to spotlight its live propagation path. Hit <strong className="text-amber-300">Auto-trace</strong> to cycle through every changed file automatically.
             </p>
           )}
           <div className="border-t border-zinc-800 pt-4 space-y-2">
