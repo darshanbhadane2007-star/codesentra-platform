@@ -91,7 +91,7 @@ jobs:
     }
   }
   useEffect(()=>{
-    if(page==='test-results' && c.repositoryUrl){
+    if((page==='test-results' || page==='test-selection') && c.repositoryUrl){
       void loadWorkflows()
       void loadRuns()
     }
@@ -272,16 +272,37 @@ jobs:
         <div className="mt-6"><AutomationStatusCard /></div>
       </>}
     </>}
-    {page==='test-selection' && <>
-      <h2>{chosen.length} selected · {a.totalTestsDiscovered} found</h2>
-      <p>Saved candidates are ranked by the higher of the filename match and model score ({a.mlSummary?.model_used}). Manual selections override the threshold.</p>
-      {c.tests.length>0 && !c.tests.some(t=>t.confidence>=threshold) && <p role="status">No scores met the threshold. All ranked files are selected by default. Manual exclusions still apply.</p>}
-      {c.tests.length<a.totalTestsDiscovered && <p role="status">Only {c.tests.length} of {a.totalTestsDiscovered} discovered files have saved rankings. Run the full suite separately for complete results.</p>}
-      <label>Minimum score {Math.round(threshold*100)}% <input type="range" min={0} max={1} step={0.01} value={threshold} onChange={e=>setThreshold(Number(e.target.value))}/></label>
-      <button onClick={reset}>Clear overrides</button>
-      <button onClick={()=>navigate('test-results')}>Prepare run</button>
-      {tests.map(t=><label className="entry" key={t.id}><input type="checkbox" checked={selected.has(t.id)} onChange={e=>toggle(t.id,e.target.checked)}/><div><code>{t.filePath}</code><br/><small>{t.reason}</small></div><strong>{Math.round(100*t.confidence)}%</strong></label>)}
-      {!tests.length && <p>{query?'No matching paths.':'No test files matched the naming conventions.'}</p>}
-    </>}
+    {page==='test-selection' && (() => {
+      const latestRun = recentRuns[0]
+      const runLabel = latestRun ? (latestRun.conclusion || latestRun.status || 'queued').replace(/_/g, ' ') : null
+      const runColor = latestRun?.conclusion === 'success' ? '#22c55e' : latestRun?.conclusion === 'failure' ? '#f87171' : '#fbbf24'
+      return <>
+        <div className="cs-panel" style={{padding:'16px 18px',marginBottom:'14px',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:'12px'}}>
+          <div>
+            <h2 style={{margin:0,fontSize:'18px'}}>{chosen.length} selected · {a.totalTestsDiscovered} found</h2>
+            <p style={{margin:'4px 0 0',fontSize:'12.5px',color:'#a1a1aa'}}>
+              {latestRun
+                ? <>Latest CI run <strong>#{latestRun.number ?? '?'}</strong> on <code>{latestRun.branch}</code>: <strong style={{color:runColor,textTransform:'capitalize'}}>{runLabel}</strong></>
+                : <>No live test result recorded yet for this repository. Run tests to verify real outcomes.</>}
+            </p>
+          </div>
+          <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
+            <button className="cs-button cs-primary" onClick={()=>navigate('test-results')}>Run tests →</button>
+            <button className="cs-button" onClick={()=>void loadRuns()} disabled={runsLoading}>{runsLoading?'Checking…':'Refresh status'}</button>
+          </div>
+        </div>
+        {c.tests.length>0 && !c.tests.some(t=>t.confidence>=threshold) && <p role="status">No scores met the threshold. All ranked files are selected automatically.</p>}
+        {c.tests.length<a.totalTestsDiscovered && <p role="status">Only {c.tests.length} of {a.totalTestsDiscovered} discovered files have saved rankings.</p>}
+        <details style={{marginBottom:'12px'}}>
+          <summary style={{cursor:'pointer',fontSize:'12px',color:'#8e8e98'}}>Advanced threshold ({Math.round(threshold*100)}%) · {a.mlSummary?.model_used}</summary>
+          <div style={{display:'flex',flexWrap:'wrap',gap:'12px',alignItems:'center',padding:'10px 0'}}>
+            <label style={{fontSize:'13px'}}>Minimum score {Math.round(threshold*100)}% <input type="range" min={0} max={1} step={0.01} value={threshold} onChange={e=>setThreshold(Number(e.target.value))}/></label>
+            <button className="cs-button" onClick={reset}>Clear overrides</button>
+          </div>
+        </details>
+        {tests.map(t=><label className="entry" key={t.id}><input type="checkbox" checked={selected.has(t.id)} onChange={e=>toggle(t.id,e.target.checked)}/><div><code>{t.filePath}</code><br/><small>{t.reason}</small></div><div style={{textAlign:'right'}}><strong style={{display:'block'}}>{Math.round(100*t.confidence)}%</strong>{runLabel && <small style={{color:runColor,textTransform:'capitalize'}}>{runLabel}</small>}</div></label>)}
+        {!tests.length && <p>{query?'No matching paths.':'No test files matched the naming conventions.'}</p>}
+      </>
+    })()}
   </div>
 }
