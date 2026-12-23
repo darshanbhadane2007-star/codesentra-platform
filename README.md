@@ -109,7 +109,9 @@ Load the output in **Change risk**. The tool compares Python syntax trees and fo
 
 ## Authentication and deployment
 
-Production supports email sessions, server-verified Google ID tokens and GitHub device authorization. Only approve a code you initiated at [github.com/login/device](https://github.com/login/device). The hosted GitHub identity flow requests `read:user` and `user:email`. Local OAuth configuration is separate.
+Production supports email sessions, server-verified Google ID tokens and GitHub device authorization. Only approve a code you initiated at [github.com/login/device](https://github.com/login/device). The hosted GitHub flow requests `read:user`, `user:email`, and `repo` so connected repositories, pull requests, issues, diffs and workflow runs are accessible right inside CodeSentra. Cloud archive uploads are limited to **3 MB** (Vercel serverless payload cap); use **GitHub Connect** or **Public GitHub URL** for larger repositories. Local OAuth configuration is separate — copy `EDISem3/backend/.env.example` to `EDISem3/backend/.env`.
+
+To start both services locally on Windows, run `.\start-local.ps1` from the repository root, or use `docker compose up --build` for the containerized API.
 
 **Release the frontend and API together.** Direct Vercel Git deployments from `main` are disabled because a root-only Vite build omits the API. Follow the [workspace notes](WORKSPACE.md), [cloud staging guide](EDISem3/cloud/README.md) and [release checks](EDISem3/cloud/RELEASE.md). Verify the video and fonts contain real media bytes. After deployment, check [login](https://codesentra-darshan.vercel.app/login), [workspace](https://codesentra-darshan.vercel.app/workspace), [API health](https://codesentra-darshan.vercel.app/api/health) and [GitHub availability](https://codesentra-darshan.vercel.app/api/auth/github/available).
 
