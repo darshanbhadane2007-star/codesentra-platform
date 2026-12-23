@@ -1,10 +1,18 @@
-import os, asyncio, json, time, uuid
-from store import active_store as store, ConcurrentUpdate
+import asyncio
+import json
+import os
+import time
+import uuid
+
+from store import ConcurrentUpdate
+from store import active_store as store
+
 os.environ.update(GITHUB_CLIENT_ID='Ov23lix1OuFBZVCyjhaq',GITHUB_REDIRECT_URI='https://codesentra-darshan.vercel.app/api/auth/github/callback',GITHUB_SCOPES='read:user user:email repo workflow',DATABASE_PATH=str(store.path), ARCHIVE_DIR=str(store.root/'uploads'),MAX_ARCHIVE_BYTES='3000000',CORS_ORIGINS='https://codesentra-darshan.vercel.app',FRONTEND_URL='https://codesentra-darshan.vercel.app',LOCAL_REPOSITORY_ROOTS=str(store.root/'disabled'))
 assert len(os.environ['JWT_SECRET'])>=32
-from app.main import app
 from app.db.database import initialize_database
+from app.main import app
 from fastapi.responses import JSONResponse
+
 lock=asyncio.Lock()
 _rate_buckets: dict[str, list[float]] = {}
 _RATE_LIMITS = {
@@ -87,12 +95,13 @@ async def dispatch(request, call_next):
             await asyncio.to_thread(store.save)
         return result
 
-from fastapi import HTTPException, Request, Response, Depends
-from app.api.dependencies import bearer_scheme
-from app.api.dependencies import CurrentUser
+import secrets
+
+from app.api.dependencies import CurrentUser, bearer_scheme
 from app.services import github_oauth as provider
 from cryptography.fernet import InvalidToken
-import secrets
+from fastapi import Depends, HTTPException, Request, Response
+
 
 def same_origin(request):
     if request.headers.get("origin") != os.environ["FRONTEND_URL"]:

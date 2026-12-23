@@ -1,11 +1,10 @@
 import base64
 
 import pytest
-from fastapi import HTTPException
-from fastapi.testclient import TestClient
-
 from app.main import app
 from app.services import repository_browser as browser
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
 
 def test_directory_and_text_preview(test_storage, monkeypatch):

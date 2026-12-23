@@ -16,7 +16,6 @@ from app.core.config import settings
 from app.repositories.projects import ProjectRepository
 from app.schemas.projects import LocalGitProjectCreate, ProjectCreate
 
-
 WORKTREE_REF = "WORKTREE"
 MAX_DISCOVERED_FILES = 30_000
 MAX_TEST_FILE_BYTES = 512 * 1024

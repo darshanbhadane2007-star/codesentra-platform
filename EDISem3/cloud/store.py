@@ -1,6 +1,11 @@
 """Encrypted Supabase snapshots with optimistic concurrency. Blob retains archives and the pre-migration backup."""
-import os, re, requests, tempfile
+import os
+import re
+import tempfile
 from pathlib import Path
+
+import requests
+
 
 class ConcurrentUpdate(RuntimeError):
     """Another request committed first. Reload before making changes."""
@@ -32,7 +37,8 @@ class Snapshot:
         return Fernet(os.environ['CODESENTRA_DATA_KEY'].encode())
 
     def projects(self):
-        import sqlite3,json
+        import json
+        import sqlite3
         from contextlib import closing
         rows=[]
         with closing(sqlite3.connect(self.path)) as db:

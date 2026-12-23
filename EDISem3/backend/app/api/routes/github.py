@@ -2,21 +2,19 @@
 
 from __future__ import annotations
 
-from typing import Any
 import base64
 import re
-import base64
-import requests
 import secrets
 import urllib.parse
-from fastapi import Request, Response, HTTPException
-from app.core.config import settings
+from typing import Any
 
-from fastapi import APIRouter, Query
+import requests
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from app.api.dependencies import CurrentUser
+from app.core.config import settings
 from app.services import github_oauth, repository_browser
 
 auth_github_router = APIRouter()

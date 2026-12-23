@@ -6,10 +6,8 @@ import base64
 import hashlib
 import hmac
 import json
-import os
 import re
 import secrets
-import requests
 import sys
 import time
 import urllib.error
@@ -19,12 +17,12 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from cryptography.fernet import Fernet, InvalidToken
-from fastapi import HTTPException, status
-
+import requests
 from app.core.config import settings
 from app.core.security import create_access_token
 from app.db.database import get_connection
+from cryptography.fernet import Fernet, InvalidToken
+from fastapi import HTTPException, status
 
 _ML_ROOT = Path(__file__).resolve().parents[2] / "ml"
 if str(_ML_ROOT) not in sys.path:
@@ -32,7 +30,6 @@ if str(_ML_ROOT) not in sys.path:
 
 from codesentra_ml.defect_risk import predict_defect_risk  # noqa: E402
 from codesentra_ml.predict import predict as ml_predict  # noqa: E402
-
 
 GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"
@@ -59,7 +56,7 @@ def _verify_state(state: str) -> str:
     subject, ts_str, sig = parts
     expected = hmac.new(
         settings.jwt_secret.encode("utf-8"),
-        f"{subject}|{ts_str}".encode("utf-8"),
+        f"{subject}|{ts_str}".encode(),
         hashlib.sha256,
     ).hexdigest()
     if not hmac.compare_digest(sig, expected):

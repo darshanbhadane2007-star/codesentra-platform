@@ -2,11 +2,9 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile
-
 from app.api.dependencies import CurrentUser
 from app.core.config import settings
-
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 
 router = APIRouter()
 ALLOWED_SUFFIXES = (".zip", ".tar.gz", ".tgz")

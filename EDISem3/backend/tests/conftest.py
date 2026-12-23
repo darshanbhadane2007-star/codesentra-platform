@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-
 from app.core.config import settings
 from app.db.database import initialize_database
 

@@ -1,37 +1,29 @@
-"""Save and load model artifacts with metadata.
-
-Supports both scikit-learn Pipelines (stored as base64 joblib inside the
-JSON artifact) and the built-in pure-Python RandomForest (stored as a
-JSON tree dict) so the package works in any Python environment.
-"""
+"""Cloud overlay for loading exported pure-Python random forest artifacts (.json.gz)."""
 
 from __future__ import annotations
 
-import base64
-import io
+import gzip
 import json
-import os
-import tempfile
+import math
+import struct
+import sys as _sys
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import sys as _sys
 try:
-    from .forest import RandomForest
     from .validate import FEATURE_COLUMNS
 except ImportError:
     _base_pkg = Path(__file__).resolve().parents[3] / "ml" / "codesentra_ml"
     if _base_pkg.is_dir():
         _pkg_str = str(_base_pkg)
-        if _pkg_str not in __path__ if "__path__" in globals() else True:
-            _ml_root = str(_base_pkg.parent)
-            if _ml_root not in _sys.path:
-                _sys.path.append(_ml_root)
+        _ml_root = str(_base_pkg.parent)
+        if _ml_root not in _sys.path:
+            _sys.path.append(_ml_root)
         _mod = _sys.modules.get(__package__)
         if _mod is not None and hasattr(_mod, "__path__") and _pkg_str not in _mod.__path__:
             _mod.__path__.append(_pkg_str)
-    from .forest import RandomForest
-    from .validate import FEATURE_COLUMNS
+    from .validate import FEATURE_COLUMNS  # noqa: F401
 
 ARTIFACT_VERSION = 1
 
@@ -41,131 +33,40 @@ _DEFAULT_REGRESSION_MODEL_PATH = _MODELS_DIR / "rf_regression_model.json"
 _DEFAULT_COVERAGE_MODEL_PATH = _MODELS_DIR / "rf_coverage_model.json"
 
 
-class SklearnForestWrapper:
-    """Uniform wrapper around a scikit-learn Pipeline matching RandomForest's API."""
-
-    def __init__(self, pipeline: Any, feature_names: list[str] | None = None) -> None:
-        self.pipeline = pipeline
-        self.feature_names = feature_names or FEATURE_COLUMNS
-
-    def predict_proba(self, X: list[list[float]]) -> list[float]:
-        import numpy as np
-
-        arr = np.asarray(X, dtype=np.float64)
-        probs = self.pipeline.predict_proba(arr)
-        # Handle single-class edge case safely
-        if probs.shape[1] == 1:
-            cls = int(self.pipeline.classes_[0])
-            return [float(cls)] * len(X)
-        idx = list(self.pipeline.classes_).index(1)
-        return [float(p) for p in probs[:, idx]]
-
-    def predict(self, X: list[list[float]], threshold: float = 0.5) -> list[int]:
-        return [1 if p >= threshold else 0 for p in self.predict_proba(X)]
-
-    def feature_importances(self) -> list[float]:
-        rf = self.pipeline.named_steps["rf"]
-        return [float(v) for v in rf.feature_importances_]
-
-
-def save_model(
-    model: RandomForest | SklearnForestWrapper,
-    metadata: dict[str, Any],
-    path: Path,
-    overwrite: bool = False,
-) -> None:
-    """Save model + metadata atomically. Raises FileExistsError unless overwrite=True."""
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() and not overwrite:
-        raise FileExistsError(
-            f"Model artifact already exists: {path}. Pass overwrite=True to replace it."
-        )
-
-    artifact: dict[str, Any] = {
-        "artifact_version": ARTIFACT_VERSION,
-        "feature_names": metadata.get("feature_names", FEATURE_COLUMNS),
-        "metadata": metadata,
-    }
-    if isinstance(model, SklearnForestWrapper):
-        import joblib
-
-        buf = io.BytesIO()
-        joblib.dump(model.pipeline, buf, compress=3)
-        artifact["backend"] = "sklearn_joblib_b64"
-        artifact["model_b64"] = base64.b64encode(buf.getvalue()).decode("ascii")
-    else:
-        artifact["backend"] = "pure_python"
-        artifact["model"] = model.to_dict()
-
-    tmp_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=path.parent,
-            prefix=f".{path.name}.",
-            suffix=".tmp",
-            delete=False,
-        ) as tmp:
-            tmp_path = Path(tmp.name)
-            json.dump(artifact, tmp, indent=2)
-        os.replace(tmp_path, path)
-    finally:
-        if tmp_path and tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
-
-
-def load_model(path: Path) -> tuple[RandomForest | SklearnForestWrapper, dict[str, Any]]:
-    """Load a model artifact. Returns (model, metadata)."""
-    path = Path(path)
-    if not path.is_file():
-        raise FileNotFoundError(f"Model artifact not found: {path}")
-    with path.open(encoding="utf-8") as fh:
-        artifact = json.load(fh)
-    version = artifact.get("artifact_version", 0)
-    if version != ARTIFACT_VERSION:
-        raise ValueError(
-            f"Unsupported artifact version {version} (expected {ARTIFACT_VERSION})."
-        )
-    backend = artifact.get("backend", "pure_python")
-    if backend == "sklearn_joblib_b64":
-        import joblib
-
-        raw = base64.b64decode(artifact["model_b64"])
-        pipe = joblib.load(io.BytesIO(raw))
-        return SklearnForestWrapper(pipe, artifact.get("feature_names")), artifact.get("metadata", {})
-
-    model = RandomForest.from_dict(artifact["model"])
-    return model, artifact.get("metadata", {})
-
-
-def artifact_exists(path: Path) -> bool:
-    return Path(path).is_file()
-
-
-from functools import lru_cache
-import gzip, math, struct
-
 class ExportedForest:
-    def __init__(self, trees, medians):
-        self.trees, self.medians = trees, medians
-    def predict_proba(self, rows):
-        def walk(t, row):
-            while isinstance(t,list):
-                t = t[2] if row[t[0]]<=t[1] else t[3]
-            return t
-        result=[]
-        for row in rows:
-            row=[struct.unpack('f',struct.pack('f',self.medians[i] if x is None or math.isnan(x) else x))[0] for i,x in enumerate(row)]
-            result.append(sum(walk(t,row) for t in self.trees)/len(self.trees))
-        return result
+    """Lightweight tree-ensemble evaluator requiring only the Python standard library."""
 
-def artifact_exists(path):
-    return Path(str(path)+'.gz').is_file()
+    def __init__(self, trees: list[Any], medians: list[float]) -> None:
+        self.trees = trees
+        self.medians = medians
+
+    def predict_proba(self, rows: list[list[float | None]]) -> list[float]:
+        def walk(node: Any, row: list[float]) -> float:
+            while isinstance(node, list):
+                node = node[2] if row[node[0]] <= node[1] else node[3]
+            return node
+
+        results: list[float] = []
+        for raw_row in rows:
+            row = [
+                struct.unpack(
+                    "f",
+                    struct.pack("f", self.medians[i] if x is None or math.isnan(x) else x),
+                )[0]
+                for i, x in enumerate(raw_row)
+            ]
+            results.append(sum(walk(tree, row) for tree in self.trees) / len(self.trees))
+        return results
+
+
+def artifact_exists(path: Path | str) -> bool:
+    """Return True when the gzipped cloud artifact exists."""
+    return Path(f"{path}.gz").is_file()
+
 
 @lru_cache(maxsize=2)
-def load_model(path):
-    with gzip.open(str(path)+'.gz','rt') as f:
-        trees,medians,meta=json.load(f)
-    return ExportedForest(trees,medians),meta
+def load_model(path: Path | str) -> tuple[ExportedForest, dict[str, Any]]:
+    """Load an exported gzipped random forest artifact."""
+    with gzip.open(f"{path}.gz", "rt", encoding="utf-8") as fh:
+        trees, medians, meta = json.load(fh)
+    return ExportedForest(trees, medians), meta

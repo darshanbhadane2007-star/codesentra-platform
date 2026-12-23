@@ -1,6 +1,6 @@
 """Synthetic history smoke checks. Run from any directory."""
-import os
 import json
+import os
 import subprocess as sp
 import sys
 import tempfile

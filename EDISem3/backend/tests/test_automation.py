@@ -1,6 +1,5 @@
-from fastapi.testclient import TestClient
-
 from app.main import app
+from fastapi.testclient import TestClient
 
 
 def test_automation_status_requires_auth_and_returns_safe_shape(test_storage: None) -> None:

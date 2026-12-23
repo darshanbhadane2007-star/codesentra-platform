@@ -1,12 +1,13 @@
 """Run with LOCAL_TEST=1 and a temporary JWT_SECRET in a fresh process."""
 import os
+
 import pytest
 
 if os.getenv("VERCEL") or os.getenv("LOCAL_TEST") != "1":
     pytest.skip("Local test storage required", allow_module_level=True)
 
-from fastapi.testclient import TestClient
 from api.index import app, store
+from fastapi.testclient import TestClient
 from store import ConcurrentUpdate
 
 
@@ -75,8 +76,8 @@ def test_project_lifecycle_and_models():
 
 
 def test_device_flow_token_available_without_client_secret(monkeypatch):
-    from app.services import github_oauth
     from app.core.config import settings
+    from app.services import github_oauth
     with TestClient(app) as client:
         import secrets
         r = client.post("/api/auth/signup", json={

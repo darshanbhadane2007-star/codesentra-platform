@@ -1,8 +1,9 @@
-from fastapi.testclient import TestClient
-from urllib.parse import parse_qs,urlsplit
+from urllib.parse import parse_qs, urlsplit
+
 from app.core.config import settings
-from app.services import github_oauth as gh
 from app.main import app
+from app.services import github_oauth as gh
+from fastapi.testclient import TestClient
 
 
 def test_github(test_storage,monkeypatch):
@@ -64,10 +65,10 @@ def test_connect_existing_and_cancel(test_storage, monkeypatch):
 
 def test_link_once_and_restore_same_account(test_storage, monkeypatch):
     """Email login, GitHub connection, later GitHub login use one workspace."""
-    from app.db.database import get_connection
-    from app.core.security import get_token_subject
-    from fastapi import HTTPException
     import pytest
+    from app.core.security import get_token_subject
+    from app.db.database import get_connection
+    from fastapi import HTTPException
 
     monkeypatch.setattr(settings, 'github_client_id', 'fixture')
     monkeypatch.setattr(settings, 'github_client_secret', 'fixture')
@@ -124,6 +125,7 @@ def test_expired_provider_token_not_app_unauthorized(monkeypatch):
     """GitHub rejection is a reconnectable conflict, not a CodeSentra logout."""
     import io
     import urllib.error
+
     import pytest
     from fastapi import HTTPException
     def unauthorized(*args, **kwargs):

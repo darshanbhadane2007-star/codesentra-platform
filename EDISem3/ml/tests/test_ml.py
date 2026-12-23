@@ -7,12 +7,9 @@ no pandas, no numpy required.
 from __future__ import annotations
 
 import csv
-import json
-import tempfile
 from pathlib import Path
 
 import pytest
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -106,7 +103,7 @@ class TestDataValidation:
         assert any("duplicate" in e.lower() for e in errors)
 
     def test_audit_basic(self, tmp_path: Path) -> None:
-        from codesentra_ml.validate import load_csv, audit
+        from codesentra_ml.validate import audit, load_csv
 
         rows_data = [
             _row("c1", "t/test_a.py::test_1", "relevant"),
@@ -140,7 +137,7 @@ class TestDataValidation:
 
     def test_prepare_features_no_leakage(self, tmp_path: Path) -> None:
         """Feature vector must not include label or ID columns."""
-        from codesentra_ml.validate import load_csv, prepare_features, FEATURE_COLUMNS
+        from codesentra_ml.validate import FEATURE_COLUMNS
 
         leakage = {"label", "label_source", "label_notes", "repo_id", "change_id", "test_id"}
         for col in FEATURE_COLUMNS:
@@ -316,7 +313,7 @@ class TestMetrics:
 class TestModelIO:
     def test_save_and_load_roundtrip(self, tmp_path: Path) -> None:
         from codesentra_ml.forest import RandomForest
-        from codesentra_ml.model_io import save_model, load_model
+        from codesentra_ml.model_io import load_model, save_model
 
         X = [[float(i), float(i % 2)] for i in range(50)]
         y = [i % 2 for i in range(50)]

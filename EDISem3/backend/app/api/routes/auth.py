@@ -1,17 +1,15 @@
 import hashlib
 import time
-from fastapi import Depends, Response
+
+from fastapi import APIRouter, Depends, Response, status
 from fastapi.security import HTTPAuthorizationCredentials
-from app.api.dependencies import bearer_scheme
+
+from app.api.dependencies import CurrentUser, bearer_scheme
+from app.api.routes import google_login
 from app.core.config import settings
 from app.db.database import get_connection
-from app.api.routes import google_login
-from fastapi import APIRouter, status
-
-from app.api.dependencies import CurrentUser
 from app.schemas.auth import AuthResponse, LoginRequest, SignUpRequest, UserProfile
 from app.services.auth import AuthService
-
 
 router = APIRouter()
 router.include_router(google_login.router)

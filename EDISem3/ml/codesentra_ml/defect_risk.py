@@ -120,8 +120,8 @@ def train_defect_risk(
         fold_metrics.append(
             {
                 "fold": fold_idx,
-                "n_test_commits": int(len(te_idx)),
-                "n_test_repos": int(len(set(groups[te_idx]))),
+                "n_test_commits": len(te_idx),
+                "n_test_repos": len(set(groups[te_idx])),
                 "pr_auc": round(float(average_precision_score(y[te_idx], probs)), 4),
                 "roc_auc": round(float(roc_auc_score(y[te_idx], probs)), 4),
                 "f1": round(float(f1_score(y[te_idx], preds, zero_division=0)), 4),
@@ -172,7 +172,7 @@ def train_defect_risk(
     metadata = {
         "task": "commit_defect_risk",
         "data_file": str(parquet_path),
-        "total_commits": int(len(df)),
+        "total_commits": len(df),
         "unique_repos": n_repos,
         "positive_rate": round(float(y.mean()), 4),
         "feature_names": DEFECT_RISK_FEATURES,

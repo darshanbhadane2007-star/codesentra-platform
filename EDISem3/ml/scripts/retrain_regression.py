@@ -205,7 +205,7 @@ def train_and_evaluate(
         "metadata": {
             "task": "regression_test_selection",
             "seed": seed,
-            "total_rows": int(len(y)),
+            "total_rows": len(y),
             "unique_changes": int(unique_groups),
             "positive_rate": round(float(y.mean()), 4),
             "split_strategy": f"{splits}-fold GroupKFold by change_id",

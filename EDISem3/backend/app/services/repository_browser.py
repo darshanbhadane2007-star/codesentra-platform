@@ -9,7 +9,7 @@ from urllib.parse import quote, urlencode
 
 from fastapi import HTTPException
 
-from app.services.github_oauth import GITHUB_API_URL, _OWNER_REPO_RE, _get_user_token, _http_json
+from app.services.github_oauth import _OWNER_REPO_RE, GITHUB_API_URL, _get_user_token, _http_json
 
 MAX_PREVIEW_BYTES = 128 * 1024
 
