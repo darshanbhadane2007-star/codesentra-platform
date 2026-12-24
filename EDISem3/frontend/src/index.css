@@ -5,28 +5,28 @@
    ========================================================================== */
 
 :root {
-  /* Core Neutral Palette (Light Workspace Default) */
-  --cs-bg: #FAFAFA;
-  --cs-surface: #FFFFFF;
-  --cs-surface-subtle: #F5F5F5;
-  --cs-text: #171717;
-  --cs-text-secondary: #737373;
-  --cs-border: #E5E5E5;
-  --cs-border-strong: #D4D4D4;
-  --cs-primary: #262626;
-  --cs-primary-hover: #171717;
-  --cs-primary-ink: #FFFFFF;
+  /* Core Neutral Palette (21st.dev Obsidian Dark) */
+  --cs-bg: #09090B;
+  --cs-surface: #111113;
+  --cs-surface-subtle: #18181B;
+  --cs-text: #FAFAFA;
+  --cs-text-secondary: #A1A1AA;
+  --cs-border: #27272A;
+  --cs-border-strong: #3F3F46;
+  --cs-primary: #FAFAFA;
+  --cs-primary-hover: #FFFFFF;
+  --cs-primary-ink: #09090B;
 
   /* Semantic Status Colors (used exclusively for status indicators) */
-  --cs-success: #16A34A;
-  --cs-success-bg: #F0FDF4;
-  --cs-success-border: #BBF7D0;
-  --cs-warning: #D97706;
-  --cs-warning-bg: #FFFBEB;
-  --cs-warning-border: #FDE68A;
-  --cs-danger: #DC2626;
-  --cs-danger-bg: #FEF2F2;
-  --cs-danger-border: #FECACA;
+  --cs-success: #22C55E;
+  --cs-success-bg: rgba(34, 197, 94, 0.12);
+  --cs-success-border: rgba(34, 197, 94, 0.28);
+  --cs-warning: #F59E0B;
+  --cs-warning-bg: rgba(245, 158, 11, 0.12);
+  --cs-warning-border: rgba(245, 158, 11, 0.28);
+  --cs-danger: #EF4444;
+  --cs-danger-bg: rgba(239, 68, 68, 0.12);
+  --cs-danger-border: rgba(239, 68, 68, 0.28);
 
   /* Typography Scale */
   --cs-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -44,53 +44,54 @@
   --cs-radius-sm: 6px;
   --cs-radius-md: 8px;
 
-  /* Legacy & Tailwind Aliases */
-  --ds-background-100: #FAFAFA;
-  --ds-background-200: #FFFFFF;
-  --ds-gray-100: #F5F5F5;
-  --ds-gray-200: #E5E5E5;
-  --ds-gray-300: #D4D4D4;
-  --ds-gray-400: #A3A3A3;
-  --ds-gray-500: #737373;
-  --ds-gray-600: #525252;
-  --ds-gray-700: #404040;
-  --ds-gray-800: #262626;
-  --ds-gray-900: #171717;
-  --ds-gray-1000: #171717;
-  --ds-green-700: #16A34A;
-  --ds-red-700: #DC2626;
-  --ds-amber-700: #D97706;
+  /* Tailwind / Legacy Aliases */
+  --ds-background-100: #09090B;
+  --ds-background-200: #111113;
+  --ds-gray-100: #18181B;
+  --ds-gray-200: #27272A;
+  --ds-gray-300: #3F3F46;
+  --ds-gray-400: #52525B;
+  --ds-gray-500: #71717A;
+  --ds-gray-600: #A1A1AA;
+  --ds-gray-700: #D4D4D8;
+  --ds-gray-800: #E4E4E7;
+  --ds-gray-900: #F4F4F5;
+  --ds-gray-1000: #FAFAFA;
+  --ds-green-700: #22C55E;
+  --ds-red-700: #EF4444;
+  --ds-amber-700: #F59E0B;
+  color-scheme: dark;
 }
 
 @theme {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #FAFAFA;
-  --color-elevated: #FFFFFF;
-  --color-card: #FFFFFF;
-  --color-card-hover: #F5F5F5;
-  --color-paper: #FFFFFF;
-  --color-mist: #F5F5F5;
-  --color-well: #F5F5F5;
-  --color-sidebar: #FFFFFF;
+  --color-canvas: #09090B;
+  --color-elevated: #111113;
+  --color-card: #111113;
+  --color-card-hover: #18181B;
+  --color-paper: #111113;
+  --color-mist: #141417;
+  --color-well: #18181B;
+  --color-sidebar: #09090B;
 
-  --color-line: #E5E5E5;
-  --color-faint: #D4D4D4;
+  --color-line: #27272A;
+  --color-faint: #3F3F46;
 
-  --color-ink: #171717;
-  --color-ink-soft: #525252;
-  --color-muted: #737373;
+  --color-ink: #FAFAFA;
+  --color-ink-soft: #D4D4D8;
+  --color-muted: #A1A1AA;
 
-  --color-accent: #262626;
-  --color-accent-hover: #171717;
-  --color-sage: #262626;
-  --color-sage-deep: #171717;
-  --color-sage-ink: #171717;
-  --color-sage-mid: #525252;
-  --color-sage-pale: #F5F5F5;
+  --color-accent: #FAFAFA;
+  --color-accent-hover: #FFFFFF;
+  --color-sage: #FAFAFA;
+  --color-sage-deep: #E4E4E7;
+  --color-sage-ink: #FAFAFA;
+  --color-sage-mid: #A1A1AA;
+  --color-sage-pale: rgba(255, 255, 255, 0.08);
 
-  --color-success: #16A34A;
+  --color-success: #22C55E;
   --color-ochre: #f5a623;
   --color-ochre-ink: #f5a623;
   --color-danger: #e5484d;

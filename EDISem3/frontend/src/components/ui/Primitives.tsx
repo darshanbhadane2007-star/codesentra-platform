@@ -11,10 +11,10 @@ export function Chip({
   className?: string
 }) {
   const styles = {
-    sage: 'bg-[#F5F5F5] text-[#171717] border border-[#E5E5E5]',
-    neutral: 'bg-[#F5F5F5] text-[#737373] border border-[#E5E5E5]',
-    error: 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]',
-    success: 'bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]',
+    sage: 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]',
+    neutral: 'bg-[#18181B] text-[#A1A1AA] border border-[#27272A]',
+    error: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border border-[rgba(239,68,68,0.28)]',
+    success: 'bg-[rgba(34,197,94,0.12)] text-[#4ADE80] border border-[rgba(34,197,94,0.28)]',
   }
   return (
     <span
@@ -43,9 +43,9 @@ export function Card({
     lg: 'p-6',
   }
   const surfaceMap = {
-    primary: 'bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5]',
-    nested: 'bg-[#FAFAFA] rounded-[6px] border border-[#E5E5E5]',
-    elevated: 'bg-[#FFFFFF] rounded-[8px] border border-[#E5E5E5]',
+    primary: 'bg-[#111113] rounded-[8px] border border-[#27272A] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
+    nested: 'bg-[#09090B] rounded-[6px] border border-[#27272A]',
+    elevated: 'bg-[#141417] rounded-[8px] border border-[#27272A] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
   }
   return <div className={`${surfaceMap[surface]} ${paddingMap[padded]} ${className}`}>{children}</div>
 }
@@ -79,7 +79,7 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#FFFFFF] bg-[#262626] hover:bg-[#171717] border border-[#262626] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#09090B] bg-[#FAFAFA] hover:bg-[#FFFFFF] border border-[#FAFAFA] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -104,7 +104,7 @@ export function SecondaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#171717] bg-[#FFFFFF] hover:bg-[#F5F5F5] border border-[#E5E5E5] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -129,7 +129,7 @@ export function GhostButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#737373] hover:text-[#171717] hover:bg-[#F5F5F5] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -139,23 +139,23 @@ export function GhostButton({
 const RISK_CONFIG: Record<RiskLevel, { label: string; cls: string; dot: string }> = {
   critical: {
     label: 'Critical',
-    cls: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
-    dot: 'bg-[#DC2626]',
+    cls: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border-[rgba(239,68,68,0.28)]',
+    dot: 'bg-[#EF4444]',
   },
   high: {
     label: 'High',
-    cls: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]',
-    dot: 'bg-[#D97706]',
+    cls: 'bg-[rgba(245,158,11,0.12)] text-[#FBBF24] border-[rgba(245,158,11,0.28)]',
+    dot: 'bg-[#F59E0B]',
   },
   medium: {
     label: 'Medium',
-    cls: 'bg-[#F5F5F5] text-[#525252] border-[#E5E5E5]',
-    dot: 'bg-[#737373]',
+    cls: 'bg-[#18181B] text-[#D4D4D8] border-[#27272A]',
+    dot: 'bg-[#A1A1AA]',
   },
   low: {
     label: 'Low',
-    cls: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]',
-    dot: 'bg-[#A3A3A3]',
+    cls: 'bg-[#18181B] text-[#A1A1AA] border-[#27272A]',
+    dot: 'bg-[#71717A]',
   },
 }
 
@@ -178,18 +178,18 @@ export function TestStatusBadge({
   status: 'passed' | 'failed' | 'flaky' | 'skipped' | 'running'
 }) {
   const map = {
-    passed: 'bg-[#F0FDF4] text-[#16A34A] border-[#BBF7D0]',
-    failed: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
-    flaky: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]',
-    skipped: 'bg-[#F5F5F5] text-[#737373] border-[#E5E5E5]',
-    running: 'bg-[#F5F5F5] text-[#171717] border-[#D4D4D4]',
+    passed: 'bg-[rgba(34,197,94,0.12)] text-[#4ADE80] border-[rgba(34,197,94,0.28)]',
+    failed: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border-[rgba(239,68,68,0.28)]',
+    flaky: 'bg-[rgba(245,158,11,0.12)] text-[#FBBF24] border-[rgba(245,158,11,0.28)]',
+    skipped: 'bg-[#18181B] text-[#A1A1AA] border-[#27272A]',
+    running: 'bg-[#18181B] text-[#FAFAFA] border-[#3F3F46]',
   }
   const dot = {
-    passed: 'bg-[#16A34A]',
-    failed: 'bg-[#DC2626]',
-    flaky: 'bg-[#D97706]',
-    skipped: 'bg-[#A3A3A3]',
-    running: 'bg-[#262626]',
+    passed: 'bg-[#22C55E]',
+    failed: 'bg-[#EF4444]',
+    flaky: 'bg-[#F59E0B]',
+    skipped: 'bg-[#71717A]',
+    running: 'bg-[#FAFAFA]',
   }
   const labels = {
     passed: 'Passed',
@@ -222,14 +222,14 @@ export function SectionHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-[#E5E5E5] pb-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="flex flex-col gap-3 border-b border-[#27272A] pb-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-3xl space-y-1">
-        {kicker && <div className="text-[12px] font-medium text-[#737373]">{kicker}</div>}
-        <h1 className="text-[24px] font-semibold text-[#171717] tracking-[-0.02em] leading-[1.3]">
-          {title} {highlight && <span className="text-[#737373]">{highlight}</span>}
+        {kicker && <div className="text-[12px] font-medium text-[#A1A1AA]">{kicker}</div>}
+        <h1 className="text-[24px] font-semibold text-[#FAFAFA] tracking-[-0.02em] leading-[1.3]">
+          {title} {highlight && <span className="text-[#A1A1AA]">{highlight}</span>}
         </h1>
         {description && (
-          <p className="text-[14px] text-[#737373] font-normal leading-[1.5]">{description}</p>
+          <p className="text-[14px] text-[#A1A1AA] font-normal leading-[1.5]">{description}</p>
         )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
