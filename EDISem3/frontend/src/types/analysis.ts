@@ -1,4 +1,5 @@
 export type PageId =
+  | 'triage'
   | 'dashboard'
   | 'issues'
   | 'pulls'
