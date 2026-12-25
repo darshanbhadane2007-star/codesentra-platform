@@ -1,132 +1,128 @@
 @import 'tailwindcss';
 
 /* ==========================================================================
-   CodeSentra Design System Tokens
+   Vercel Official Geist Font Distribution (@font-face)
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   Vercel Geist Dark Color System Foundation
+   Authoritative Reference: https://vercel.com/geist/colors
    ========================================================================== */
 
 :root {
-  /* Light Editorial Triage Palette */
-  --bg-canvas: #ffffff;
-  --bg-panel: #fafafa;
-  --bg-hover: #f4f4f5;
-  --border-hairline: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
+  /* Surfaces / Backgrounds */
+  --ds-background-100: #000000;
+  --ds-background-200: #000000;
 
-  --sig-red: #dc2626;
-  --sig-red-bg: #fef2f2;
-  --sig-amber: #b45309;
-  --sig-amber-bg: #fffbeb;
-  --sig-green: #15803d;
-  --sig-green-bg: #f0fdf4;
+  /* Official Geist Gray Scale (Dark Mode) */
+  --ds-gray-100: #111111;
+  --ds-gray-200: #1a1a1a;
+  --ds-gray-300: #1f1f1f;
+  --ds-gray-400: #292929;
+  --ds-gray-500: #2e2e2e;
+  --ds-gray-600: #454545;
+  --ds-gray-700: #666666;
+  --ds-gray-800: #878787;
+  --ds-gray-900: #a0a0a0;
+  --ds-gray-1000: #ededed;
 
-  /* CodeSentra Design Tokens */
-  --cs-bg: #ffffff;
-  --cs-surface: #fafafa;
-  --cs-surface-subtle: #f4f4f5;
-  --cs-text: #18181b;
-  --cs-text-secondary: #52525b;
-  --cs-border: #e4e4e7;
-  --cs-border-strong: #d4d4d8;
-  --cs-primary: #18181b;
-  --cs-primary-hover: #27272a;
-  --cs-primary-ink: #ffffff;
+  /* Geist Alpha Scale */
+  --ds-gray-alpha-100: rgba(255, 255, 255, 0.05);
+  --ds-gray-alpha-200: rgba(255, 255, 255, 0.09);
+  --ds-gray-alpha-300: rgba(255, 255, 255, 0.12);
+  --ds-gray-alpha-400: rgba(255, 255, 255, 0.15);
+  --ds-gray-alpha-500: rgba(255, 255, 255, 0.20);
+  --ds-gray-alpha-600: rgba(255, 255, 255, 0.28);
+  --ds-gray-alpha-700: rgba(255, 255, 255, 0.45);
+  --ds-gray-alpha-800: rgba(255, 255, 255, 0.58);
+  --ds-gray-alpha-900: rgba(255, 255, 255, 0.69);
+  --ds-gray-alpha-1000: rgba(255, 255, 255, 0.95);
 
-  --cs-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --cs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Accents */
+  --ds-blue-700: #0071f6;
+  --ds-blue-800: #0060d6;
+  --ds-blue-900: #004bb5;
+  --ds-green-700: #22a06b;
+  --ds-green-800: #1b8055;
+  --ds-red-700: #e5484d;
+  --ds-red-800: #d83b40;
+  --ds-amber-700: #f5a623;
 
-  /* Tailwind / Legacy Aliases */
-  --ds-background-100: #ffffff;
-  --ds-background-200: #fafafa;
-  --ds-gray-100: #f4f4f5;
-  --ds-gray-200: #e4e4e7;
-  --ds-gray-300: #d4d4d8;
-  --ds-gray-400: #a1a1aa;
-  --ds-gray-500: #71717a;
-  --ds-gray-600: #52525b;
-  --ds-gray-700: #3f3f46;
-  --ds-gray-800: #27272a;
-  --ds-gray-900: #18181b;
-  --ds-gray-1000: #18181b;
-  --ds-green-700: #15803d;
-  --ds-red-700: #dc2626;
-  --ds-amber-700: #b45309;
-  color-scheme: light;
+  /* Legacy aliases mapped directly to Geist Dark tokens */
+  --s7-canvas: #000000;
+  --s7-paper: #000000;
+  --s7-line: #2e2e2e;
+  --s7-ink: #ededed;
+  --s7-muted: #878787;
+  --s7-sage: #0071f6;
+  --s7-sage-deep: #0060d6;
+  --s7-danger: #e5484d;
+  color-scheme: dark;
 }
 
 @theme {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Geist', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-canvas: #ffffff;
-  --color-elevated: #fafafa;
-  --color-card: #ffffff;
-  --color-card-hover: #f4f4f5;
-  --color-paper: #fafafa;
-  --color-mist: #f4f4f5;
-  --color-well: #f4f4f5;
-  --color-sidebar: #fafafa;
+  /* Geist Pure Black & Neutral Charcoal Surfaces */
+  --color-canvas: #000000;
+  --color-elevated: #0a0a0a;
+  --color-card: #000000;
+  --color-card-hover: #111111;
+  --color-paper: #000000;
+  --color-mist: #0a0a0a;
+  --color-well: #111111;
+  --color-sidebar: #000000;
 
-  --color-line: #e4e4e7;
-  --color-faint: #d4d4d8;
+  /* Subtle Gray Borders */
+  --color-line: #2e2e2e;
+  --color-faint: #454545;
 
-  --color-ink: #18181b;
-  --color-ink-soft: #52525b;
-  --color-muted: #71717a;
+  /* High-Contrast Geist Ink */
+  --color-ink: #ededed;
+  --color-ink-soft: #a0a0a0;
+  --color-muted: #878787;
 
-  --color-accent: #18181b;
-  --color-accent-hover: #27272a;
-  --color-sage: #18181b;
-  --color-sage-deep: #18181b;
-  --color-sage-ink: #18181b;
-  --color-sage-mid: #52525b;
-  --color-sage-pale: #f4f4f5;
+  /* Meaningful Accents (Vercel Blue & Semantic Colors) */
+  --color-accent: #0071f6;
+  --color-accent-hover: #0060d6;
+  --color-sage: #0071f6;
+  --color-sage-deep: #0060d6;
+  --color-sage-ink: #0071f6;
+  --color-sage-mid: #3291ff;
+  --color-sage-pale: rgba(0, 113, 246, 0.15);
 
-  --color-success: #15803d;
-  --color-ochre: #b45309;
-  --color-ochre-ink: #b45309;
-  --color-danger: #dc2626;
-  --color-danger-ink: #dc2626;
+  /* Semantic Status Indicators */
+  --color-success: #22a06b;
+  --color-ochre: #f5a623;
+  --color-ochre-ink: #f5a623;
+  --color-danger: #e5484d;
+  --color-danger-ink: #e5484d;
 }
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Hairline scrollbars matching light editorial aesthetic */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #e4e4e7;
-  border: 2px solid transparent;
-  background-clip: content-box;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #d4d4d8;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-/* Minimal light-mode syntax tinting */
-.tok-kw { color: #9a3412; }
-.tok-str { color: #166534; }
-.tok-cmt { color: #71717a; font-style: italic; }
-.tok-num { color: #7c2d12; }
-.tok-fn { color: #18181b; font-weight: 500; }
-
-/* Diff row colors */
-.diff-add { background-color: var(--sig-green-bg); }
-.diff-del { background-color: var(--sig-red-bg); }
-.diff-add-gutter { background-color: #dcfce7; color: #166534; }
-.diff-del-gutter { background-color: #fee2e2; color: #991b1b; }
 
 * {
   box-sizing: border-box;
@@ -715,3 +711,76 @@ input[type='range'].s7-range::-moz-range-thumb {
     letter-spacing: 0;
   }
 }
+
+/* ==========================================================================
+   Scoped Light Editorial Triage Inbox & Workspace Tokens (post-login only)
+   Does NOT affect the dark Landing (/) or Login (/login) pages.
+   ========================================================================== */
+
+.cs-triage,
+.workspace {
+  --cs-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --bg-canvas: #ffffff;
+  --bg-panel: #fafafa;
+  --bg-hover: #f4f4f5;
+  --border-hairline: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --sig-red: #dc2626;
+  --sig-red-bg: #fef2f2;
+  --sig-amber: #b45309;
+  --sig-amber-bg: #fffbeb;
+  --sig-green: #15803d;
+  --sig-green-bg: #f0fdf4;
+  color-scheme: light;
+  font-family: var(--cs-font-sans);
+}
+
+.cs-triage .font-mono,
+.workspace .font-mono {
+  font-family: var(--cs-font-mono);
+}
+
+.cs-triage .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-triage ::-webkit-scrollbar,
+.workspace ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.cs-triage ::-webkit-scrollbar-track,
+.workspace ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cs-triage ::-webkit-scrollbar-thumb,
+.workspace ::-webkit-scrollbar-thumb {
+  background: #e4e4e7;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 4px;
+}
+
+.cs-triage ::-webkit-scrollbar-thumb:hover,
+.workspace ::-webkit-scrollbar-thumb:hover {
+  background: #d4d4d8;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.cs-triage .tok-kw { color: #9a3412; }
+.cs-triage .tok-str { color: #166534; }
+.cs-triage .tok-cmt { color: #71717a; font-style: italic; }
+.cs-triage .tok-num { color: #7c2d12; }
+.cs-triage .tok-fn { color: #18181b; font-weight: 500; }
+
+.cs-triage .diff-add { background-color: var(--sig-green-bg); }
+.cs-triage .diff-del { background-color: var(--sig-red-bg); }
+.cs-triage .diff-add-gutter { background-color: #dcfce7; color: #166534; }
+.cs-triage .diff-del-gutter { background-color: #fee2e2; color: #991b1b; }

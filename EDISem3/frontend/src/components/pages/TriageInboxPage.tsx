@@ -721,7 +721,7 @@ export function TriageInboxPage({
   const activeTotals = activeChangeset ? diffTotalsOf(activeChangeset) : { added: 0, removed: 0, files: 0 }
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-white text-[#18181B] font-sans antialiased">
+    <div className="cs-triage h-screen overflow-hidden flex flex-col bg-white text-[#18181B] antialiased">
       {/* 1. Slim 44px Top Bar */}
       <header className="h-[44px] shrink-0 flex items-center justify-between gap-4 px-3.5 bg-[#FAFAFA] border-b border-[#E4E4E7]">
         {/* Left: Repo breadcrumb + Workspace View Switcher */}
