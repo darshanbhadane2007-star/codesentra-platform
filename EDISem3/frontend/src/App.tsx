@@ -1,19 +1,7 @@
-import { TriageInboxPage } from './components/pages/TriageInboxPage'
-import { RepositoryReview } from './components/pages/RepositoryReview'
-import { RepoActivityPage } from './components/pages/RepoActivityPage'
-import { ImpactGraphPage } from './components/pages/ImpactGraphPage'
-import { SettingsPage } from './components/pages/SettingsPage'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage } from './components/auth/AuthPage'
 import { LandingPage } from './components/landing/LandingPage'
 import { AppShell } from './components/layout/AppShell'
-import { AiRiskAssessmentPage } from './components/pages/AiRiskAssessmentPage'
-import { CodeComparisonPage } from './components/pages/CodeComparisonPage'
-import { DependencyVisualizationPage } from './components/pages/DependencyVisualizationPage'
-import { ImpactAnalysisPage } from './components/pages/ImpactAnalysisPage'
-import { RegressionTestSelectionPage } from './components/pages/RegressionTestSelectionPage'
-import { ReportsPage } from './components/pages/ReportsPage'
-import { ProjectsPage } from './components/projects/ProjectsPage'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
 import { ApiError, apiRequest } from './services/backend'
 import { listProjectRecords } from './services/backendStore'
@@ -21,6 +9,18 @@ import type { ChangesetAnalysis, PageId } from './types/analysis'
 import type { AuthMode, UserSession } from './types/auth'
 import type { ProjectRecord } from './types/project'
 
+const TriageInboxPage = React.lazy(() => import('./components/pages/TriageInboxPage').then(m => ({ default: m.TriageInboxPage })))
+const RepositoryReview = React.lazy(() => import('./components/pages/RepositoryReview').then(m => ({ default: m.RepositoryReview })))
+const RepoActivityPage = React.lazy(() => import('./components/pages/RepoActivityPage').then(m => ({ default: m.RepoActivityPage })))
+const ImpactGraphPage = React.lazy(() => import('./components/pages/ImpactGraphPage').then(m => ({ default: m.ImpactGraphPage })))
+const SettingsPage = React.lazy(() => import('./components/pages/SettingsPage').then(m => ({ default: m.SettingsPage })))
+const AiRiskAssessmentPage = React.lazy(() => import('./components/pages/AiRiskAssessmentPage').then(m => ({ default: m.AiRiskAssessmentPage })))
+const CodeComparisonPage = React.lazy(() => import('./components/pages/CodeComparisonPage').then(m => ({ default: m.CodeComparisonPage })))
+const DependencyVisualizationPage = React.lazy(() => import('./components/pages/DependencyVisualizationPage').then(m => ({ default: m.DependencyVisualizationPage })))
+const ImpactAnalysisPage = React.lazy(() => import('./components/pages/ImpactAnalysisPage').then(m => ({ default: m.ImpactAnalysisPage })))
+const RegressionTestSelectionPage = React.lazy(() => import('./components/pages/RegressionTestSelectionPage').then(m => ({ default: m.RegressionTestSelectionPage })))
+const ReportsPage = React.lazy(() => import('./components/pages/ReportsPage').then(m => ({ default: m.ReportsPage })))
+const ProjectsPage = React.lazy(() => import('./components/projects/ProjectsPage').then(m => ({ default: m.ProjectsPage })))
 const DashboardPage = React.lazy(() => import('./components/pages/DashboardPage').then(m => ({default: m.DashboardPage})))
 const ImportProjectPage = React.lazy(() => import('./components/projects/ImportProjectPage').then(m => ({default: m.ImportProjectPage})))
 const SESSION_KEY = 's7.pulse.session'
@@ -437,17 +437,19 @@ export default function App() {
 
   if (activePage === 'triage') {
     return (
-      <TriageInboxPage
-        user={session}
-        changesets={allChangesets}
-        selectedChangesetId={selectedChangesetId || selectedChangeset.id}
-        selectedTests={selectedTests}
-        globalQuery={globalQuery}
-        onGlobalQueryChange={setGlobalQuery}
-        onSelectChangeset={handleSelectChangeset}
-        onNavigate={setActivePage}
-        onSignOut={() => handleSignOut()}
-      />
+      <React.Suspense fallback={<div className="h-screen flex items-center justify-center bg-white text-[#71717A] text-[13px]">Loading workspace…</div>}>
+        <TriageInboxPage
+          user={session}
+          changesets={allChangesets}
+          selectedChangesetId={selectedChangesetId || selectedChangeset.id}
+          selectedTests={selectedTests}
+          globalQuery={globalQuery}
+          onGlobalQueryChange={setGlobalQuery}
+          onSelectChangeset={handleSelectChangeset}
+          onNavigate={setActivePage}
+          onSignOut={() => handleSignOut()}
+        />
+      </React.Suspense>
     )
   }
 

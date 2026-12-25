@@ -552,7 +552,7 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           onCanPlay={(e) => {
             e.currentTarget.muted = true
             e.currentTarget.play().catch(() => {})
