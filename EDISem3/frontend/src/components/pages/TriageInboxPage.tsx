@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, GitBranch, HardDriveUpload, LogOut, Search, Settings, X } from 'lucide-react'
 import { apiRequest } from '../../services/backend'
+import { ShinyButton } from '../ui/shiny-button'
 import type { ChangesetAnalysis, DiffFile, DiffLine, PageId, RegressionTestCase } from '../../types/analysis'
 import type { UserSession } from '../../types/auth'
 
@@ -1001,13 +1002,13 @@ export function TriageInboxPage({
                     >
                       Copy PR note
                     </button>
-                    <button
+                    <ShinyButton
                       type="button"
                       onClick={() => onNavigate('test-results')}
-                      className="h-[28px] px-2.5 text-[12px] font-medium text-[#18181B] bg-white border border-[#D4D4D8] rounded-[3px] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+                      className="h-[28px] px-2.5 py-0 text-[12px] rounded-[3px]"
                     >
                       Re-run tests
-                    </button>
+                    </ShinyButton>
                     {activeStatus !== 'clean' ? (
                       <button
                         type="button"

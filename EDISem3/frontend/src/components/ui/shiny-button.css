@@ -1,0 +1,204 @@
+@property --cs-gradient-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --cs-gradient-angle-offset {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --cs-gradient-percent {
+  syntax: "<percentage>";
+  initial-value: 5%;
+  inherits: false;
+}
+
+@property --cs-gradient-shine {
+  syntax: "<color>";
+  initial-value: white;
+  inherits: false;
+}
+
+.cs-shine {
+  --cs-shine-bg: #18181b;
+  --cs-shine-bg-subtle: #27272a;
+  --cs-shine-fg: #ffffff;
+  --cs-shine-highlight: #71717a;
+  --cs-shine-highlight-subtle: #d4d4d8;
+  --animation: cs-rotate linear infinite;
+  --duration: 3s;
+  --shadow-size: 2px;
+  --transition: 800ms cubic-bezier(0.25, 1, 0.5, 1);
+
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  outline-offset: 4px;
+  padding: 0.45rem 0.9rem;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.2;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--cs-shine-fg);
+  background: linear-gradient(var(--cs-shine-bg), var(--cs-shine-bg)) padding-box,
+    conic-gradient(
+      from calc(var(--cs-gradient-angle) - var(--cs-gradient-angle-offset)),
+      transparent,
+      var(--cs-shine-highlight) var(--cs-gradient-percent),
+      var(--cs-gradient-shine) calc(var(--cs-gradient-percent) * 2),
+      var(--cs-shine-highlight) calc(var(--cs-gradient-percent) * 3),
+      transparent calc(var(--cs-gradient-percent) * 4)
+    ) border-box;
+  box-shadow: inset 0 0 0 1px var(--cs-shine-bg-subtle);
+  transition: var(--transition);
+  transition-property: --cs-gradient-angle-offset, --cs-gradient-percent, --cs-gradient-shine;
+}
+
+.cs-shine::before,
+.cs-shine::after,
+.cs-shine > span::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  translate: -50% -50%;
+  z-index: -1;
+}
+
+.cs-shine:active {
+  translate: 0 1px;
+}
+
+/* Dots pattern */
+.cs-shine::before {
+  --size: calc(100% - var(--shadow-size) * 3);
+  --position: 2px;
+  --space: calc(var(--position) * 2);
+  width: var(--size);
+  height: var(--size);
+  background: radial-gradient(
+    circle at var(--position) var(--position),
+    white calc(var(--position) / 4),
+    transparent 0
+  ) padding-box;
+  background-size: var(--space) var(--space);
+  background-repeat: space;
+  mask-image: conic-gradient(
+    from calc(var(--cs-gradient-angle) + 45deg),
+    black,
+    transparent 10% 90%,
+    black
+  );
+  border-radius: inherit;
+  opacity: 0.4;
+  z-index: -1;
+}
+
+/* Inner cs-shimmer */
+.cs-shine::after {
+  --animation: cs-shimmer linear infinite;
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(
+    -50deg,
+    transparent,
+    var(--cs-shine-highlight),
+    transparent
+  );
+  mask-image: radial-gradient(circle at bottom, transparent 40%, black);
+  opacity: 0.6;
+}
+
+.cs-shine > span {
+  z-index: 1;
+}
+
+.cs-shine > span::before {
+  --size: calc(100% + 1rem);
+  width: var(--size);
+  height: var(--size);
+  box-shadow: inset 0 -1ex 2rem 4px var(--cs-shine-highlight);
+  opacity: 0;
+  transition: opacity var(--transition);
+  animation: calc(var(--duration) * 1.5) cs-breathe linear infinite;
+}
+
+/* Animate */
+.cs-shine,
+.cs-shine::before,
+.cs-shine::after {
+  animation: var(--animation) var(--duration),
+    var(--animation) calc(var(--duration) / 0.4) reverse paused;
+  animation-composition: add;
+}
+
+.cs-shine:is(:hover, :focus-visible) {
+  --cs-gradient-percent: 20%;
+  --cs-gradient-angle-offset: 95deg;
+  --cs-gradient-shine: var(--cs-shine-highlight-subtle);
+}
+
+.cs-shine:is(:hover, :focus-visible),
+.cs-shine:is(:hover, :focus-visible)::before,
+.cs-shine:is(:hover, :focus-visible)::after {
+  animation-play-state: running;
+}
+
+.cs-shine:is(:hover, :focus-visible) span::before {
+  opacity: 1;
+}
+
+@keyframes cs-rotate {
+  to {
+    --cs-gradient-angle: 360deg;
+  }
+}
+
+@keyframes cs-shimmer {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes cs-breathe {
+  from, to {
+    scale: 1;
+  }
+  50% {
+    scale: 1.2;
+  }
+}
+
+.cs-shine > span { display:inline-flex; align-items:center; gap:8px; vertical-align:middle }
+.cs-shine:focus-visible { outline:2px solid #f59e0b }
+.cs-shine:disabled { cursor:not-allowed; opacity:.6 }
+.cs-shine.cs-import {
+  --cs-shine-bg:#101622;
+  --cs-shine-bg-subtle:#323b50;
+  --cs-shine-highlight:#526eff;
+  --cs-shine-highlight-subtle:#b5cbff;
+  --duration:4.4s;
+  padding:8px 13px;
+  font-size:13px;
+  font-weight:600;
+  white-space:nowrap;
+  border-radius:10px;
+  flex-shrink:0;
+}
+@media (max-width:760px) {
+  .cs-shine.cs-import {padding:8px}
+  .cs-shine.cs-import > span > span {display:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .cs-shine,.cs-shine::after,.cs-shine::before,.cs-shine > span::before {
+    animation:none!important;
+    transition:none!important;
+  }
+}
