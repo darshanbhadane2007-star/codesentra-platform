@@ -28,9 +28,9 @@ interface AppShellProps {
 }
 
 const primary = [
+  { id: 'triage', label: 'Triage', icon: FileDiff },
   { id: 'dashboard', label: 'Code', icon: Code2 },
   { id: 'projects', label: 'Projects', icon: FolderGit2 },
-  { id: 'code-comparison', label: 'Changes', icon: FileDiff },
   { id: 'impact-analysis', label: 'Impact', icon: Activity },
   { id: 'test-selection', label: 'Test plan', icon: CheckSquare },
   { id: 'ai-risk', label: 'Risk', icon: ShieldAlert },
@@ -38,6 +38,7 @@ const primary = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ] as const
 const secondary = [
+  { id: 'code-comparison', label: 'File changes', icon: FileDiff },
   { id: 'dependency-graph', label: 'Dependency graph', icon: Network },
   { id: 'test-results', label: 'Test results', icon: Terminal },
   { id: 'import-project', label: 'Import project', icon: HardDriveUpload },
@@ -109,7 +110,7 @@ export function AppShell({
         <div className="cs-navigation">
           <nav aria-label="Workspace views" className="cs-tabs">
             {primary.map(({ id, label, icon: Icon }) => <React.Fragment key={id}><button key={id} aria-current={activePage === id ? 'page' : undefined}
-              onClick={() => navigate(id)}><Icon size={16}/><span>{label}</span>{id==='code-comparison' && !!selectedChangeset.diffFiles.length && <small aria-hidden>{selectedChangeset.diffFiles.length}</small>}</button>
+              onClick={() => navigate(id)}><Icon size={16}/><span>{label}</span>{id==='triage' && !!selectedChangeset.diffFiles.length && <small aria-hidden>{selectedChangeset.diffFiles.length}</small>}</button>
               {id==='dashboard' && url && <>
                 <button aria-current={activePage === 'issues' ? 'page' : undefined} onClick={() => navigate('issues')}><CircleDot size={16}/>Issues</button>
                 <button aria-current={activePage === 'pulls' ? 'page' : undefined} onClick={() => navigate('pulls')}><GitPullRequest size={16}/>Pull requests</button>

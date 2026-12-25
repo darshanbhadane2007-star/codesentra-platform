@@ -1,3 +1,4 @@
+import { TriageInboxPage } from './components/pages/TriageInboxPage'
 import { RepositoryReview } from './components/pages/RepositoryReview'
 import { RepoActivityPage } from './components/pages/RepoActivityPage'
 import { ImpactGraphPage } from './components/pages/ImpactGraphPage'
@@ -141,7 +142,7 @@ export default function App() {
     window.location.search.includes('github_connected=1') &&
     !window.location.hash.includes('github_auth=')
       ? 'import-project'
-      : 'dashboard'
+      : 'triage'
   )
   const [projectError, setProjectError] = useState('')
   const [attempt, retry] = useState(0)
@@ -327,7 +328,7 @@ export default function App() {
     setAllChangesets((prev) => [cs, ...prev.filter((c) => c.id !== cs.id)])
     setManualOverrides({})
     setSelectedChangesetId(cs.id)
-    setActivePage(cs.diffFiles.length ? 'code-comparison' : 'dashboard')
+    setActivePage(cs.diffFiles.length ? 'triage' : 'dashboard')
   }
 
   const selectedTests = useMemo(() => {
@@ -369,7 +370,7 @@ export default function App() {
       // Storage can be unavailable (private mode); the session still lives in memory.
     }
     setGlobalQuery('')
-    setActivePage('dashboard')
+    setActivePage('triage')
     window.history.replaceState(null, '', '/workspace')
     setSession(next)
   }
@@ -430,6 +431,22 @@ export default function App() {
         initialMode={authView}
         onAuthenticated={handleAuthenticated}
         onBack={() => { authGeneration.current++; window.history.replaceState(null, '', '/'); setAuthView('landing') }}
+      />
+    )
+  }
+
+  if (activePage === 'triage') {
+    return (
+      <TriageInboxPage
+        user={session}
+        changesets={allChangesets}
+        selectedChangesetId={selectedChangesetId || selectedChangeset.id}
+        selectedTests={selectedTests}
+        globalQuery={globalQuery}
+        onGlobalQueryChange={setGlobalQuery}
+        onSelectChangeset={handleSelectChangeset}
+        onNavigate={setActivePage}
+        onSignOut={() => handleSignOut()}
       />
     )
   }
