@@ -5,7 +5,7 @@
     }
   },
   "installCommand": "npm run setup",
-  "buildCommand": "node stage-cloud.mjs && npm run build",
+  "buildCommand": "node stage-cloud.mjs && uv run --no-project --with-requirements requirements.txt --with httpx==0.28.1 release_smoke.py && npm run build",
   "outputDirectory": "EDISem3/frontend/dist",
   "rewrites": [
     {
