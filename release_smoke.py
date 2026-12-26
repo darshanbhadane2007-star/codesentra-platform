@@ -32,3 +32,20 @@ with TestClient(app) as client:
     assert client.post('/api/auth/logout',headers=owner).status_code==204
     assert client.get('/api/projects',headers=owner).status_code==401
     print('Release checks passed: signup, login, project isolation and logout')
+
+    from unittest.mock import patch
+    import cloud_runtime as runtime
+    device='/api/auth/github/device/'
+    assert client.post(device+'start',headers={'origin':runtime.EDGE_ORIGIN+'.invalid'}).status_code==403
+    for origin in [runtime.EDGE_ORIGIN, os.environ['FRONTEND_URL']]:
+        headers={'origin':origin}
+        fake=dict(device_code='sample',user_code='sample',expires_in=600)
+        with TestClient(app,base_url=origin) as browser, patch.object(runtime.provider,'_http_json',return_value=fake):
+            started=browser.post(device+'start',headers=headers)
+            assert started.status_code==200,started.status_code
+            fake['access_token']='test-only'
+            destination=os.environ['FRONTEND_URL']+'/workspace?github_connected=1#github_auth=test-only'
+            with patch.object(runtime.provider,'finish_authorization',return_value=('sample',destination)), patch.object(runtime.time,'time',return_value=runtime.time.time()+10):
+                reply=browser.post(device+'poll',headers=headers,json={'nonce':started.json()['nonce']})
+                assert reply.json().get('redirect')==origin+'/workspace?github_connected=1#github_auth=test-only',reply.status_code
+    print('Device redirect tests passed for both sites with a simulated GitHub provider')
