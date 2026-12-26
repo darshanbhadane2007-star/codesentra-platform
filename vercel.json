@@ -106,7 +106,8 @@
   ],
   "functions": {
     "api/index.py": {
-      "includeFiles": "{app/**,ml/**,store.py,EDISem3/cloud/api/index.py}"
+      "includeFiles": "{app/**,ml/**,store.py,cloud_runtime.py}",
+      "excludeFiles": "{EDISem3/**,node_modules/**,**/node_modules/**,**/*.mp4,**/*.zip,**/*.pdf,**/*.pptx,**/*.docx,**/*.csv,**/*.ipynb,**/*.pkl,**/*.sqlite*}"
     }
   }
 }
