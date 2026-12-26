@@ -5,7 +5,7 @@
     }
   },
   "installCommand": "npm run setup",
-  "buildCommand": "npm run build",
+  "buildCommand": "node -e \"if(process.env.VERCEL_ENV==='production' && !require('fs').existsSync('api/index.py')) throw Error('Missing CodeSentra API. Use the full cloud release package.')\" && npm run build",
   "outputDirectory": "EDISem3/frontend/dist",
   "rewrites": [
     {
