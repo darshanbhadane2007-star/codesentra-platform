@@ -21,7 +21,9 @@ with TestClient(app) as client:
         return headers
 
     owner,other=account('owner'),account('other')
-    project=client.post('/api/projects',headers=owner,json=dict(name='Private review',sourceType='local_upload',baseRef='a',targetRef='b',metadata={'marker':'isolated'}))
+    rejected=client.post('/api/projects',headers=owner,json=dict(name='Private review',sourceType='local_upload',baseRef='a',targetRef='b',metadata={'marker':'isolated'}))
+    assert rejected.status_code==422
+    project=client.post('/api/projects',headers=owner,json=dict(name='Private review',sourceType='local_upload',baseRef='a',targetRef='b',metadata={'baselineArchiveName':'private.zip'}))
     assert project.status_code==201,project.status_code
     pid=project.json()['id']
     assert client.get('/api/projects',headers=other).json()==[]
