@@ -1,0 +1,57 @@
+name: CodeSentra edge release
+on:
+  push:
+    branches: [deploy/cloud-workspace-dec26]
+    paths: [.github/workflows/codesentra-edge-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: codesentra-edge-release
+jobs:
+  release:
+    if: github.ref == 'refs/heads/deploy/cloud-workspace-dec26'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build frontend and check video
+        run: |
+          npm run setup
+          npm run build
+          test "$(stat -c %s EDISem3/frontend/dist/hero-cinematic-4k.mp4)" -gt 100000
+          npm install --prefix "$RUNNER_TEMP/edge" --no-audit --no-fund wrangler@4
+          echo "$RUNNER_TEMP/edge/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Test navigation and API routing before deploy
+        working-directory: EDISem3/cloud/cloudflare
+        run: |
+          wrangler dev --local --port 8787 > "$RUNNER_TEMP/worker.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 2 http://127.0.0.1:8787/workspace | grep -i '<!doctype html'
+          bash verify-edge.sh http://127.0.0.1:8787
+      - name: Publish only to the existing codesentra-edge Worker
+        working-directory: EDISem3/cloud/cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID"
+            exit 1
+          fi
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/codesentra-edge/settings" | jq -e '.success == true'
+          wrangler deploy --keep-vars
+      - name: Verify public API and workspace
+        working-directory: EDISem3/cloud/cloudflare
+        run: |
+          for i in 1 2 3 4 5; do
+            bash verify-edge.sh https://codesentra-edge.darshanbhadane2007.workers.dev && exit 0
+            sleep 5
+          done
+          exit 1
