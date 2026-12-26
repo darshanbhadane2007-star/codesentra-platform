@@ -1,4 +1,3 @@
-[tool.ruff]
 line-length = 120
 target-version = "py312"
 extend-exclude = [
@@ -10,7 +9,7 @@ extend-exclude = [
     "**/__pycache__",
 ]
 
-[tool.ruff.lint]
+[lint]
 select = ["E", "F", "I", "W", "UP", "B", "C4", "SIM", "RUF"]
 ignore = [
     "E501",  # line length handled conservatively; avoid churn in long SQL/prompt strings
@@ -19,13 +18,13 @@ ignore = [
     "SIM102",
 ]
 
-[tool.ruff.lint.per-file-ignores]
+[lint.per-file-ignores]
 "EDISem3/cloud/tests/*" = ["S101"]
 "EDISem3/backend/tests/*" = ["S101"]
 "EDISem3/ml/tests/*" = ["S101"]
 "EDISem3/cloud/export_models.py" = ["E401"]
 
-[tool.ruff.format]
+[format]
 quote-style = "double"
 indent-style = "space"
 line-ending = "auto"
