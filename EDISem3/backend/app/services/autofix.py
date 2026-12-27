@@ -239,7 +239,7 @@ def _call_ai_fixer(
         choices = (r.json() or {}).get("choices") or []
         text = choices[0]["message"]["content"] if choices else ""
     elif provider == "gemini":
-        model = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+        model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
         r = requests.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={
