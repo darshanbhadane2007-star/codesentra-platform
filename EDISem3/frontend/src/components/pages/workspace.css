@@ -1,7 +1,7 @@
 /* CodeSentra Workspace Design System — derived from DESIGN.md
    Alternating neutral surfaces, 1px hairline dividers, square 0px cards,
    pill utility buttons, flat 12px search bar, restrained #ff5e1f accent.
-   Dark theme is default; [data-cs-theme="light"] renders warm off-white. */
+   Single warm cream palette with restrained #ff5e1f accent. */
 
 .workspace {
   --accent: var(--cs-accent);

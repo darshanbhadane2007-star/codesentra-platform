@@ -14,7 +14,6 @@ import {
 } from 'lucide-react'
 import type { AuthMode, UserSession } from '../../types/auth'
 import { apiRequest, authenticate, type AuthResponse } from '../../services/backend'
-import { ThemeToggle, useWorkspaceTheme } from '../ui/ThemeToggle'
 
 interface AuthPageProps {
   initialMode?: AuthMode
@@ -25,7 +24,6 @@ interface AuthPageProps {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: AuthPageProps) {
-  const [theme, toggleTheme] = useWorkspaceTheme()
   const [mode, setMode] = useState<AuthMode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -180,7 +178,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
         })
         el.replaceChildren()
         id.renderButton(el, {
-          theme: theme === 'dark' ? 'filled_black' : 'outline',
+          theme: 'outline',
           size: 'large',
           type: 'standard',
           shape: 'pill',
@@ -213,11 +211,10 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
     }
     load()
     return detach
-  }, [reloadProviders, theme])
+  }, [reloadProviders])
 
   return (
     <div
-      data-cs-theme={theme}
       className="min-h-screen w-full bg-[var(--cs-canvas)] text-[var(--cs-ink)] font-sans flex flex-col justify-between"
     >
       {/* 72px Top Bar */}
@@ -239,10 +236,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             height="58"
             className="cs-logo-img h-auto w-32 sm:w-40"
           />
-
-          <div className="hidden sm:block">
-            <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          </div>
+          <div className="hidden sm:block w-[112px]" aria-hidden />
         </div>
       </header>
 

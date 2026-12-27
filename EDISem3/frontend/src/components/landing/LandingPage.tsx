@@ -16,7 +16,6 @@ import {
   UserPlus,
 } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
-import { ThemeToggle, useWorkspaceTheme } from '../ui/ThemeToggle'
 import { CinematicHero } from './CinematicHero'
 
 interface LandingPageProps {
@@ -114,7 +113,6 @@ const INTEGRATIONS = [
 ] as const
 
 export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
-  const [theme, toggleTheme] = useWorkspaceTheme()
   const [activeTab, setActiveTab] = useState<'diff' | 'graph' | 'tests'>('diff')
 
   const scrollToSection = (id: string) => {
@@ -124,7 +122,6 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
 
   return (
     <div
-      data-cs-theme={theme}
       className="min-h-screen w-full bg-[var(--cs-canvas)] text-[var(--cs-ink)] font-sans antialiased"
     >
       {/* 72px DESIGN.md Header: Logo left, centered nav, pill utilities right */}
@@ -167,9 +164,6 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:block">
-              <ThemeToggle theme={theme} onToggle={toggleTheme} />
-            </div>
             <button
               type="button"
               onClick={() => onAuth('sign-in')}
@@ -533,7 +527,6 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
             <span className="hidden sm:inline">Code change impact & regression test selection</span>
           </div>
           <div className="flex items-center gap-4">
-            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             <span className="inline-flex items-center gap-2 font-mono text-[12px]">
               <span className="h-2 w-2 rounded-full bg-[var(--cs-ok-dot)]" />
               Ready

@@ -1,33 +1,13 @@
 /* ==========================================================================
-   CodeSentra Global Design System — derived from DESIGN.md
-   Reference: "Cloudflare: Build for the agent era"
-   Warm off-white canvas rgb(249,247,246), pure white card fields #ffffff,
+   CodeSentra Global Design System — Warm Cream Editorial Palette
+   Derived from DESIGN.md ("Cloudflare: Build for the agent era") tuned to
+   warm cream surfaces (#f6f2ed / #fbf9f6 / #efeae3) instead of stark white,
    restrained orange accent (#ff5e1f alpha tints & 2px active underlines only),
-   1px hairline dividers, square 0px cards, pill utility controls, flat 12px
-   search trigger, zero multi-level drop shadows, event-driven motion only.
-
-   Applies globally to the ENTIRE frontend (Landing /, Login /login, Signup,
-   Triage Inbox, and every workspace view).
-   Default theme: light (DESIGN.md). Optional toggle: [data-cs-theme="dark"].
+   1px warm hairline dividers, square 0px cards, pill utility controls,
+   flat 12px search trigger, zero drop shadows, event-driven motion only.
    ========================================================================== */
 
-:root,
-[data-cs-theme='light'],
-.cs-triage[data-cs-theme='light'],
-.workspace[data-cs-theme='light'] {
-  /* Raw DESIGN.md tokens */
-  --color-accent: #ff5e1f33;
-  --color-border: #ff5e1f80;
-  --color-canvas: #ffffff;
-  --color-text-muted: #262626b3;
-  --color-border-2: #f0f0f080;
-  --color-surface: #ffffff1a;
-  --color-surface-2: oklch(97% 0 0);
-  --color-shadow: #0000001a;
-  --grid-divider: rgb(240, 240, 240);
-  --layout-header-height: 72px;
-  --layout-card-padding: 32px;
-
+:root {
   /* Typography — Inter fallback for proprietary STK Bureau Sans */
   --cs-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --cs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -44,55 +24,57 @@
   --cs-radius-md: 6px;
   --cs-radius-search: 12px;
   --cs-radius-pill: 9999px;
+  --layout-header-height: 72px;
+  --layout-card-padding: 32px;
 
-  /* Light Theme Surfaces & Inks (default — DESIGN.md verbatim) */
-  --cs-canvas: rgb(249, 247, 246);
-  --cs-surface: #ffffff;
-  --cs-surface-subtle: oklch(97% 0 0);
-  --cs-hover: #f3f1ef;
-  --cs-active: #fff4ef;
-  --cs-ink: rgb(38, 38, 38);
-  --cs-ink-secondary: rgba(38, 38, 38, 0.85);
-  --cs-ink-muted: #262626b3;
-  --cs-border: #e5e3e0;
-  --cs-border-subtle: rgb(240, 240, 240);
-  --cs-border-strong: #cfccc8;
-  --cs-search-bg: #ffffff;
-  --cs-header-bg: rgba(249, 247, 246, 0.92);
+  /* Warm Cream Palette (single cohesive light theme — no stark white glare) */
+  --cs-canvas: #f5f0e8;
+  --cs-surface: #fbf8f3;
+  --cs-surface-subtle: #eee8de;
+  --cs-hover: #e8e1d5;
+  --cs-active: #faeee6;
+  --cs-ink: #262320;
+  --cs-ink-secondary: rgba(38, 35, 32, 0.84);
+  --cs-ink-muted: rgba(38, 35, 32, 0.68);
+  --cs-border: #ddd6ca;
+  --cs-border-subtle: #e6dfd3;
+  --cs-border-strong: #c4bbb0;
+  --cs-search-bg: #fbf8f3;
+  --cs-header-bg: rgba(245, 240, 232, 0.94);
 
-  /* Brand SVG contrast filter (wordmark.svg & mark.svg are #f4f6f8) */
-  --cs-logo-filter: invert(1) brightness(0.16);
+  /* Brand SVG filter (wordmark.svg & mark.svg are #f4f6f8 -> warm espresso) */
+  --cs-logo-filter: invert(1) sepia(0.12) brightness(0.18);
 
-  /* Semantic Status Colors (Light) */
-  --cs-danger: #b91c1c;
+  /* Semantic Status Colors */
+  --cs-danger: #b42318;
   --cs-danger-dot: #dc2626;
-  --cs-danger-bg: rgba(220, 38, 38, 0.08);
-  --cs-danger-border: rgba(220, 38, 38, 0.28);
+  --cs-danger-bg: rgba(180, 35, 24, 0.08);
+  --cs-danger-border: rgba(180, 35, 24, 0.28);
   --cs-warn: #92400e;
   --cs-warn-dot: #d97706;
   --cs-warn-bg: rgba(217, 119, 6, 0.1);
   --cs-warn-border: rgba(217, 119, 6, 0.28);
-  --cs-ok: #15803d;
+  --cs-ok: #166534;
   --cs-ok-dot: #16a34a;
   --cs-ok-bg: rgba(22, 163, 74, 0.09);
   --cs-ok-border: rgba(22, 163, 74, 0.28);
   --cs-info: #1d4ed8;
   --cs-info-bg: rgba(29, 78, 216, 0.08);
 
-  /* Code Syntax & Diff Tokens (Light) */
-  --cs-tok-kw: #c2410c;
-  --cs-tok-str: #15803d;
-  --cs-tok-cmt: #737373;
-  --cs-tok-num: #b45309;
+  /* Code Syntax & Diff Tokens */
+  --cs-tok-kw: #b8420c;
+  --cs-tok-str: #166534;
+  --cs-tok-cmt: #736b62;
+  --cs-tok-num: #9a5204;
   --cs-diff-add-bg: rgba(22, 163, 74, 0.09);
-  --cs-diff-del-bg: rgba(220, 38, 38, 0.08);
+  --cs-diff-del-bg: rgba(180, 35, 24, 0.08);
   --cs-diff-add-gutter: rgba(22, 163, 74, 0.16);
-  --cs-diff-del-gutter: rgba(220, 38, 38, 0.15);
+  --cs-diff-del-gutter: rgba(180, 35, 24, 0.14);
 
-  /* Primary Button (high-contrast monochrome pill) */
-  --cs-btn-primary-bg: rgb(38, 38, 38);
-  --cs-btn-primary-fg: #ffffff;
-  --cs-btn-primary-hover: #141414;
+  /* Primary Button (high-contrast espresso pill) */
+  --cs-btn-primary-bg: #262320;
+  --cs-btn-primary-fg: #fbf8f3;
+  --cs-btn-primary-hover: #171513;
 
   /* Legacy alias mappings */
   --bg-canvas: var(--cs-canvas);
@@ -113,59 +95,8 @@
   color-scheme: light;
 }
 
-/* Optional Dark Theme — activated via ThemeToggle pill */
-[data-cs-theme='dark'],
-.cs-triage[data-cs-theme='dark'],
-.workspace[data-cs-theme='dark'] {
-  --cs-canvas: #0c0c0d;
-  --cs-surface: #131315;
-  --cs-surface-subtle: #0f0f11;
-  --cs-hover: #1b1b1e;
-  --cs-active: #1f1d1c;
-  --cs-ink: #f5f5f5;
-  --cs-ink-secondary: #d4d4d8;
-  --cs-ink-muted: #a1a1aa;
-  --cs-border: #262629;
-  --cs-border-subtle: #1e1e21;
-  --cs-border-strong: #3a3a40;
-  --cs-search-bg: #161619;
-  --cs-header-bg: rgba(19, 19, 21, 0.92);
-  --cs-logo-filter: none;
-
-  --cs-danger: #f87171;
-  --cs-danger-dot: #ef4444;
-  --cs-danger-bg: rgba(239, 68, 68, 0.12);
-  --cs-danger-border: rgba(239, 68, 68, 0.3);
-  --cs-warn: #fbbf24;
-  --cs-warn-dot: #f59e0b;
-  --cs-warn-bg: rgba(245, 158, 11, 0.12);
-  --cs-warn-border: rgba(245, 158, 11, 0.3);
-  --cs-ok: #4ade80;
-  --cs-ok-dot: #22c55e;
-  --cs-ok-bg: rgba(34, 197, 94, 0.12);
-  --cs-ok-border: rgba(34, 197, 94, 0.3);
-  --cs-info: #60a5fa;
-  --cs-info-bg: rgba(96, 165, 250, 0.12);
-
-  --cs-tok-kw: #fb923c;
-  --cs-tok-str: #4ade80;
-  --cs-tok-cmt: #71717a;
-  --cs-tok-num: #fbbf24;
-  --cs-diff-add-bg: rgba(34, 197, 94, 0.1);
-  --cs-diff-del-bg: rgba(239, 68, 68, 0.1);
-  --cs-diff-add-gutter: rgba(34, 197, 94, 0.18);
-  --cs-diff-del-gutter: rgba(239, 68, 68, 0.18);
-
-  --cs-btn-primary-bg: #f5f5f5;
-  --cs-btn-primary-fg: #0c0c0d;
-  --cs-btn-primary-hover: #ffffff;
-
-  color-scheme: dark;
-}
-
 .cs-logo-img {
   filter: var(--cs-logo-filter);
-  transition: filter 150ms ease;
 }
 
 /* Visible 2px focus ring using DESIGN.md accent border token */
@@ -174,7 +105,7 @@
   outline-offset: 2px;
 }
 
-/* Reduced motion compliance (DESIGN.md) */
+/* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -184,38 +115,7 @@
   }
 }
 
-/* Theme toggle pill (DESIGN.md header utility pill recipe) */
-.cs-theme-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--cs-radius-pill);
-  border: 1px solid var(--cs-border);
-  background: var(--cs-canvas);
-  color: var(--cs-ink);
-  font-family: var(--cs-font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
-
-.cs-theme-pill:hover {
-  border-color: var(--cs-accent-border);
-  background: var(--cs-hover);
-}
-
-/* Compact variant inside slim 44px triage bar */
-.cs-triage .cs-theme-pill {
-  height: 30px;
-  padding: 0 11px;
-  font-size: 12px;
-}
-
-/* Mobile stacking for Triage changed-files rail + diff viewer (from Codex 837412b) */
+/* Mobile stacking for Triage changed-files rail + diff viewer */
 @media (max-width: 767px) {
   .cs-triage > nav[aria-label='Workspace features'] {
     display: none;

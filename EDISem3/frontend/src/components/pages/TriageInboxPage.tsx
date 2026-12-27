@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, GitBranch, HardDriveUpload, LogOut, Search, Settings, X } from 'lucide-react'
 import { apiRequest } from '../../services/backend'
 import { ShinyButton } from '../ui/shiny-button'
-import { ThemeToggle, useWorkspaceTheme } from '../ui/ThemeToggle'
 import type { ChangesetAnalysis, DiffFile, DiffLine, PageId, RegressionTestCase } from '../../types/analysis'
 import type { UserSession } from '../../types/auth'
 
@@ -255,7 +254,6 @@ export function TriageInboxPage({
   onNavigate,
   onSignOut,
 }: TriageInboxPageProps) {
-  const [theme, toggleTheme] = useWorkspaceTheme()
   const [filter, setFilter] = useState<FilterKey>('all')
   const [selectedFileIdx, setSelectedFileIdx] = useState(0)
   const [viewMode, setViewMode] = useState<ViewMode>('unified')
@@ -744,7 +742,7 @@ export function TriageInboxPage({
   const activeTotals = activeChangeset ? diffTotalsOf(activeChangeset) : { added: 0, removed: 0, files: 0 }
 
   return (
-    <div data-cs-theme={theme} className="cs-triage h-screen overflow-hidden flex flex-col bg-[var(--cs-canvas)] text-[var(--cs-ink)] antialiased">
+    <div className="cs-triage h-screen overflow-hidden flex flex-col bg-[var(--cs-canvas)] text-[var(--cs-ink)] antialiased">
       {/* 1. Slim 44px Top Bar */}
       <header className="h-[44px] shrink-0 flex items-center justify-between gap-4 px-3.5 bg-[var(--cs-surface)] border-b border-[var(--cs-border)]">
         {/* Left: Repo breadcrumb + Workspace View Switcher */}
@@ -848,9 +846,8 @@ export function TriageInboxPage({
           })}
         </nav>
 
-        {/* Right: Theme pill + flat 12px search input */}
+        {/* Right: Flat 12px search input */}
         <div className="flex items-center gap-2 shrink-0">
-        <ThemeToggle theme={theme} onToggle={toggleTheme} />
         <div className="relative flex items-center w-[140px] sm:w-[220px] shrink-0">
           <Search className="w-3.5 h-3.5 text-[var(--cs-ink-muted)] absolute left-2.5 pointer-events-none" />
           <input
