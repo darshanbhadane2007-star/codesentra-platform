@@ -8,9 +8,23 @@
    ========================================================================== */
 
 :root {
-  /* Typography — Inter fallback for proprietary STK Bureau Sans */
-  --cs-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --cs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Typography — Roboto + Roboto Mono with standard engineering line-height scale */
+  --cs-font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --cs-font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Predefined line-height & tracking scale (Material / WCAG / Tailwind standard) */
+  --cs-leading-tight: 1.15;    /* Display & H1 headings */
+  --cs-leading-heading: 1.25;  /* H2 section headings */
+  --cs-leading-snug: 1.35;     /* H3 / card titles */
+  --cs-leading-ui: 1.4;        /* Buttons, nav links, compact labels */
+  --cs-leading-meta: 1.45;     /* Captions & metadata */
+  --cs-leading-body: 1.6;      /* Body copy & paragraphs (WCAG >= 1.5) */
+  --cs-leading-code: 1.6;      /* Diffs, logs, monospace blocks */
+
+  --cs-tracking-display: -0.02em;
+  --cs-tracking-heading: -0.015em;
+  --cs-tracking-snug: -0.01em;
+  --cs-tracking-body: 0em;
 
   /* Restrained orange accent (alpha tints & 2px underlines ONLY) */
   --cs-accent: #ff5e1f;
