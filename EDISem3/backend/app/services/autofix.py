@@ -43,10 +43,10 @@ def _validate_path(path: str) -> list[str]:
 
 
 def _detect_ai_provider() -> tuple[str | None, str | None]:
-    if os.getenv("ANTHROPIC_API_KEY"):
-        return "anthropic", os.getenv("ANTHROPIC_API_KEY")
     if os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"):
         return "gemini", os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    if os.getenv("ANTHROPIC_API_KEY"):
+        return "anthropic", os.getenv("ANTHROPIC_API_KEY")
     if os.getenv("OPENAI_API_KEY"):
         return "openai", os.getenv("OPENAI_API_KEY")
     return None, None
@@ -239,11 +239,17 @@ def _call_ai_fixer(
         choices = (r.json() or {}).get("choices") or []
         text = choices[0]["message"]["content"] if choices else ""
     elif provider == "gemini":
-        model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+        model = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
         r = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}",
-            headers={"Content-Type": "application/json"},
-            json={"contents": [{"parts": [{"text": user_msg}]}]},
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            json={
+                "contents": [{"parts": [{"text": user_msg}]}],
+                "generationConfig": {"responseMimeType": "application/json"},
+            },
             timeout=45,
         )
         r.raise_for_status()
