@@ -44,9 +44,9 @@ export function Card({
     lg: 'p-6',
   }
   const surfaceMap = {
-    primary: 'bg-[var(--cs-surface)] rounded-[6px] border border-[var(--cs-border)]',
-    nested: 'bg-[var(--cs-canvas)] rounded-[6px] border border-[var(--cs-border)]',
-    elevated: 'bg-[var(--cs-surface-subtle)] rounded-[6px] border border-[var(--cs-border)]',
+    primary: 'bg-[var(--cs-surface)] rounded-[8px] border border-[var(--cs-border)] shadow-[var(--cs-shadow-sm)]',
+    nested: 'bg-[var(--cs-canvas)] rounded-[8px] border border-[var(--cs-border)]',
+    elevated: 'bg-[var(--cs-surface-subtle)] rounded-[8px] border border-[var(--cs-border)]',
   }
   return <div className={`${surfaceMap[surface]} ${paddingMap[padded]} ${className}`}>{children}</div>
 }
@@ -80,7 +80,7 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[var(--cs-btn-primary-fg)] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] border border-[var(--cs-btn-primary-bg)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[7px] font-medium text-white bg-[linear-gradient(135deg,#2563EB,#1D4ED8)] hover:bg-[linear-gradient(135deg,#1D4ED8,#1E40AF)] border border-[#1D4ED8] shadow-[var(--cs-shadow-blue)] transition-all disabled:opacity-45 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -105,7 +105,7 @@ export function SecondaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[var(--cs-ink)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] border border-[var(--cs-border)] hover:border-[var(--cs-border-strong)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[7px] font-medium text-[var(--cs-ink-secondary)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:text-[var(--cs-accent-deep)] border border-[var(--cs-border)] hover:border-[var(--cs-accent-border)] shadow-[var(--cs-shadow-sm)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>

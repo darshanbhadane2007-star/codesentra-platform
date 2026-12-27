@@ -19,7 +19,7 @@
 }
 
 :root {
-  --s7-sage: var(--cs-ink);
+  --s7-sage: var(--cs-accent);
 }
 
 @theme {
@@ -43,10 +43,10 @@
   --color-ink-soft: var(--cs-ink-secondary);
   --color-muted: var(--cs-ink-muted);
 
-  --color-accent: var(--cs-ink);
-  --color-accent-hover: #27272A;
-  --color-sage: var(--cs-ink);
-  --color-sage-deep: var(--cs-ink-secondary);
+  --color-accent: #2563EB;
+  --color-accent-hover: #1D4ED8;
+  --color-sage: #2563EB;
+  --color-sage-deep: #1D4ED8;
   --color-sage-ink: var(--cs-ok);
   --color-sage-mid: var(--cs-ok);
   --color-sage-pale: var(--cs-ok-bg);

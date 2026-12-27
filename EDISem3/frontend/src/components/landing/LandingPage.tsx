@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import {
   Activity,
-  ArrowDown,
   ArrowRight,
   FileCode2,
   FileDiff,
@@ -125,8 +124,8 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
     <div
       className="min-h-screen w-full bg-[var(--cs-canvas)] text-[var(--cs-ink)] font-sans antialiased"
     >
-      {/* 72px DESIGN.md Header: Logo left, centered nav, pill utilities right */}
-      <header className="sticky top-0 z-40 h-[64px] w-full bg-[var(--cs-header-bg)] border-b border-[var(--cs-border)]">
+      {/* Crisp Slate-Blue Sticky Header */}
+      <header className="sticky top-0 z-40 h-[64px] w-full bg-[var(--cs-header-bg)] backdrop-blur-md border-b border-[var(--cs-border)]">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <a
             href="#overview"
@@ -157,7 +156,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="rounded-[6px] px-3 py-1.5 text-[13px] font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:bg-[var(--cs-hover)] transition-colors cursor-pointer"
+                className="rounded-[6px] px-3 py-1.5 text-[13px] font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-accent-deep)] hover:bg-[var(--cs-active)] transition-colors cursor-pointer"
               >
                 {item.label}
               </button>
@@ -168,19 +167,15 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
             <button
               type="button"
               onClick={() => onAuth('sign-in')}
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[7px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent-border)] hover:text-[var(--cs-accent-deep)] px-3.5 text-[13px] font-medium text-[var(--cs-ink-secondary)] transition-colors cursor-pointer shadow-[var(--cs-shadow-sm)]"
             >
-              <LogIn className="hidden sm:block h-3.5 w-3.5 text-[var(--cs-ink-muted)]" />
+              <LogIn className="hidden sm:block h-3.5 w-3.5" />
               Sign in
             </button>
-            <button
-              type="button"
-              onClick={() => onAuth('sign-up')}
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
-            >
+            <ShinyButton size="sm" onClick={() => onAuth('sign-up')}>
               <UserPlus className="hidden sm:block h-3.5 w-3.5" />
               Start building
-            </button>
+            </ShinyButton>
           </div>
         </div>
       </header>
@@ -189,7 +184,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         {/* HERO: Unobstructed, crisp TRUE 4K (3840x2160) video filling the band */}
         <section
           id="overview"
-          className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#18181B] border-b border-[var(--cs-border)]"
+          className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#0f172a] border-b border-[var(--cs-border)]"
         >
           <div className="absolute inset-0 z-0">
             <CinematicHero
@@ -198,45 +193,34 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
             />
           </div>
 
-          {/* Compact bottom-left warm cream panel — razor-sharp text, keeps 4K video wide open */}
+          {/* Clean animated bottom-left slate card — no Capabilities button */}
           <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-lg rounded-[6px] bg-[var(--cs-surface)]/95 border border-[var(--cs-border)] p-6">
-                <div className="inline-flex items-center gap-2 text-[12px] font-mono text-[var(--cs-ink-muted)] mb-2.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-accent)]" />
-                  CodeSentra AI · Change impact & regression selection
-                </div>
-                <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--cs-ink)]">
-                  Understand every code change.
-                </h1>
-                <p className="mt-2.5 text-[15px] leading-[1.55] text-[var(--cs-ink-secondary)]">
-                  Compare revisions, trace module dependencies, and select targeted regression tests from one workspace.
-                </p>
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                  <ShinyButton onClick={() => onAuth('sign-up')}>
-                    Open workspace
-                    <ArrowRight className="h-4 w-4" />
-                  </ShinyButton>
-                  {onExploreDemo && (
-                    <button
-                      type="button"
-                      onClick={onExploreDemo}
-                      className="inline-flex h-[38px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-4 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
-                    >
-                      Explore demo
-                    </button>
-                  )}
-                </div>
+            <div className="cs-fade-up max-w-lg rounded-[10px] bg-[rgba(244,248,253,0.92)] backdrop-blur-md border border-[rgba(147,181,242,0.75)] p-6 shadow-[0_14px_38px_-14px_rgba(15,23,42,0.42)]">
+              <div className="inline-flex items-center gap-2 text-[12px] font-mono text-[var(--cs-accent-deep)] mb-2.5">
+                <span className="h-2 w-2 rounded-full bg-[var(--cs-accent)] cs-pulse-dot" />
+                CodeSentra AI · Change impact &amp; regression selection
               </div>
-
-              <button
-                type="button"
-                onClick={() => scrollToSection('capabilities')}
-                className="self-start sm:self-end inline-flex h-[36px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)]/95 hover:bg-[var(--cs-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
-              >
-                <span>Capabilities</span>
-                <ArrowDown className="h-3.5 w-3.5" />
-              </button>
+              <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.08] text-[var(--cs-ink)]">
+                Understand every code change.
+              </h1>
+              <p className="mt-2.5 text-[15px] leading-[1.58] text-[var(--cs-ink-secondary)]">
+                Compare revisions, trace module dependencies, select targeted regression tests, and auto-fix failures from one workspace.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <ShinyButton onClick={() => onAuth('sign-up')}>
+                  Open workspace
+                  <ArrowRight className="h-4 w-4" />
+                </ShinyButton>
+                {onExploreDemo && (
+                  <button
+                    type="button"
+                    onClick={onExploreDemo}
+                    className="inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--cs-border-strong)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                  >
+                    Explore demo
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </section>
@@ -256,29 +240,63 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </p>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[var(--cs-border-subtle)]">
+            <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {CAPABILITIES.map(({ id, icon: Icon, title, body, sample }) => (
                 <div
                   key={id}
-                  className="bg-[var(--cs-surface)] p-8 border-r border-b border-[var(--cs-border-subtle)] flex flex-col justify-between gap-8"
+                  className="cs-hover-card rounded-[8px] bg-[var(--cs-surface)] p-6 border border-[var(--cs-border)] flex flex-col justify-between gap-6"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <Icon className="h-6 w-6 text-[var(--cs-ink)]" strokeWidth={1.6} />
-                      <span className="font-mono text-[11px] text-[var(--cs-ink-muted)]">{id}</span>
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-[7px] bg-[var(--cs-active)] border border-[var(--cs-accent-border)]/40 text-[var(--cs-accent-deep)]">
+                        <Icon className="h-5 w-5" strokeWidth={1.75} />
+                      </span>
+                      <span className="font-mono text-[11px] text-[var(--cs-ink-muted)] tabular-nums">{id}</span>
                     </div>
-                    <h3 className="mt-6 text-[18px] font-medium text-[var(--cs-ink)] leading-[1.35]">
+                    <h3 className="mt-5 text-[17px] font-semibold text-[var(--cs-ink)] leading-[1.35]">
                       {title}
                     </h3>
-                    <p className="mt-2.5 text-[14px] leading-[1.6] text-[var(--cs-ink-muted)]">
+                    <p className="mt-2 text-[14px] leading-[1.6] text-[var(--cs-ink-muted)]">
                       {body}
                     </p>
                   </div>
-                  <code className="block border-t border-[var(--cs-border-subtle)] pt-4 font-mono text-[12px] text-[var(--cs-ink-muted)]">
+                  <code className="block border-t border-[var(--cs-border-subtle)] pt-3.5 font-mono text-[12px] text-[var(--cs-accent-deep)]">
                     {sample}
                   </code>
                 </div>
               ))}
+            </div>
+
+            {/* Structured Comparison Table */}
+            <div className="mt-14">
+              <div className="mb-4 text-[13px] font-semibold text-[var(--cs-ink)]">
+                Review workflow comparison
+              </div>
+              <div className="cs-table-wrap">
+                <table className="cs-table">
+                  <thead>
+                    <tr>
+                      <th>Stage</th>
+                      <th>Manual Full-Suite CI</th>
+                      <th>CodeSentra AI</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      ['Diff inspection', 'Raw commit log across unrelated files', 'Unified / split inline diff with syntax highlights'],
+                      ['Blast radius', 'Guess affected modules manually', '0-hop / 1-hop dependency graph & caller trace'],
+                      ['Test selection', 'Run entire regression suite on every push', 'ML-ranked candidate tests with score cutoff'],
+                      ['Error fixing', 'Copy logs locally, edit, commit manually', 'Built-in diagnostics, Gemini patch review, push & re-run'],
+                    ].map(([stage, manual, cs]) => (
+                      <tr key={stage}>
+                        <td className="font-medium text-[var(--cs-ink)]">{stage}</td>
+                        <td className="text-[var(--cs-ink-muted)]">{manual}</td>
+                        <td className="text-[var(--cs-accent-deep)] font-medium">{cs}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -364,7 +382,8 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               role="tabpanel"
               id={`showcase-panel-${activeTab}`}
               aria-labelledby={`showcase-tab-${activeTab}`}
-              className="mt-8 border border-[var(--cs-border)] bg-[var(--cs-canvas)]"
+              key={activeTab}
+              className="cs-fade-in mt-8 rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-surface)] shadow-[var(--cs-shadow-card)] overflow-hidden"
             >
               {activeTab === 'diff' && (
                 <div>
@@ -503,14 +522,10 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => onAuth('sign-in')}
-                className="inline-flex h-[38px] items-center gap-2 rounded-[6px] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-5 text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
-              >
+              <ShinyButton onClick={() => onAuth('sign-in')}>
                 Open CodeSentra AI
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </ShinyButton>
               <button
                 type="button"
                 onClick={() => onAuth('sign-up')}

@@ -238,7 +238,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
       {/* Square Hairline Auth Card (DESIGN.md) */}
       <main className="w-full max-w-[460px] mx-auto px-5 py-12 my-auto">
-        <div className="rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] p-7 space-y-5">
+        <div className="rounded-[10px] border border-[var(--cs-border)] bg-[var(--cs-surface)] p-7 space-y-5 shadow-[var(--cs-shadow-card)]">
           <div className="space-y-2 text-center">
             <img src="/mark.svg" alt="" width="44" height="44" className="cs-logo-img mx-auto mb-3" />
             <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--cs-ink)]">
@@ -499,7 +499,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full inline-flex h-[38px] items-center justify-center gap-2 rounded-[6px] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full inline-flex h-[40px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#2563EB,#1D4ED8)] hover:bg-[linear-gradient(135deg,#1D4ED8,#1E40AF)] shadow-[var(--cs-shadow-blue)] text-[13.5px] font-medium text-white transition-all cursor-pointer disabled:opacity-60"
             >
               {isLoading ? (
                 <>
