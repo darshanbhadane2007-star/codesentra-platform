@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
 import { CinematicHero } from './CinematicHero'
+import { ShinyButton } from '../ui/shiny-button'
 
 interface LandingPageProps {
   onAuth: (mode: AuthMode) => void
@@ -212,14 +213,10 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   Compare revisions, trace module dependencies, and select targeted regression tests from one workspace.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => onAuth('sign-up')}
-                    className="inline-flex h-[38px] items-center gap-2 rounded-[6px] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-4 text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
-                  >
+                  <ShinyButton onClick={() => onAuth('sign-up')}>
                     Open workspace
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </ShinyButton>
                   {onExploreDemo && (
                     <button
                       type="button"

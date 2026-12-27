@@ -17,6 +17,7 @@ import {
 import { apiRequest } from '../../services/backend'
 import { disconnectGitHubOAuth, startGitHubOAuth } from '../../services/githubService'
 import { FixErrorsPanel } from './FixErrorsPanel'
+import { ShinyButton } from '../ui/shiny-button'
 import type { ChangesetAnalysis, PageId, RegressionTestCase } from '../../types/analysis'
 
 interface WorkflowInfo {
@@ -314,7 +315,7 @@ jobs:
               </button>
             ) : !workflowsLoaded ? (
               <span className="inline-flex items-center gap-2 text-xs text-[var(--cs-ink-muted)]">
-                <Loader2 size={14} className="animate-spin text-amber-400" /> Checking workflows…
+                <Loader2 size={14} className="animate-spin" /> Checking workflows…
               </span>
             ) : workflows.length === 0 ? (
               <button
@@ -350,13 +351,12 @@ jobs:
               </>
             )}
             {c.repositoryUrl && (
-              <button
-                type="button"
-                className="cs-button"
+              <ShinyButton
+                size="sm"
                 onClick={() => setShowFixer((v) => !v)}
               >
-                <Wrench size={13} /> Fix errors &amp; push
-              </button>
+                <Wrench size={13} /> {showFixer ? 'Close fixer' : 'Fix errors & push'}
+              </ShinyButton>
             )}
             <button
               className="cs-button"

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   CheckCircle2,
@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { apiRequest } from '../../services/backend'
+import { ShinyButton } from '../ui/shiny-button'
 
 interface Diagnostic {
   path: string
@@ -99,6 +100,8 @@ export function FixErrorsPanel({
   onCommitted,
   onClose,
 }: Props) {
+  const panelRef = useRef<HTMLElement>(null)
+  const startedRef = useRef(false)
   const [loadingPlan, setLoadingPlan] = useState(false)
   const [plan, setPlan] = useState<FixPlanResponse | null>(null)
   const [edits, setEdits] = useState<Record<string, string>>({})
@@ -111,13 +114,18 @@ export function FixErrorsPanel({
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<CommitResult | null>(null)
 
-  const analyze = async () => {
+  const analyze = useCallback(async () => {
     setLoadingPlan(true)
     setError(null)
     setResult(null)
     try {
       const filesToInspect = [...selectedFiles]
       if (workflowFile) filesToInspect.push(`.github/workflows/${workflowFile}`)
+      if (filesToInspect.length === 0) {
+        setError('No ML-selected test files or workflow file found for this repository yet. Select tests in Test plan or install the workflow first.')
+        setLoadingPlan(false)
+        return
+      }
       const res = await apiRequest<FixPlanResponse>(`${repoPath}/auto-fix/plan`, {
         method: 'POST',
         body: JSON.stringify({
@@ -136,7 +144,16 @@ export function FixErrorsPanel({
     } finally {
       setLoadingPlan(false)
     }
-  }
+  }, [branch, repoPath, runId, selectedFiles, workflowFile])
+
+  // Auto-scroll and auto-scan as soon as the user clicks "Fix errors & push"
+  useEffect(() => {
+    panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (!startedRef.current) {
+      startedRef.current = true
+      void analyze()
+    }
+  }, [analyze])
 
   const modifiedFiles = useMemo(() => {
     if (!plan) return []
@@ -181,7 +198,12 @@ export function FixErrorsPanel({
   }
 
   return (
-    <section className="cs-panel cs-fade-in">
+    <section ref={panelRef} className="cs-panel cs-fade-in scroll-mt-16">
+      {loadingPlan && (
+        <div className="cs-loading-track" aria-hidden="true">
+          <div className="cs-loading-bar" />
+        </div>
+      )}
       <div className="cs-panel-header flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <Wrench size={15} />
@@ -209,6 +231,13 @@ export function FixErrorsPanel({
       </div>
 
       <div className="p-4 space-y-4">
+        {loadingPlan && !plan && (
+          <div role="status" className="flex items-center gap-2 text-[13px] text-[var(--cs-ink-secondary)]">
+            <Loader2 size={14} className="animate-spin" />
+            <span>Scanning failed workflow steps and ML-selected files from GitHub…</span>
+          </div>
+        )}
+
         {!plan && !loadingPlan && !error && (
           <p className="text-[13px] text-[var(--cs-ink-muted)]">
             Fetches the real ML-selected test files ({selectedFiles.length}) and latest failed workflow steps from GitHub, runs syntax and static diagnostics (plus AI patch generation when an API key is configured on the server), lets you review the exact diff, commits safely to GitHub, and re-runs tests.
@@ -434,15 +463,14 @@ export function FixErrorsPanel({
                   {modifiedFiles.length} modified file(s) ready to commit to{' '}
                   <code className="text-[var(--cs-ink)]">{createBranch ? 'codesentra/fix-…' : plan.branch}</code>
                 </span>
-                <button
-                  type="button"
+                <ShinyButton
+                  size="sm"
                   disabled={committing || modifiedFiles.length === 0}
                   onClick={() => void commit()}
-                  className="cs-button cs-primary"
                 >
                   {committing ? <Loader2 size={13} className="animate-spin" /> : <GitCommitHorizontal size={13} />}
                   {committing ? 'Committing…' : rerun ? 'Commit, push & re-run tests' : 'Commit & push to GitHub'}
-                </button>
+                </ShinyButton>
               </div>
             </div>
           </>
