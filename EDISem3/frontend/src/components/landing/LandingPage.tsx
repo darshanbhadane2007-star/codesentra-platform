@@ -116,7 +116,7 @@ const STACK_LOGOS = [
   {
     name: 'GitHub',
     src: '/logos/github.svg',
-    href: 'https://github.com/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION',
+    href: 'https://github.com',
     role: 'Source & Actions',
   },
   {
@@ -128,13 +128,13 @@ const STACK_LOGOS = [
   {
     name: 'Cloudflare',
     src: '/logos/cloudflare.svg',
-    href: 'https://codesentra-edge.darshanbhadane2007.workers.dev',
+    href: 'https://www.cloudflare.com',
     role: 'Edge Workers & KV',
   },
   {
     name: 'Vercel',
     src: '/logos/vercel.svg',
-    href: 'https://codesentra-darshan.vercel.app',
+    href: 'https://vercel.com',
     role: 'API & Hosting',
   },
   {
