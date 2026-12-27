@@ -418,13 +418,26 @@ def build_autofix_plan(
     }
 
 
-def _create_branch(root: str, base_branch: str, new_branch: str, token: str) -> None:
+def _create_branch(root: str, base_branch: str, new_branch: str, token: str) -> str:
     headers = _gh_headers(token)
+    effective_base = base_branch
     ref_r = requests.get(
-        f"{root}/git/ref/heads/{urllib.parse.quote(base_branch, safe='/')}",
+        f"{root}/git/ref/heads/{urllib.parse.quote(effective_base, safe='/')}",
         headers=headers,
         timeout=15,
     )
+    if ref_r.status_code != 200:
+        # Fall back to repo's real default branch if base_branch was a commit SHA or missing branch
+        meta_r = requests.get(root, headers=headers, timeout=10)
+        if meta_r.status_code == 200:
+            default_branch = str((meta_r.json() or {}).get("default_branch") or "")
+            if default_branch and default_branch != effective_base:
+                effective_base = default_branch
+                ref_r = requests.get(
+                    f"{root}/git/ref/heads/{urllib.parse.quote(effective_base, safe='/')}",
+                    headers=headers,
+                    timeout=15,
+                )
     if ref_r.status_code != 200:
         raise HTTPException(404, f"Base branch '{base_branch}' not found on GitHub.")
     base_sha = ((ref_r.json() or {}).get("object") or {}).get("sha")
@@ -443,6 +456,7 @@ def _create_branch(root: str, base_branch: str, new_branch: str, token: str) -> 
         except Exception:
             pass
         raise HTTPException(502, f"Could not create branch '{new_branch}' ({create_r.status_code}: {msg}).")
+    return effective_base
 
 
 def commit_and_rerun(
@@ -463,10 +477,11 @@ def commit_and_rerun(
     headers = _gh_headers(token)
 
     branch = target_branch or base_branch
+    effective_base = base_branch
     if create_branch:
         stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
         branch = f"codesentra/fix-{stamp}"
-        _create_branch(root, base_branch, branch, token)
+        effective_base = _create_branch(root, base_branch, branch, token)
     elif not _SAFE_BRANCH_RE.fullmatch(branch):
         raise HTTPException(422, "Invalid target branch name.")
 
@@ -522,14 +537,14 @@ def commit_and_rerun(
             dispatch_error = f"Workflow dispatch returned HTTP {dr.status_code} on branch '{branch}'."
 
     compare_url = (
-        f"https://github.com/{owner}/{repo}/compare/{urllib.parse.quote(base_branch, safe='')}...{urllib.parse.quote(branch, safe='')}"
+        f"https://github.com/{owner}/{repo}/compare/{urllib.parse.quote(effective_base, safe='')}...{urllib.parse.quote(branch, safe='')}"
         if create_branch
         else f"https://github.com/{owner}/{repo}/commits/{urllib.parse.quote(branch, safe='')}"
     )
 
     return {
         "branch": branch,
-        "baseBranch": base_branch,
+        "baseBranch": effective_base,
         "createdBranch": create_branch,
         "committed": committed,
         "compareUrl": compare_url,

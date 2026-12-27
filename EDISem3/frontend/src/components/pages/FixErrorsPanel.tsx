@@ -168,9 +168,14 @@ export function FixErrorsPanel({
   )
 
   const commit = async () => {
-    if (!plan || !modifiedFiles.length) return
+    if (!plan) return
+    if (modifiedFiles.length === 0) {
+      setError('No modified files to commit yet. Switch to the Edit tab above to make a change, or click Re-scan errors.')
+      return
+    }
     setCommitting(true)
     setError(null)
+    setResult(null)
     try {
       const res = await apiRequest<CommitResult>(`${repoPath}/auto-fix/commit`, {
         method: 'POST',
@@ -190,6 +195,7 @@ export function FixErrorsPanel({
       })
       setResult(res)
       onCommitted(res)
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to commit and push fixes.')
     } finally {
@@ -458,14 +464,30 @@ export function FixErrorsPanel({
                 </div>
               </div>
 
+              {error && (
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] px-3 py-2 text-[12px] text-[var(--cs-danger)]"
+                >
+                  <AlertCircle size={13} className="shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[12px] text-[var(--cs-ink-muted)] tabular-nums">
-                  {modifiedFiles.length} modified file(s) ready to commit to{' '}
-                  <code className="text-[var(--cs-ink)]">{createBranch ? 'codesentra/fix-…' : plan.branch}</code>
+                  {modifiedFiles.length > 0 ? (
+                    <>
+                      {modifiedFiles.length} modified file(s) ready to commit to{' '}
+                      <code className="text-[var(--cs-ink)]">{createBranch ? 'codesentra/fix-…' : plan.branch}</code>
+                    </>
+                  ) : (
+                    <>No file changes yet — click <strong>Edit</strong> above to modify a file, or Re-scan errors.</>
+                  )}
                 </span>
                 <ShinyButton
                   size="sm"
-                  disabled={committing || modifiedFiles.length === 0}
+                  disabled={committing}
                   onClick={() => void commit()}
                 >
                   {committing ? <Loader2 size={13} className="animate-spin" /> : <GitCommitHorizontal size={13} />}
