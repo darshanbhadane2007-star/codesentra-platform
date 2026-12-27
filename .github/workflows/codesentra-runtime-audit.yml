@@ -32,11 +32,13 @@ jobs:
           docker exec cs-api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/api/health').read())"
           docker run --rm -e JWT_SECRET -v "$PWD/EDISem3/backend/tests:/app/tests:ro" cs-audit sh -ec 'pip install --target=/tmp/deps pytest httpx && PYTHONPATH=/tmp/deps:/app:/app/ml python -m pytest -q -p no:cacheprovider tests'
   visual:
+    # The theme toggle is on main. This job has only read access.
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           lfs: true
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -59,6 +61,7 @@ jobs:
                   for width in [390,1440]:
                       page=browser.new_page(color_scheme=mode,viewport={'width':width,'height':860})
                       for path in ['','login']:
+                          page.route("**/api/auth/github/available", lambda r:r.fulfill(json={"enabled":False}))
                           page.goto('http://127.0.0.1:8443/'+path)
                           page.locator('#root > *').first.wait_for()
                           page.evaluate('document.fonts.ready')
@@ -68,7 +71,34 @@ jobs:
                       page.close()
               browser.close()
           PY
-          python scripts/test-repository-ui.py
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          fixtures=Path('scripts/test-repository-ui.py').read_text().split('with sync_playwright() as p:')[0]
+          exec(fixtures)
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page()
+              page.add_init_script(f'localStorage.setItem("s7.pulse.session", {json.dumps(json.dumps(SESSION))})')
+              page.route('**/api/**',route_api)
+              page.goto(BASE+'/workspace',wait_until='networkidle')
+              colors=set()
+              for mode in ['dark','light']:
+                  if mode=='light':
+                      page.get_by_role('button',name='Switch workspace to light theme').first.click()
+                  panel=page.locator('.cs-triage[data-cs-theme="'+mode+'"]')
+                  panel.wait_for(timeout=8000)
+                  colors.add(panel.evaluate('el=>getComputedStyle(el).backgroundColor'))
+                  for width in [1440,390]:
+                      page.set_viewport_size(dict(width=width,height=860))
+                      page.screenshot(path=f'screenshots/inbox-{mode}-{width}.png')
+                      print(mode,width,page.evaluate('document.documentElement.scrollWidth'))
+                      assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+                  page.set_viewport_size(dict(width=1440,height=860))
+              print('Workspace backgrounds',colors)
+              assert len(colors)==2
+              browser.close()
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
