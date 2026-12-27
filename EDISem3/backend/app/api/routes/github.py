@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from app.api.dependencies import CurrentUser
 from app.core.config import settings
-from app.services import github_oauth, repository_browser
+from app.services import autofix, github_oauth, repository_browser
 
 auth_github_router = APIRouter()
 github_router = APIRouter()
@@ -40,6 +40,28 @@ class GitHubCommitFileRequest(BaseModel):
     content: str = Field(..., max_length=512_000)
     message: str = Field(..., min_length=1, max_length=200)
     sha: str | None = Field(default=None, max_length=100)
+
+
+class AutoFixPlanRequest(BaseModel):
+    branch: str = Field(default="main", min_length=1, max_length=200)
+    runId: int | None = Field(default=None, ge=1)
+    selectedFiles: list[str] = Field(default_factory=list, max_length=50)
+
+
+class AutoFixFileEdit(BaseModel):
+    path: str = Field(..., min_length=1, max_length=1000)
+    sha: str | None = Field(default=None, max_length=100)
+    content: str = Field(..., max_length=512_000)
+
+
+class AutoFixCommitRequest(BaseModel):
+    baseBranch: str = Field(default="main", min_length=1, max_length=200)
+    targetBranch: str | None = Field(default=None, max_length=200)
+    createBranch: bool = Field(default=True)
+    message: str = Field(default="fix: resolve issues detected by CodeSentra", min_length=1, max_length=200)
+    files: list[AutoFixFileEdit] = Field(..., min_length=1, max_length=10)
+    rerunWorkflow: str | None = Field(default="codesentra-verify.yml", max_length=100)
+    selectedFiles: list[str] = Field(default_factory=list, max_length=200)
 
 
 _WORKFLOW_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.(yml|yaml)$")
@@ -359,6 +381,54 @@ def get_run_jobs(owner: str, repo: str, run_id: int, user: CurrentUser) -> dict[
             "steps": steps,
         })
     return {"jobs": jobs}
+
+
+@github_router.post("/repos/{owner}/{repo}/auto-fix/plan")
+def create_autofix_plan(
+    owner: str,
+    repo: str,
+    payload: AutoFixPlanRequest,
+    user: CurrentUser,
+) -> dict[str, Any]:
+    """Inspect failed CI steps and ML-selected files, returning real diagnostics & proposed fixes."""
+    repository_browser._repo_base(owner, repo)
+    token = github_oauth._get_user_token(user["id"])
+    if not token:
+        raise HTTPException(409, "Connect your GitHub account first to inspect files and propose fixes.")
+    return autofix.build_autofix_plan(
+        owner=owner,
+        repo=repo,
+        branch=payload.branch,
+        selected_files=payload.selectedFiles,
+        run_id=payload.runId,
+        token=token,
+    )
+
+
+@github_router.post("/repos/{owner}/{repo}/auto-fix/commit")
+def commit_autofix_and_rerun(
+    owner: str,
+    repo: str,
+    payload: AutoFixCommitRequest,
+    user: CurrentUser,
+) -> dict[str, Any]:
+    """Commit approved fixes to GitHub (new fix branch by default) and re-run workflow tests."""
+    repository_browser._repo_base(owner, repo)
+    token = github_oauth._get_user_token(user["id"])
+    if not token:
+        raise HTTPException(409, "Connect your GitHub account first to commit fixes.")
+    return autofix.commit_and_rerun(
+        owner=owner,
+        repo=repo,
+        base_branch=payload.baseBranch,
+        target_branch=payload.targetBranch,
+        create_branch=payload.createBranch,
+        message=payload.message,
+        files=[f.model_dump() for f in payload.files],
+        rerun_workflow=payload.rerunWorkflow,
+        selected_files=payload.selectedFiles,
+        token=token,
+    )
 
 
 @github_router.post("/repos/{owner}/{repo}/run-tests", status_code=202)

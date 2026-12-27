@@ -11,10 +11,12 @@ import {
   RefreshCw,
   Terminal,
   Upload,
+  Wrench,
   XCircle,
 } from 'lucide-react'
 import { apiRequest } from '../../services/backend'
 import { disconnectGitHubOAuth, startGitHubOAuth } from '../../services/githubService'
+import { FixErrorsPanel } from './FixErrorsPanel'
 import type { ChangesetAnalysis, PageId, RegressionTestCase } from '../../types/analysis'
 
 interface WorkflowInfo {
@@ -92,7 +94,7 @@ function statusPill(status?: string, conclusion?: string | null) {
   const Icon = ok ? CheckCircle2 : fail ? XCircle : running ? Loader2 : Clock
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize"
+      className="inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 text-xs font-medium capitalize"
       style={{ borderColor: `${color}55`, background: `${color}18`, color }}
     >
       <Icon size={12} className={running && !ok && !fail ? 'animate-spin' : ''} />
@@ -121,6 +123,7 @@ export function TestRunsPage({
   const [selectedRunId, setSelectedRunId] = useState<number | null>(null)
   const [jobs, setJobs] = useState<RunJob[]>([])
   const [loadingRuns, setLoadingRuns] = useState(false)
+  const [showFixer, setShowFixer] = useState(false)
   const [loadingJobs, setLoadingJobs] = useState(false)
   const [notice, setNotice] = useState<{ kind: 'info' | 'ok' | 'err'; text: string } | null>(null)
   const pollRef = useRef<number | null>(null)
@@ -346,6 +349,15 @@ jobs:
                 </button>
               </>
             )}
+            {c.repositoryUrl && (
+              <button
+                type="button"
+                className="cs-button"
+                onClick={() => setShowFixer((v) => !v)}
+              >
+                <Wrench size={13} /> Fix errors &amp; push
+              </button>
+            )}
             <button
               className="cs-button"
               disabled={loadingRuns || !c.repositoryUrl}
@@ -404,6 +416,24 @@ jobs:
       </section>
 
       {/* KPI Strip */}
+      {showFixer && c.repositoryUrl && (
+        <FixErrorsPanel
+          repoPath={repoPath}
+          branch={c.branch || 'main'}
+          runId={activeRun?.id}
+          workflowFile={workflowFile}
+          selectedFiles={chosen.map((t) => t.filePath)}
+          onCommitted={(res) => {
+            setNotice({
+              kind: 'ok',
+              text: `Committed ${res.committed.length} fix(es) to ${res.branch}${res.dispatched ? ' and started test re-run.' : '.'}`,
+            })
+            void loadRuns()
+          }}
+          onClose={() => setShowFixer(false)}
+        />
+      )}
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="cs-panel cs-panel-hover p-4">
           <div className="text-xs text-[var(--cs-ink-muted)]">Selected test files</div>
@@ -638,7 +668,7 @@ jobs:
           </div>
         </div>
         {receipt && (
-          <div className="mt-3 text-xs text-emerald-400">
+          <div className="mt-3 text-xs text-[var(--cs-ok)]">
             Imported receipt: <code>{receipt.id}</code> · {receipt.status} · {receipt.seconds}s
           </div>
         )}
