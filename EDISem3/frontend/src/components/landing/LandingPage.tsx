@@ -214,16 +214,13 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
       </header>
 
       <main>
-        {/* HERO: Unobstructed, crisp TRUE 4K (3840x2160) video filling the band */}
+        {/* HERO: Unobstructed, crisp 1080p vector-rendered loop filling the band */}
         <section
           id="overview"
-          className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#0f172a] border-b border-[var(--cs-border)]"
+          className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#070e1d] border-b border-[var(--cs-border)]"
         >
           <div className="absolute inset-0 z-0">
-            <CinematicHero
-              videoSrc="/hero-cinematic-4k.mp4"
-              className="brightness-[1.06] contrast-[1.06] saturate-[1.1]"
-            />
+            <CinematicHero videoSrc="/hero-cinematic-4k.mp4" />
           </div>
 
           {/* Clean animated bottom-left slate card — no Capabilities button */}

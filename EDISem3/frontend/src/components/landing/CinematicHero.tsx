@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import frameSrc from '../../assets/landing/ai-core-frame.webp'
 
 /*
@@ -214,25 +214,37 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
   const fxRef = useRef<HTMLCanvasElement>(null)
   const nearRef = useRef<HTMLCanvasElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [videoFailed, setVideoFailed] = useState(false)
 
   useEffect(() => {
+    setVideoFailed(false)
     if (!videoSrc) return
     const v = videoRef.current
-    if (v) {
-      v.defaultMuted = true
-      v.muted = true
+    if (!v) return
+    v.defaultMuted = true
+    v.muted = true
+    let cleaned = false
+    const unlock = () => {
+      if (cleaned) return
+      if (videoRef.current) {
+        videoRef.current.muted = true
+        videoRef.current.play().catch(() => {})
+      }
+      window.removeEventListener('click', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+    if (v.paused) {
       v.play().catch(() => {
-        const unlock = () => {
-          if (videoRef.current) {
-            videoRef.current.muted = true
-            videoRef.current.play().catch(() => {})
-          }
-          window.removeEventListener('click', unlock)
-          window.removeEventListener('keydown', unlock)
+        if (!cleaned) {
+          window.addEventListener('click', unlock, { once: true })
+          window.addEventListener('keydown', unlock, { once: true })
         }
-        window.addEventListener('click', unlock)
-        window.addEventListener('keydown', unlock)
       })
+    }
+    return () => {
+      cleaned = true
+      window.removeEventListener('click', unlock)
+      window.removeEventListener('keydown', unlock)
     }
   }, [videoSrc])
 
@@ -534,34 +546,28 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
     <div
       ref={rootRef}
       role="img"
-      aria-label="An AI core in a dark glass office at night streams cyan and gold light into a dependency graph of payment, database, inventory and documentation services, beside holographic Python code diffs."
-      className={`absolute inset-0 overflow-hidden bg-[#05080d] ${className}`}
+      aria-label="Python code diff in services/auth_service.py linked to a live dependency graph tracing impact across PAYMENT_GATEWAY, USER_DB, CHECKOUT_API, and selected regression tests test_auth_lock.py and test_checkout.py."
+      className={`absolute inset-0 overflow-hidden bg-[#070e1d] ${className}`}
     >
-      {videoSrc ? (
+      {videoSrc && !videoFailed ? (
         <video
-          ref={(node) => {
-            videoRef.current = node
-            if (node) {
-              node.defaultMuted = true
-              node.muted = true
-            }
-          }}
+          ref={videoRef}
           src={videoSrc}
           poster={frameSrc}
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
-          onCanPlay={(e) => {
-            e.currentTarget.muted = true
-            e.currentTarget.play().catch(() => {})
-          }}
-          onLoadedData={(e) => {
-            e.currentTarget.muted = true
-            e.currentTarget.play().catch(() => {})
-          }}
-          className="absolute inset-0 h-full w-full object-cover"
+          preload="auto"
+          onError={() => setVideoFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+      ) : videoSrc && videoFailed ? (
+        <img
+          src={frameSrc}
+          alt="CodeSentra AI code diff and dependency impact graph"
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover object-center select-none"
         />
       ) : (
         <>
