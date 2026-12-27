@@ -6,23 +6,23 @@
    ========================================================================== */
 
 :root {
-  /* Typography — Geist + Geist Mono */
-  --cs-font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --cs-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Typography — Google Sans Flex + JetBrains Mono (self-hosted via @fontsource-variable) */
+  --cs-font-sans: 'Google Sans Flex Variable', 'Google Sans Flex', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --cs-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Line-height & tracking scale */
-  --cs-leading-tight: 1.16;
+  --cs-leading-tight: 1.2;
   --cs-leading-heading: 1.24;
-  --cs-leading-snug: 1.35;
+  --cs-leading-snug: 1.32;
   --cs-leading-ui: 1.4;
-  --cs-leading-meta: 1.45;
-  --cs-leading-body: 1.58;
-  --cs-leading-code: 1.6;
+  --cs-leading-meta: 1.32;
+  --cs-leading-body: 1.48;
+  --cs-leading-code: 1.55;
 
-  --cs-tracking-display: -0.028em;
-  --cs-tracking-heading: -0.02em;
-  --cs-tracking-snug: -0.015em;
-  --cs-tracking-body: -0.005em;
+  --cs-tracking-display: -0.02em;
+  --cs-tracking-heading: -0.015em;
+  --cs-tracking-snug: -0.01em;
+  --cs-tracking-body: 0em;
 
   /* Soft Cool-Slate Palette (zero harsh white glare) */
   --cs-canvas: #EEF3F9;
@@ -232,10 +232,9 @@
 .cs-table thead th {
   background: var(--cs-surface-subtle);
   color: var(--cs-ink-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
   text-align: left;
   padding: 10px 14px;
   border-bottom: 1px solid var(--cs-border);

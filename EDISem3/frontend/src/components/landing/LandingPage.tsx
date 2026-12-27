@@ -261,8 +261,8 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           className="w-full bg-[var(--cs-surface-subtle)] border-b border-[var(--cs-border)] py-7"
         >
           <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 flex flex-col items-center gap-4">
-            <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-[var(--cs-ink-muted)]">
-              Built &amp; deployed with
+            <span className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
+              Built and deployed with
             </span>
             <div className="flex flex-wrap items-center justify-center gap-3">
               {STACK_LOGOS.map((item) => (
@@ -295,7 +295,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         <section id="capabilities" className="w-full bg-[var(--cs-surface)] border-b border-[var(--cs-border-subtle)]">
           <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
             <div className="max-w-2xl">
-              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)] tracking-[0.04em] uppercase">
+              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
                 Capabilities
               </div>
               <h2 className="mt-3 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--cs-ink)]">
@@ -371,7 +371,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         <section id="workflow" className="w-full bg-[var(--cs-canvas)] border-b border-[var(--cs-border-subtle)]">
           <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
             <div className="max-w-2xl">
-              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)] tracking-[0.04em] uppercase">
+              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
                 Workflow
               </div>
               <h2 className="mt-3 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--cs-ink)]">
@@ -405,7 +405,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-[var(--cs-border-subtle)] pb-6">
               <div className="max-w-xl">
-                <div className="text-[12px] font-medium text-[var(--cs-ink-muted)] tracking-[0.04em] uppercase">
+                <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
                   Workspace preview
                 </div>
                 <h2 className="mt-2 text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] text-[var(--cs-ink)]">
@@ -541,7 +541,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         <section id="import" className="w-full bg-[var(--cs-canvas)] border-b border-[var(--cs-border-subtle)]">
           <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
             <div className="max-w-2xl">
-              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)] tracking-[0.04em] uppercase">
+              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
                 Integration
               </div>
               <h2 className="mt-3 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--cs-ink)]">

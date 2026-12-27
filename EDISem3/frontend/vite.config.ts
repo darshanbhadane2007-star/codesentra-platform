@@ -21,7 +21,6 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
-      geistFonts(),
       tailwindcss(),
       figmaSiteConfiguration(siteConfiguration),
       figmaErrorOverlayReplay(),

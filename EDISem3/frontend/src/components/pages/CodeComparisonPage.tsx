@@ -128,7 +128,7 @@ export function CodeComparisonPage({
         <div className="xl:col-span-3 space-y-5">
           <Card padded="sm" className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+              <span className="text-[12px] font-medium text-muted">
                 Modified Files ({filteredFiles.length})
               </span>
               <span className="font-mono text-[11.5px] text-muted font-normal">
@@ -179,7 +179,7 @@ export function CodeComparisonPage({
 
           {activeFile && (
             <Card padded="sm" className="space-y-3">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
+              <div className="text-[12px] font-medium text-sage-deep">
                 AST Symbol Deltas
               </div>
               <div className="space-y-2.5">
@@ -192,7 +192,7 @@ export function CodeComparisonPage({
                       <span className="font-mono text-[13px] font-medium text-ink truncate">
                         {sym.name}
                       </span>
-                      <span className="rounded-full bg-sage/10 border border-sage/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-sage-ink">
+                      <span className="rounded-full bg-sage/10 border border-sage/30 px-2 py-0.5 text-[11px] font-medium text-sage-ink">
                         {sym.delta}
                       </span>
                     </div>
@@ -314,7 +314,7 @@ export function CodeComparisonPage({
                 <div className="overflow-x-auto bg-paper">
                   <table className="cs-diff-table min-w-[720px]">
                     <thead>
-                      <tr className="border-b border-line bg-mist font-sans text-[11px] font-medium uppercase tracking-[0.04em] text-muted">
+                      <tr className="border-b border-line bg-mist font-sans text-[12px] font-medium text-muted">
                         <th colSpan={2} className="w-1/2 border-r border-line px-4 py-2 text-left">
                           Base ({changeset.baseBranch})
                         </th>
@@ -365,7 +365,7 @@ export function CodeComparisonPage({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <AlertTriangle className="h-4 w-4 text-sage-deep" />
-                  <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
+                  <span className="text-[12px] font-medium text-sage-deep">
                     Selected Hunk Impact Diagnosis
                   </span>
                   <RiskBadge level={activeAnnotation.severity} />
@@ -389,7 +389,7 @@ export function CodeComparisonPage({
                 </div>
                 <div className="rounded-[6px] border border-line bg-mist p-4 space-y-3">
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                    <div className="text-[12px] font-medium text-muted">
                       Impacted Symbols
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -404,7 +404,7 @@ export function CodeComparisonPage({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                    <div className="text-[12px] font-medium text-muted">
                       Linked Regression Tests
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">

@@ -91,28 +91,28 @@ export function ImpactAnalysisPage({
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Card padded="sm">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+          <div className="text-[12px] font-medium text-muted">
             Direct Changes (0-Hop)
           </div>
-          <div className="mt-2 text-[28px] font-bold text-ink">{directCount}</div>
+          <div className="mt-2 text-[24px] font-semibold tabular-nums text-ink">{directCount}</div>
         </Card>
         <Card padded="sm">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+          <div className="text-[12px] font-medium text-muted">
             1-Hop Callers
           </div>
-          <div className="mt-2 text-[28px] font-bold text-sage-deep">{hop1Count}</div>
+          <div className="mt-2 text-[24px] font-semibold tabular-nums text-sage-deep">{hop1Count}</div>
         </Card>
         <Card padded="sm">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+          <div className="text-[12px] font-medium text-muted">
             2-Hop Downstream
           </div>
-          <div className="mt-2 text-[28px] font-bold text-ink">{hop2Count}</div>
+          <div className="mt-2 text-[24px] font-semibold tabular-nums text-ink">{hop2Count}</div>
         </Card>
         <Card padded="sm">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+          <div className="text-[12px] font-medium text-muted">
             Untested Branches
           </div>
-          <div className="mt-2 text-[28px] font-bold text-danger-ink">{untestedTotal}</div>
+          <div className="mt-2 text-[24px] font-semibold tabular-nums text-danger-ink">{untestedTotal}</div>
         </Card>
       </div>
 
@@ -172,7 +172,7 @@ export function ImpactAnalysisPage({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-line bg-mist text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                <tr className="border-b border-line bg-mist text-[12px] font-medium text-muted">
                   <th className="px-5 py-3.5">Impacted Entity</th>
                   <th className="px-4 py-3.5">Layer / Hop</th>
                   <th className="px-4 py-3.5">Confidence</th>
@@ -257,7 +257,7 @@ export function ImpactAnalysisPage({
               </div>
 
               <div className="space-y-2">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
+                <div className="text-[12px] font-medium text-sage-deep">
                   Propagation Rationale
                 </div>
                 <p className="text-[14px] leading-[22px] text-ink-soft font-normal">
@@ -266,14 +266,14 @@ export function ImpactAnalysisPage({
               </div>
 
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                <div className="flex items-center gap-2 text-[12px] font-medium text-muted">
                   <GitMerge className="h-3.5 w-3.5 text-sage-deep" />
                   Call &amp; Contract Trace
                 </div>
                 <div className="rounded-[6px] border border-line bg-mist p-3.5 space-y-2">
                   {activeEntity.callPath.map((step, i) => (
                     <div key={i} className="flex items-center gap-2 text-[12.5px]">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sage/25 text-[10px] font-bold text-sage-ink">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sage/25 text-[11px] font-semibold text-sage-ink">
                         {i + 1}
                       </span>
                       <span className="font-mono text-ink-soft break-all">{step}</span>
@@ -284,7 +284,7 @@ export function ImpactAnalysisPage({
 
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                  <span className="flex items-center gap-2 text-[12px] font-medium text-muted">
                     <Layers className="h-3.5 w-3.5 text-sage-deep" />
                     Covering Regression Tests ({activeEntity.coveredByTests.length})
                   </span>

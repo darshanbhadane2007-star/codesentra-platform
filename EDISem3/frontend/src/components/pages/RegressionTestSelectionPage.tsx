@@ -166,7 +166,7 @@ export function RegressionTestSelectionPage({
 
           {/* Live projection */}
           <div className="mt-auto space-y-3 border-t border-line pt-5">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
+            <div className="text-[12px] font-medium text-sage-deep">
               Live Suite Tradeoff Projection
             </div>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -182,10 +182,10 @@ export function RegressionTestSelectionPage({
                 { label: 'CI time saved', value: `${timeSavedPct}%`, tone: 'text-ink' },
               ].map((tile) => (
                 <div key={tile.label} className="rounded-[6px] border border-line bg-mist px-4 py-3">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                  <div className="text-[12px] font-medium text-muted">
                     {tile.label}
                   </div>
-                  <div className={`mt-1 flex items-baseline gap-1.5 text-[24px] font-bold ${tile.tone}`}>
+                  <div className={`mt-1 flex items-baseline gap-1.5 text-[22px] font-semibold tabular-nums ${tile.tone}`}>
                     {tile.icon && <Clock className="h-3.5 w-3.5 self-center text-sage-deep" />}
                     {tile.value}
                     {tile.aside && (
@@ -258,7 +258,7 @@ export function RegressionTestSelectionPage({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-line bg-paper text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+              <tr className="border-b border-line bg-paper text-[12px] font-medium text-muted">
                 <th className="w-12 px-5 py-3.5">Pick</th>
                 <th className="px-4 py-3.5">Test Case</th>
                 <th className="px-4 py-3.5">Suite</th>

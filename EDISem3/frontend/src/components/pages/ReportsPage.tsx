@@ -134,7 +134,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
             <span>Weekly CI Time Saved</span>
             <TrendingDown className="h-4 w-4 text-sage-deep" />
           </div>
-          <div className="text-[28px] sm:text-[32px] font-bold text-ink">{avgReduction}%</div>
+          <div className="text-[24px] font-semibold tabular-nums text-ink">{avgReduction}%</div>
           <div className="text-[13px] text-muted font-normal">
             {latest.selectedSuiteMins}m avg vs {latest.fullSuiteMins}m full regression
           </div>
@@ -145,7 +145,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
             <span>Defect Capture Rate</span>
             <ShieldCheck className="h-4 w-4 text-sage-deep" />
           </div>
-          <div className="text-[28px] sm:text-[32px] font-bold text-sage-deep">{latest.defectCapturePct}%</div>
+          <div className="text-[24px] font-semibold tabular-nums text-sage-deep">{latest.defectCapturePct}%</div>
           <div className="text-[13px] text-muted font-normal">
             Across {trendData.reduce((s, d) => s + d.prsAnalyzed, 0)} PRs over 6 weeks
           </div>
@@ -156,7 +156,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
             <span>Compute Hours Reclaimed</span>
             <BarChart3 className="h-4 w-4 text-sage-deep" />
           </div>
-          <div className="text-[28px] sm:text-[32px] font-bold text-ink">584 hrs</div>
+          <div className="text-[24px] font-semibold tabular-nums text-ink">584 hrs</div>
           <div className="text-[13px] text-muted font-normal">
             Estimated runner savings in current quarter
           </div>

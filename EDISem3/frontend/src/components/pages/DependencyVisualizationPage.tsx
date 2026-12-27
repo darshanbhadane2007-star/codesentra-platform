@@ -175,7 +175,7 @@ export function DependencyVisualizationPage({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card padded="none" className="xl:col-span-8 overflow-hidden relative">
           <div className="flex items-center justify-between border-b border-line bg-mist px-5 py-3.5">
-            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <div className="flex items-center gap-2 text-[12px] font-medium text-muted">
               <Maximize2 className="h-3.5 w-3.5 text-sage-deep" />
               Blast-Radius Topology · Click any node to inspect edges
             </div>
@@ -308,7 +308,7 @@ export function DependencyVisualizationPage({
                               : meta.ringColor
                         }
                         strokeWidth={isSelected ? 2.4 : 1.3}
-                        style={{ filter: isSelected ? 'drop-shadow(0 4px 12px rgba(65,105,225,0.35))' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.4))' }}
+                        style={{}}
                       />
                       <rect x="0" y="14" width="3" height="36" rx="1.5" fill={isCritical ? GRAPH.critical : meta.ringColor} />
                       <text
@@ -375,7 +375,7 @@ export function DependencyVisualizationPage({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-[6px] border border-line bg-mist p-3.5">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                  <div className="text-[12px] font-medium text-muted">
                     30d Churn
                   </div>
                   <div className="mt-1 text-[20px] font-semibold text-ink">
@@ -383,7 +383,7 @@ export function DependencyVisualizationPage({
                   </div>
                 </div>
                 <div className="rounded-[6px] border border-line bg-mist p-3.5">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                  <div className="text-[12px] font-medium text-muted">
                     Branch Cov.
                   </div>
                   <div className="mt-1 text-[20px] font-semibold text-sage-deep">
@@ -393,7 +393,7 @@ export function DependencyVisualizationPage({
               </div>
 
               <div className="space-y-3">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                <div className="text-[12px] font-medium text-muted">
                   Connected Dependencies
                 </div>
                 <div className="space-y-2">

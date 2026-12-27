@@ -72,7 +72,7 @@ export function AiRiskAssessmentPage({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-4 flex flex-col items-center justify-between text-center space-y-5" padded="lg">
           <div className="flex w-full items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <span className="text-[12px] font-medium text-muted">
               Composite Risk Index
             </span>
             <RiskBadge level={changeset.overallRiskLevel} />
@@ -102,10 +102,10 @@ export function AiRiskAssessmentPage({
               />
             </svg>
             <div className="absolute flex flex-col items-center">
-              <span className="text-[40px] font-bold leading-none text-ink">
+              <span className="text-[32px] font-semibold tabular-nums leading-none text-ink">
                 {adjustedRisk}
               </span>
-              <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">
+              <span className="mt-1 text-[12px] font-medium text-muted">
                 of 100
               </span>
             </div>
@@ -136,7 +136,7 @@ export function AiRiskAssessmentPage({
         <Card className="xl:col-span-8 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
+              <div className="text-[12px] font-medium text-sage-deep">
                 SHAP Feature Attribution
               </div>
               <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
@@ -157,7 +157,7 @@ export function AiRiskAssessmentPage({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className="rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
+                    <span className="rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 text-[11px] font-medium text-sage-deep">
                       {factor.category}
                     </span>
                     <span className="text-[15px] font-medium text-ink">{factor.name}</span>
@@ -193,7 +193,7 @@ export function AiRiskAssessmentPage({
         <Card className="lg:col-span-7 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
+              <div className="text-[12px] font-medium text-sage-deep">
                 Interactive Review Gate
               </div>
               <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
@@ -225,7 +225,7 @@ export function AiRiskAssessmentPage({
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           item.priority === 'P0'
                             ? 'bg-danger/10 text-danger-ink border border-danger/35'
                             : item.priority === 'P1'
@@ -257,7 +257,7 @@ export function AiRiskAssessmentPage({
         <Card className="lg:col-span-5 space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-sage-deep">
+              <div className="text-[12px] font-medium text-sage-deep">
                 Historical Context
               </div>
               <h2 className="mt-1 text-[20px] sm:text-[22px] font-semibold text-ink">
@@ -286,7 +286,7 @@ export function AiRiskAssessmentPage({
 
           {/* Per-file risk list */}
           <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+            <div className="flex items-center gap-2 text-[12px] font-medium text-muted">
               <FileWarning className="h-3.5 w-3.5 text-sage-deep" />
               Modified File Risk Matrix
             </div>

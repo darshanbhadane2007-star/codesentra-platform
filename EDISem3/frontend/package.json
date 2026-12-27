@@ -13,6 +13,8 @@
     "format": "oxfmt"
   },
   "dependencies": {
+    "@fontsource-variable/google-sans-flex": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "border-beam": "^1.4.1",
     "clsx": "^2.1.1",
     "geist": "^1.9.2",
