@@ -19,7 +19,7 @@ from typing import Any, Literal
 
 from app.api.dependencies import CurrentUser
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 _ML_ROOT = Path(__file__).resolve().parents[3] / "ml"
 if str(_ML_ROOT) not in sys.path:
@@ -40,24 +40,28 @@ router = APIRouter()
 
 class CandidateIn(BaseModel):
     """One change/test candidate pair for prediction."""
+    model_config = ConfigDict(extra="forbid")
 
     test_id: str = Field(..., min_length=1, max_length=500, description="Stable test identifier.")
-    changed_files_count: int = Field(..., ge=0)
-    lines_added: int = Field(..., ge=0)
-    lines_deleted: int = Field(..., ge=0)
+    changed_files_count: int = Field(..., ge=0, le=1_000_000)
+    lines_added: int = Field(..., ge=0, le=10_000_000)
+    lines_deleted: int = Field(..., ge=0, le=10_000_000)
     static_import_overlap_pct: float = Field(0.0, ge=0.0, le=100.0)
     base_coverage_overlap_pct: float | None = Field(default=None, ge=0.0, le=100.0)
-    dependency_distance: float | None = Field(default=None, ge=-1.0)
-    prior_test_runs: int | None = Field(default=None, ge=0)
-    prior_test_failures: int | None = Field(default=None, ge=0)
-    prior_test_duration_ms: float | None = Field(default=None, ge=0.0)
+    dependency_distance: float | None = Field(default=None, ge=-1.0, le=1000.0)
+    prior_test_runs: int | None = Field(default=None, ge=0, le=10_000_000)
+    prior_test_failures: int | None = Field(default=None, ge=0, le=10_000_000)
+    prior_test_duration_ms: float | None = Field(default=None, ge=0.0, le=100_000_000.0)
     changed_module_paths: list[str] = Field(
         default_factory=list,
+        max_length=100,
         description="Relative paths of changed source files, for name-overlap computation.",
     )
 
 
 class PredictRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     candidates: list[CandidateIn] = Field(..., min_length=1, max_length=500)
     threshold: float = Field(0.5, ge=0.0, le=1.0, description="Score threshold for binary selection.")
     target: Literal["coverage", "regression"] = Field(
@@ -82,22 +86,26 @@ class PredictResponse(BaseModel):
 
 
 class CommitRiskIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     commit_id: str = Field(default="pending", max_length=100)
-    nfiles: int = Field(..., ge=0)
-    la: int = Field(..., ge=0, description="Lines added")
-    ld: int = Field(..., ge=0, description="Lines deleted")
-    hunks: int = Field(default=1, ge=0)
-    ndirs: int = Field(default=1, ge=0)
-    nexts: int = Field(default=1, ge=0)
+    nfiles: int = Field(..., ge=0, le=1_000_000)
+    la: int = Field(..., ge=0, le=10_000_000, description="Lines added")
+    ld: int = Field(..., ge=0, le=10_000_000, description="Lines deleted")
+    hunks: int = Field(default=1, ge=0, le=1_000_000)
+    ndirs: int = Field(default=1, ge=0, le=1_000_000)
+    nexts: int = Field(default=1, ge=0, le=10_000)
     test_ratio: float = Field(default=0.0, ge=0.0, le=1.0)
-    a_prior_n: int | None = Field(default=None, ge=0)
+    a_prior_n: int | None = Field(default=None, ge=0, le=10_000_000)
     a_prior_rate: float | None = Field(default=None, ge=0.0, le=1.0)
-    a_days: float | None = Field(default=None, ge=0.0)
-    msg_len: int | None = Field(default=None, ge=0)
+    a_days: float | None = Field(default=None, ge=0.0, le=100_000.0)
+    msg_len: int | None = Field(default=None, ge=0, le=100_000)
     msg_ref: int | None = Field(default=None, ge=0, le=1)
 
 
 class RiskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     commits: list[CommitRiskIn] = Field(..., min_length=1, max_length=100)
 
 

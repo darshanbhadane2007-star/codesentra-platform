@@ -270,16 +270,42 @@ async function authorizeGitHub(connect:boolean) {
   const info=await apiRequest<{mode?:string}>('/auth/github/available')
   if(info.mode!=='device'){
     const {authorizeUrl}=await apiRequest<{authorizeUrl:string}>(connect?'/auth/github/login':'/auth/github/signup')
-    window.location.href=authorizeUrl
+    const parsed = new URL(authorizeUrl)
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com') {
+      throw new Error('Unexpected GitHub authorization host.')
+    }
+    window.location.href=parsed.href
     return
   }
   const auth=await apiRequest<{nonce:string,code:string,interval:number,expires:number}>(
     '/auth/github/device/'+(connect?'connect':'start'),{method:'POST'})
   const modal=document.createElement('dialog')
-  modal.style.cssText='margin:auto;background:#0e0e11;color:#f4f4f5;padding:24px;border:1px solid #24242b;border-radius:14px;width:min(400px,92vw);font:15px/1.6 "Mona Sans",system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.7)'
-  modal.innerHTML='<h2 style="font-size:20px;font-weight:650;margin:0 0 8px">Authorize with GitHub</h2><p style="color:#a1a1aa;margin:0">Enter this one-time code on GitHub. Keep this tab open and return after approval.</p><strong style="display:block;font:24px ui-monospace,monospace;letter-spacing:2px;margin:18px 0;color:#fbbf24"></strong><a href="https://github.com/login/device" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;text-decoration:underline">Open GitHub ↗</a><button style="float:right;background:#16161b;color:#f4f4f5;border:1px solid #24242b;border-radius:8px;padding:4px 12px;cursor:pointer">Cancel</button><p role="status" style="margin-top:18px;color:#8e8e98">Waiting for approval…</p>'
-  modal.querySelector('strong')!.textContent=auth.code
-  modal.querySelector('button')!.onclick=()=>modal.close()
+  modal.style.cssText='margin:auto;background:#ffffff;color:#0f172a;padding:24px;border:1px solid #cbd5e1;border-radius:10px;width:min(400px,92vw);font:14px/1.55 "Geist",system-ui,sans-serif;box-shadow:0 20px 50px rgba(15,23,42,.24)'
+  const heading=document.createElement('h2')
+  heading.style.cssText='font-size:18px;font-weight:600;margin:0 0 8px'
+  heading.textContent='Authorize with GitHub'
+  const intro=document.createElement('p')
+  intro.style.cssText='color:#475569;margin:0'
+  intro.textContent='Enter this one-time code on GitHub. Keep this tab open and return after approval.'
+  const codeEl=document.createElement('strong')
+  codeEl.style.cssText='display:block;font:600 22px "Geist Mono",ui-monospace,monospace;letter-spacing:2px;margin:16px 0;color:#1d4ed8'
+  codeEl.textContent=auth.code
+  const link=document.createElement('a')
+  link.href='https://github.com/login/device'
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  link.style.cssText='color:#2563eb;font-weight:500;text-decoration:underline'
+  link.textContent='Open GitHub ↗'
+  const cancelBtn=document.createElement('button')
+  cancelBtn.type='button'
+  cancelBtn.style.cssText='float:right;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:6px;padding:4px 12px;cursor:pointer'
+  cancelBtn.textContent='Cancel'
+  cancelBtn.onclick=()=>modal.close()
+  const statusEl=document.createElement('p')
+  statusEl.setAttribute('role','status')
+  statusEl.style.cssText='margin:16px 0 0;color:#64748b;font-size:13px'
+  statusEl.textContent='Waiting for approval…'
+  modal.append(heading,intro,codeEl,link,cancelBtn,statusEl)
   document.body.append(modal)
   modal.showModal()
   const end=Date.now()+auth.expires*1000

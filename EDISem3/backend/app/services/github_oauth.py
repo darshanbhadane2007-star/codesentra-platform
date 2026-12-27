@@ -38,8 +38,61 @@ from codesentra_ml.predict import predict as ml_predict  # noqa: E402
 GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"
 GITHUB_API_URL = "https://api.github.com"
+_ALLOWED_GITHUB_HOSTS = {"github.com", "api.github.com"}
 _OWNER_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 _STATE_TTL_SECONDS = 600
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"Refusing redirect ({code})", headers, fp)
+
+
+def _validate_owner_repo(owner: str, repo: str) -> None:
+    for part in (owner, repo):
+        if (
+            not part
+            or part in (".", "..")
+            or part.startswith("-")
+            or not _OWNER_REPO_RE.fullmatch(part)
+        ):
+            raise HTTPException(status_code=422, detail="Invalid repository owner or name.")
+
+
+def _validate_ref(ref: str) -> None:
+    if (
+        not ref
+        or len(ref) > 200
+        or ref.startswith("-")
+        or ".." in ref
+        or any(ord(ch) < 32 or ord(ch) == 127 for ch in ref)
+    ):
+        raise HTTPException(status_code=422, detail="Invalid Git branch or commit reference.")
+
+
+def _validate_github_url(url: str) -> None:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or parsed.hostname not in _ALLOWED_GITHUB_HOSTS or parsed.username or parsed.password:
+        raise HTTPException(status_code=400, detail="Disallowed outbound GitHub URL.")
+
+
+def _consume_state(state: str) -> str:
+    """Verify and atomically consume an OAuth state value so it cannot be replayed."""
+    subject = _verify_state(state)
+    digest = hashlib.sha256(state.encode("utf-8")).hexdigest()
+    now = int(time.time())
+    with get_connection() as connection:
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS consumed_oauth_states (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)"
+        )
+        connection.execute("DELETE FROM consumed_oauth_states WHERE expires <= ?", (now,))
+        cursor = connection.execute(
+            "INSERT OR IGNORE INTO consumed_oauth_states (digest, expires) VALUES (?, ?)",
+            (digest, now + _STATE_TTL_SECONDS),
+        )
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=400, detail="OAuth state was already used. Please restart sign-in.")
+    return subject
 
 
 def _sign_state(subject: str) -> str:
@@ -81,6 +134,7 @@ def _http_json(
     token: str | None = None,
     form_data: dict[str, str] | None = None,
 ) -> Any:
+    _validate_github_url(url)
     headers = {
         "Accept": "application/json",
         "User-Agent": "CodeSentra-AI",
@@ -93,8 +147,9 @@ def _http_json(
         headers["Content-Type"] = "application/x-www-form-urlencoded"
 
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    opener = urllib.request.build_opener(_NoRedirectHandler())
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with opener.open(req, timeout=20) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         # A provider credential can expire independently of the CodeSentra session.
@@ -173,7 +228,7 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
     """Exchange OAuth code for token, create/link user if auth mode, return (github_login, redirect_url)."""
     if not oauth_enabled():
         raise HTTPException(503, "GitHub OAuth is not configured on this server.")
-    subject = _verify_state(state)
+    subject = _consume_state(state)
     if subject != "auth" and not subject.startswith("connect:"):
         raise HTTPException(400, "Invalid OAuth flow.")
     token_resp = _http_json(
@@ -335,8 +390,7 @@ def list_user_repos(user_id: str) -> list[dict[str, Any]]:
 
 
 def list_repo_branches(user_id: str, owner: str, repo: str) -> list[dict[str, Any]]:
-    if not _OWNER_REPO_RE.match(owner) or not _OWNER_REPO_RE.match(repo):
-        raise HTTPException(status_code=422, detail="Invalid repository owner or name.")
+    _validate_owner_repo(owner, repo)
     token = _get_user_token(user_id)
     branches = _http_json(
         f"{GITHUB_API_URL}/repos/{owner}/{repo}/branches?per_page=100",
@@ -355,13 +409,14 @@ def list_repo_branches(user_id: str, owner: str, repo: str) -> list[dict[str, An
 def _run_git(args: list[str], cwd: Path | None = None, token: str | None = None, timeout: int = 120) -> str:
     env = os.environ.copy()
     env["GIT_TERMINAL_PROMPT"] = "0"
-    cmd = ["git"]
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+    cmd = ["git", "-c", "protocol.file.allow=never", "-c", "core.hooksPath=/dev/null"]
     if token:
-        # Pass token via Authorization header in git config without writing it to disk
-        import base64
-
-        basic = base64.b64encode(f"x-access-token:{token}".encode()).decode("ascii")
-        cmd.extend(["-c", f"http.extraheader=AUTHORIZATION: basic {basic}"])
+        # Pass token via GIT_CONFIG_* env vars scoped strictly to github.com (never on CLI argv).
+        basic = base64.b64encode(f"x-access-token:{token}".encode("utf-8")).decode("ascii")
+        env["GIT_CONFIG_COUNT"] = "1"
+        env["GIT_CONFIG_KEY_0"] = "http.https://github.com/.extraheader"
+        env["GIT_CONFIG_VALUE_0"] = f"AUTHORIZATION: basic {basic}"
     cmd.extend(args)
     try:
         res = subprocess.run(
@@ -394,26 +449,36 @@ def analyze_github_repo(
     target_ref: str,
 ) -> dict[str, Any]:
     """Clone/fetch the GitHub repo, diff refs, discover tests, and score with trained ML models."""
-    if not _OWNER_REPO_RE.match(owner) or not _OWNER_REPO_RE.match(repo):
-        raise HTTPException(status_code=422, detail="Invalid repository owner or name.")
+    _validate_owner_repo(owner, repo)
+    _validate_ref(base_ref)
+    _validate_ref(target_ref)
 
     token = _get_user_token(user_id)
     clone_url = f"https://github.com/{owner}/{repo}.git"
-    dest_dir = settings.github_repos_dir / user_id / f"{owner}__{repo}"
+    repos_root = settings.github_repos_dir.resolve()
+    safe_user_id = "".join(c if c.isalnum() or c in "_-" else "_" for c in user_id)
+    dest_dir = (repos_root / safe_user_id / f"{owner}__{repo}").resolve()
+    if not dest_dir.is_relative_to(repos_root):
+        raise HTTPException(status_code=422, detail="Invalid repository path.")
     dest_dir.parent.mkdir(parents=True, exist_ok=True)
 
     # Fresh shallow clone (depth 30) so branch comparisons & HEAD~1 work cleanly
     if dest_dir.exists():
         shutil.rmtree(dest_dir, ignore_errors=True)
-    _run_git(["clone", "--depth", "30", "--no-single-branch", clone_url, str(dest_dir)], token=token)
+    _run_git(["clone", "--depth", "30", "--no-single-branch", "--", clone_url, str(dest_dir)], token=token)
 
     def _resolve_ref(ref: str) -> str:
+        env = os.environ.copy()
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        env["GIT_CONFIG_NOSYSTEM"] = "1"
         for candidate in (f"origin/{ref}", ref):
             chk = subprocess.run(
-                ["git", "-C", str(dest_dir), "rev-parse", "--verify", f"{candidate}^{{commit}}"],
+                ["git", "-C", str(dest_dir), "rev-parse", "--verify", "--end-of-options", f"{candidate}^{{commit}}"],
                 capture_output=True,
                 text=True,
+                timeout=15,
                 check=False,
+                env=env,
             )
             if chk.returncode == 0:
                 return chk.stdout.strip()
@@ -422,11 +487,16 @@ def analyze_github_repo(
     resolved_target = _resolve_ref(target_ref)
     if base_ref == target_ref:
         # Compare target against its parent commit when same branch is selected
+        env = os.environ.copy()
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        env["GIT_CONFIG_NOSYSTEM"] = "1"
         parent_chk = subprocess.run(
-            ["git", "-C", str(dest_dir), "rev-parse", "--verify", f"{resolved_target}~1"],
+            ["git", "-C", str(dest_dir), "rev-parse", "--verify", "--end-of-options", f"{resolved_target}~1"],
             capture_output=True,
             text=True,
+            timeout=15,
             check=False,
+            env=env,
         )
         resolved_base = parent_chk.stdout.strip() if parent_chk.returncode == 0 else resolved_target
     else:

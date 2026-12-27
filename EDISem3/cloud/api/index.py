@@ -1,9 +1,11 @@
 import asyncio
 import json
 import os
+import re
 import time
 import uuid
 
+from pydantic import BaseModel, ConfigDict, Field
 from store import ConcurrentUpdate
 from store import active_store as store
 
@@ -14,6 +16,8 @@ from app.main import app
 from fastapi.responses import JSONResponse
 
 lock=asyncio.Lock()
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+_MAX_RATE_BUCKETS = 4096
 _rate_buckets: dict[str, list[float]] = {}
 _RATE_LIMITS = {
     "/api/auth/login": (15, 60.0),
@@ -30,11 +34,17 @@ def _check_rate_limit(request, path: str):
     if not limit_cfg or request.method != "POST":
         return None
     max_hits, window = limit_cfg
-    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip() or (
+    ip = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()[:64] or (
         request.client.host if request.client else "unknown"
     )
     key = f"{path}:{ip}"
     now = time.monotonic()
+    if len(_rate_buckets) >= _MAX_RATE_BUCKETS and key not in _rate_buckets:
+        stale = [k for k, v in _rate_buckets.items() if not v or now - v[-1] >= window]
+        for k in stale:
+            _rate_buckets.pop(k, None)
+        if len(_rate_buckets) >= _MAX_RATE_BUCKETS:
+            _rate_buckets.pop(next(iter(_rate_buckets)), None)
     hits = [ts for ts in _rate_buckets.get(key, []) if now - ts < window]
     if len(hits) >= max_hits:
         return JSONResponse(
@@ -49,7 +59,8 @@ def _check_rate_limit(request, path: str):
 @app.middleware('http')
 async def state(request, call_next):
     started = time.monotonic()
-    request_id = uuid.uuid4().hex
+    raw_rid = request.headers.get('x-request-id', '')
+    request_id = raw_rid if _REQUEST_ID_RE.fullmatch(raw_rid) else uuid.uuid4().hex
     try:
         result = await dispatch(request, call_next)
     except ConcurrentUpdate:
@@ -58,8 +69,15 @@ async def state(request, call_next):
         print(json.dumps(dict(event='request_failed', request_id=request_id, error=type(exc).__name__)))
         result = JSONResponse({'detail':'Service temporarily unavailable. Refresh before retrying.'},503)
     elapsed = round((time.monotonic() - started) * 1000, 1)
-    result.headers.update({'Cache-Control':'private, no-store','X-Request-ID': request_id,
-                           'Server-Timing': f'app;dur={elapsed}'})
+    result.headers.update({
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+        'X-Request-ID': request_id,
+        'Server-Timing': f'app;dur={elapsed}',
+    })
     route = getattr(request.scope.get('route'), 'path', 'middleware')
     print(json.dumps(dict(event='request', request_id=request_id, route=route,
                           method=request.method, status=result.status_code, duration_ms=elapsed)))
@@ -128,15 +146,20 @@ def start(request:Request,response:Response):
 def connect(request:Request,response:Response,user:CurrentUser):
     return start_device(request,response,"connect:"+user["id"],"read:user user:email repo workflow")
 
+class DevicePollRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    nonce: str = Field(..., min_length=1, max_length=128)
+
+
 @app.post("/api/auth/github/device/poll")
-def poll(request:Request,response:Response,body:dict,credentials=Depends(bearer_scheme)):
+def poll(request:Request,response:Response,body:DevicePollRequest,credentials=Depends(bearer_scheme)):
     same_origin(request)
     try:
         ticket=request.cookies.get("__Host-cs-device","")
         subject,nonce,code,expiry,after=json.loads(provider._token_cipher().decrypt(ticket.removeprefix('enc:v1:').encode(),ttl=900))
     except (ValueError,InvalidToken,TypeError):
         raise HTTPException(400,"Restart GitHub sign-in.")
-    if not secrets.compare_digest(nonce.encode(),str(body.get("nonce","")).encode()) or time.time()>expiry:
+    if not secrets.compare_digest(nonce.encode(),body.nonce.encode()) or time.time()>expiry:
         raise HTTPException(400,"GitHub authorization expired. Try again.")
     if subject!="auth":
         from app.api.dependencies import get_current_user

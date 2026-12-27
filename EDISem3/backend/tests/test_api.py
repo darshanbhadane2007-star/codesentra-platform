@@ -57,15 +57,16 @@ def test_archive_upload_checks_type_and_stores_under_user(test_storage: None) ->
     auth = AuthService()
     account = auth.sign_up(SignUpRequest(name="Owner", email="owner@example.com", password="safe-password-123"))
     user = {"id": account.user.id}
+    payload = b"PK\x03\x04zip-data"
     uploaded = asyncio.run(
         upload_archive(
             user=user,
-            file=upload_file("source.zip", b"zip-data"),
+            file=upload_file("source.zip", payload),
             project_id="project-1",
             variant="baseline",
         )
     )
-    assert uploaded["sizeBytes"] == len(b"zip-data")
+    assert uploaded["sizeBytes"] == len(payload)
     assert str(uploaded["path"]).startswith(f"{account.user.id}/")
 
     with pytest.raises(HTTPException) as error:

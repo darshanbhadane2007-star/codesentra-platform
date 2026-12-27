@@ -34,8 +34,49 @@ from codesentra_ml.predict import predict as ml_predict  # noqa: E402
 GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"
 GITHUB_API_URL = "https://api.github.com"
+_ALLOWED_GITHUB_HOSTS = {"github.com", "api.github.com"}
 _OWNER_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 _STATE_TTL_SECONDS = 600
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, f"Refusing redirect ({code})", headers, fp)
+
+
+def _validate_owner_repo(owner: str, repo: str) -> None:
+    for part in (owner, repo):
+        if (
+            not part
+            or part in (".", "..")
+            or part.startswith("-")
+            or not _OWNER_REPO_RE.fullmatch(part)
+        ):
+            raise HTTPException(status_code=422, detail="Invalid repository owner or name.")
+
+
+def _validate_github_url(url: str) -> None:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or parsed.hostname not in _ALLOWED_GITHUB_HOSTS or parsed.username or parsed.password:
+        raise HTTPException(status_code=400, detail="Disallowed outbound GitHub URL.")
+
+
+def _consume_state(state: str) -> str:
+    subject = _verify_state(state)
+    digest = hashlib.sha256(state.encode("utf-8")).hexdigest()
+    now = int(time.time())
+    with get_connection() as connection:
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS consumed_oauth_states (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)"
+        )
+        connection.execute("DELETE FROM consumed_oauth_states WHERE expires <= ?", (now,))
+        cursor = connection.execute(
+            "INSERT OR IGNORE INTO consumed_oauth_states (digest, expires) VALUES (?, ?)",
+            (digest, now + _STATE_TTL_SECONDS),
+        )
+        if cursor.rowcount == 0:
+            raise HTTPException(status_code=400, detail="OAuth state was already used. Please restart sign-in.")
+    return subject
 
 
 def _sign_state(subject: str) -> str:
@@ -77,6 +118,7 @@ def _http_json(
     token: str | None = None,
     form_data: dict[str, str] | None = None,
 ) -> Any:
+    _validate_github_url(url)
     headers = {
         "Accept": "application/json",
         "User-Agent": "CodeSentra-AI",
@@ -89,8 +131,9 @@ def _http_json(
         headers["Content-Type"] = "application/x-www-form-urlencoded"
 
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    opener = urllib.request.build_opener(_NoRedirectHandler())
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with opener.open(req, timeout=20) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         # A provider credential can expire independently of the CodeSentra session.
@@ -169,7 +212,7 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
     """Exchange OAuth code for token, create/link user if auth mode, return (github_login, redirect_url)."""
     if not oauth_enabled():
         raise HTTPException(503, "GitHub OAuth is not configured on this server.")
-    subject = _verify_state(state)
+    subject = _consume_state(state)
     if subject != "auth" and not subject.startswith("connect:"):
         raise HTTPException(400, "Invalid OAuth flow.")
     token_resp = _http_json(
@@ -340,8 +383,7 @@ def list_user_repos(user_id: str) -> list[dict[str, Any]]:
 
 
 def list_repo_branches(user_id: str, owner: str, repo: str) -> list[dict[str, Any]]:
-    if not _OWNER_REPO_RE.match(owner) or not _OWNER_REPO_RE.match(repo):
-        raise HTTPException(status_code=422, detail="Invalid repository owner or name.")
+    _validate_owner_repo(owner, repo)
     token = _get_user_token(user_id)
     branches = _http_json(
         f"{GITHUB_API_URL}/repos/{owner}/{repo}/branches?per_page=100",
@@ -417,8 +459,7 @@ def _discover(tree, changes):
 
 def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, target_ref: str) -> dict[str, Any]:
     """Resolve immutable commits via GitHub REST. Never clone or execute uploaded code."""
-    if any(not _OWNER_REPO_RE.fullmatch(p) or p in (".", "..") for p in (owner, repo)):
-        raise HTTPException(422, "Invalid repository owner or name.")
+    _validate_owner_repo(owner, repo)
     for ref in (base_ref, target_ref):
         if not ref or len(ref) > 255 or ".." in ref or ref.startswith(".") or "..." in ref:
             raise HTTPException(422, "Invalid branch or commit.")

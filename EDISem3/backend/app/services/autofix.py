@@ -18,6 +18,7 @@ GITHUB_API = "https://api.github.com"
 MAX_FILES = 6
 MAX_FILE_BYTES = 64_000
 _SAFE_BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,120}$")
+_SAFE_MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 _WORKFLOW_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.(yml|yaml)$")
 
 
@@ -220,6 +221,7 @@ def _call_ai_fixer(
                 "messages": [{"role": "user", "content": user_msg}],
             },
             timeout=45,
+            allow_redirects=False,
         )
         r.raise_for_status()
         parts = (r.json() or {}).get("content") or []
@@ -234,12 +236,15 @@ def _call_ai_fixer(
                 "messages": [{"role": "user", "content": user_msg}],
             },
             timeout=45,
+            allow_redirects=False,
         )
         r.raise_for_status()
         choices = (r.json() or {}).get("choices") or []
         text = choices[0]["message"]["content"] if choices else ""
     elif provider == "gemini":
-        model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+        model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+        if not _SAFE_MODEL_RE.fullmatch(model):
+            raise ValueError("Invalid GEMINI_MODEL configuration.")
         r = requests.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={
@@ -251,6 +256,7 @@ def _call_ai_fixer(
                 "generationConfig": {"responseMimeType": "application/json"},
             },
             timeout=45,
+            allow_redirects=False,
         )
         r.raise_for_status()
         cands = (r.json() or {}).get("candidates") or []
@@ -290,7 +296,7 @@ def _fetch_file(root: str, path: str, branch: str, token: str) -> dict[str, Any]
     parts = _validate_path(path)
     encoded = "/".join(urllib.parse.quote(p, safe="") for p in parts)
     url = f"{root}/contents/{encoded}?ref={urllib.parse.quote(branch, safe='')}"
-    r = requests.get(url, headers=_gh_headers(token), timeout=15)
+    r = requests.get(url, headers=_gh_headers(token), timeout=15, allow_redirects=False)
     if r.status_code != 200:
         return None
     data = r.json()
@@ -310,7 +316,7 @@ def _fetch_failed_steps(root: str, run_id: int | None, token: str) -> tuple[int 
     headers = _gh_headers(token)
     target_id = run_id
     if not target_id:
-        r = requests.get(f"{root}/actions/runs?per_page=10", headers=headers, timeout=12)
+        r = requests.get(f"{root}/actions/runs?per_page=10", headers=headers, timeout=12, allow_redirects=False)
         if r.status_code == 200:
             for run in (r.json() or {}).get("workflow_runs") or []:
                 if run.get("conclusion") in ("failure", "timed_out"):
@@ -318,7 +324,7 @@ def _fetch_failed_steps(root: str, run_id: int | None, token: str) -> tuple[int 
                     break
     if not target_id:
         return None, []
-    jr = requests.get(f"{root}/actions/runs/{target_id}/jobs", headers=headers, timeout=12)
+    jr = requests.get(f"{root}/actions/runs/{target_id}/jobs", headers=headers, timeout=12, allow_redirects=False)
     if jr.status_code != 200:
         return target_id, []
     failed: list[str] = []
@@ -425,10 +431,11 @@ def _create_branch(root: str, base_branch: str, new_branch: str, token: str) -> 
         f"{root}/git/ref/heads/{urllib.parse.quote(effective_base, safe='/')}",
         headers=headers,
         timeout=15,
+        allow_redirects=False,
     )
     if ref_r.status_code != 200:
         # Fall back to repo's real default branch if base_branch was a commit SHA or missing branch
-        meta_r = requests.get(root, headers=headers, timeout=10)
+        meta_r = requests.get(root, headers=headers, timeout=10, allow_redirects=False)
         if meta_r.status_code == 200:
             default_branch = str((meta_r.json() or {}).get("default_branch") or "")
             if default_branch and default_branch != effective_base:
@@ -437,6 +444,7 @@ def _create_branch(root: str, base_branch: str, new_branch: str, token: str) -> 
                     f"{root}/git/ref/heads/{urllib.parse.quote(effective_base, safe='/')}",
                     headers=headers,
                     timeout=15,
+                    allow_redirects=False,
                 )
     if ref_r.status_code != 200:
         raise HTTPException(404, f"Base branch '{base_branch}' not found on GitHub.")
@@ -448,6 +456,7 @@ def _create_branch(root: str, base_branch: str, new_branch: str, token: str) -> 
         headers=headers,
         json={"ref": f"refs/heads/{new_branch}", "sha": base_sha},
         timeout=15,
+        allow_redirects=False,
     )
     if create_r.status_code not in (200, 201):
         msg = ""
@@ -501,7 +510,7 @@ def commit_and_rerun(
         }
         if sha:
             body["sha"] = str(sha)
-        resp = requests.put(f"{root}/contents/{encoded}", headers=headers, json=body, timeout=20)
+        resp = requests.put(f"{root}/contents/{encoded}", headers=headers, json=body, timeout=20, allow_redirects=False)
         if resp.status_code not in (200, 201):
             gh_msg = ""
             try:
@@ -529,6 +538,7 @@ def commit_and_rerun(
             headers=headers,
             json={"ref": branch},
             timeout=15,
+            allow_redirects=False,
         )
         if dr.status_code == 204:
             dispatched = True

@@ -11,7 +11,7 @@ from typing import Any
 import requests
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import CurrentUser
 from app.core.config import settings
@@ -22,6 +22,8 @@ github_router = APIRouter()
 
 
 class GitHubAnalyzeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     owner: str = Field(..., min_length=1, max_length=100)
     repo: str = Field(..., min_length=1, max_length=100)
     baseRef: str = Field(..., min_length=1, max_length=200)
@@ -29,12 +31,16 @@ class GitHubAnalyzeRequest(BaseModel):
 
 
 class GitHubRunTestsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     ref: str = Field(default="main", min_length=1, max_length=200)
     workflow: str = Field(default="codesentra-verify.yml", min_length=1, max_length=100)
     selectedFiles: list[str] = Field(default_factory=list, max_length=200)
 
 
 class GitHubCommitFileRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     path: str = Field(..., min_length=1, max_length=1000)
     branch: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., max_length=512_000)
@@ -43,18 +49,24 @@ class GitHubCommitFileRequest(BaseModel):
 
 
 class AutoFixPlanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     branch: str = Field(default="main", min_length=1, max_length=200)
     runId: int | None = Field(default=None, ge=1)
     selectedFiles: list[str] = Field(default_factory=list, max_length=50)
 
 
 class AutoFixFileEdit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     path: str = Field(..., min_length=1, max_length=1000)
     sha: str | None = Field(default=None, max_length=100)
     content: str = Field(..., max_length=512_000)
 
 
 class AutoFixCommitRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     baseBranch: str = Field(default="main", min_length=1, max_length=200)
     targetBranch: str | None = Field(default=None, max_length=200)
     createBranch: bool = Field(default=True)
@@ -271,10 +283,11 @@ def commit_file_to_github(
             headers=headers,
             json=body,
             timeout=20,
+            allow_redirects=False,
         )
         # If the selected branch doesn't exist, retry against the repo's real default branch
         if resp.status_code == 404:
-            meta_resp = requests.get(root, headers=headers, timeout=10)
+            meta_resp = requests.get(root, headers=headers, timeout=10, allow_redirects=False)
             if meta_resp.status_code == 200:
                 default_branch = str((meta_resp.json() or {}).get("default_branch") or "")
                 if default_branch and default_branch != target_branch:
@@ -285,6 +298,7 @@ def commit_file_to_github(
                         headers=headers,
                         json=body,
                         timeout=20,
+                        allow_redirects=False,
                     )
     except requests.RequestException as exc:
         raise HTTPException(502, "Could not reach GitHub API.") from exc
@@ -453,15 +467,15 @@ def run_tests_via_actions(
     }
     target_ref = payload.ref
     try:
-        resp = requests.post(url, headers=headers, json={"ref": target_ref}, timeout=15)
+        resp = requests.post(url, headers=headers, json={"ref": target_ref}, timeout=15, allow_redirects=False)
         # If the comparison branch lacks the workflow file, fall back to the repo's default branch
         if resp.status_code in (404, 422):
-            meta_resp = requests.get(root, headers=headers, timeout=10)
+            meta_resp = requests.get(root, headers=headers, timeout=10, allow_redirects=False)
             if meta_resp.status_code == 200:
                 default_branch = str((meta_resp.json() or {}).get("default_branch") or "")
                 if default_branch and default_branch != target_ref:
                     target_ref = default_branch
-                    resp = requests.post(url, headers=headers, json={"ref": target_ref}, timeout=15)
+                    resp = requests.post(url, headers=headers, json={"ref": target_ref}, timeout=15, allow_redirects=False)
     except requests.RequestException as exc:
         raise HTTPException(502, "Could not reach GitHub Actions API.") from exc
     if resp.status_code == 204:
@@ -491,7 +505,7 @@ def run_tests_via_actions(
 
 
 @github_router.get("/repos/{owner}/{repo}/history/{kind}")
-def history(owner: str, repo: str, user: CurrentUser, kind: str, page: int = Query(1, ge=1)):
+def history(owner: str, repo: str, user: CurrentUser, kind: str, page: int = Query(1, ge=1, le=100)):
     if kind not in {"commits", "pulls", "issues", "actions"}:
         raise HTTPException(404, "Unknown history")
     root = repository_browser._repo_base(owner, repo)

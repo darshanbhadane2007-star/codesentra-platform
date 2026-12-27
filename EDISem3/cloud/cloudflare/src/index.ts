@@ -127,9 +127,12 @@ async function probeOriginHealth(env: Env): Promise<HealthProbeSnapshot> {
   }
 }
 
+const REQUEST_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const requestId = request.headers.get("X-Request-ID") || crypto.randomUUID();
+    const incomingRid = request.headers.get("X-Request-ID") || "";
+    const requestId = REQUEST_ID_RE.test(incomingRid) ? incomingRid : crypto.randomUUID();
     const incomingUrl = new URL(request.url);
 
     if (incomingUrl.pathname === "/api/edge/info" && request.method === "GET") {
@@ -200,6 +203,10 @@ export default {
         const resHeaders = new Headers(upstreamRes.headers);
         resHeaders.set("Cache-Control", "private, no-store");
         resHeaders.set("X-Robots-Tag", "noindex, nofollow");
+        resHeaders.set("X-Content-Type-Options", "nosniff");
+        resHeaders.set("X-Frame-Options", "DENY");
+        resHeaders.set("Referrer-Policy", "strict-origin-when-cross-origin");
+        resHeaders.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
         resHeaders.set("X-Request-ID", requestId);
         return new Response(upstreamRes.body, {
           status: upstreamRes.status,

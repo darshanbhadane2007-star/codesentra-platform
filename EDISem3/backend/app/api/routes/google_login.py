@@ -3,7 +3,7 @@ import uuid
 
 import jwt
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, ConfigDict, SecretStr
 
 from app.core.security import verify_password
 from app.db.database import get_connection
@@ -16,6 +16,8 @@ keys = jwt.PyJWKClient("https://www.googleapis.com/oauth2/v3/certs", timeout=5)
 
 
 class GoogleLogin(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     credential: SecretStr
     password: SecretStr | None = None
 

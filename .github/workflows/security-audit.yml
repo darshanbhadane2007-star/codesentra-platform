@@ -1,0 +1,50 @@
+name: Security Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-security:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: EDISem3/backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: |
+          pip install --no-cache-dir -r requirements.txt pytest httpx
+      - name: Run backend and security test suite
+        env:
+          JWT_SECRET: ci-only-ephemeral-test-secret-0123456789abcdef
+          LOCAL_TEST: "1"
+        run: pytest -q
+
+  frontend-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: EDISem3/frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Audit production npm dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Ensure no tracked secret files
+        working-directory: .
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|\.sqlite3?$'; then
+            echo "ERROR: Potential secret or database file tracked in Git."
+            exit 1
+          fi

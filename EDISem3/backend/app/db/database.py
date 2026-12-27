@@ -27,6 +27,10 @@ def initialize_database() -> None:
               digest TEXT PRIMARY KEY, expires INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS revoked_expiry ON revoked_sessions(expires);
+            CREATE TABLE IF NOT EXISTS consumed_oauth_states (
+              digest TEXT PRIMARY KEY, expires INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS consumed_oauth_expiry ON consumed_oauth_states(expires);
             CREATE TABLE IF NOT EXISTS projects (
               id TEXT PRIMARY KEY,
               user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

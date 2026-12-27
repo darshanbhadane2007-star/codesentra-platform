@@ -52,3 +52,14 @@ The automated checks cover backend API behavior, local Git analysis, database mi
 ## What the analysis claims mean
 
 Local Git results are static file-level candidates, not proof that a test will fail or that all runtime dependencies were found. The Random Forest evaluations and their dataset scope are documented in [`ml/README.md`](ml/README.md). Model results should be presented with their measured evaluation protocol and limitations; they do not establish production reliability or generalization to arbitrary repositories. GitHub analysis downloads repository data to the backend’s configured local storage and does not continuously monitor remote changes.
+
+## Security
+
+Application security architecture, authentication, GitHub OAuth protection, SSRF/upload guards, rate limiting, Docker hardening, and verification results are documented in [`docs/security.md`](../docs/security.md).
+
+Run the automated security checks locally:
+
+```bash
+cd EDISem3/backend && pytest -q tests/test_security.py
+cd EDISem3/frontend && npm audit --omit=dev
+```

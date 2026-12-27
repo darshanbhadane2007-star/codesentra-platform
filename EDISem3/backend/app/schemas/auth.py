@@ -1,12 +1,23 @@
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     email: EmailStr
     password: str = Field(min_length=8, max_length=200)
 
+    @field_validator("password")
+    @classmethod
+    def check_password(cls, value: str) -> str:
+        if "\x00" in value or not value.strip():
+            raise ValueError("Password cannot be blank or contain null bytes.")
+        return value
+
 
 class SignUpRequest(LoginRequest):
+    model_config = ConfigDict(extra="forbid")
+
     name: str = Field(min_length=1, max_length=120)
     organization: str = Field(default="", max_length=160)
 

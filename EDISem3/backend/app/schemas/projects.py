@@ -1,24 +1,26 @@
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ProjectSource = Literal["github_oauth", "github_url", "local_upload", "local_git"]
 ProjectStatus = Literal["pending", "uploading", "parsing", "ready", "analyzed", "failed"]
 
 
 class ProjectCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str = Field(min_length=1, max_length=160)
     description: str | None = Field(default=None, max_length=2000)
     sourceType: ProjectSource
-    repoUrl: str | None = None
-    defaultBranch: str | None = None
+    repoUrl: str | None = Field(default=None, max_length=500)
+    defaultBranch: str | None = Field(default=None, max_length=255)
     baseRef: str = Field(min_length=1, max_length=255)
     targetRef: str = Field(min_length=1, max_length=255)
     language: str = Field(default="TypeScript", max_length=80)
     status: ProjectStatus = "ready"
-    filesCount: int = Field(default=0, ge=0)
-    storagePath: str | None = None
+    filesCount: int = Field(default=0, ge=0, le=10_000_000)
+    storagePath: str | None = Field(default=None, max_length=1000)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("name")
@@ -50,6 +52,8 @@ class ProjectRead(BaseModel):
 
 
 class LocalGitProjectCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     repositoryPath: str = Field(min_length=1, max_length=4096)
     name: str | None = Field(default=None, min_length=1, max_length=160)
     baseRef: str | None = Field(default=None, max_length=255)
@@ -57,5 +61,7 @@ class LocalGitProjectCreate(BaseModel):
 
 
 class LocalGitAnalysisRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     baseRef: str | None = Field(default=None, min_length=1, max_length=255)
     targetRef: str | None = Field(default=None, min_length=1, max_length=255)
