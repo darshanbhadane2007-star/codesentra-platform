@@ -103,8 +103,10 @@ from cryptography.fernet import InvalidToken
 from fastapi import Depends, HTTPException, Request, Response
 
 
+EDGE_ORIGIN = "https://codesentra-edge.darshanbhadane2007.workers.dev"
+
 def same_origin(request):
-    if request.headers.get("origin") != os.environ["FRONTEND_URL"]:
+    if request.headers.get("origin") not in (os.environ["FRONTEND_URL"], EDGE_ORIGIN):
         raise HTTPException(403,"Start GitHub authorization from CodeSentra.")
 
 def start_device(request,response,subject,scope="read:user user:email"):
@@ -155,4 +157,7 @@ def poll(request:Request,response:Response,body:dict,credentials=Depends(bearer_
         raise HTTPException(400,"GitHub authorization was denied or expired.")
     _,url=provider.finish_authorization(subject,data)
     response.delete_cookie("__Host-cs-device",secure=True,httponly=True,samesite="strict",path="/")
-    return {"redirect":url}
+    base = os.environ["FRONTEND_URL"]
+    if not url.startswith(base + "/workspace?"):
+        raise HTTPException(502, "Invalid authorization destination.")
+    return {"redirect": request.headers["origin"] + url[len(base):]}
