@@ -910,7 +910,7 @@ export function TriageInboxPage({
         </nav>
 
         {/* 2. Main Split Workspace */}
-      <main className="cs-files flex-1 flex min-h-0 overflow-hidden">
+      <main className="flex-1 flex min-h-0 overflow-hidden">
         {/* Left Pane: Triage Inbox */}
         <aside className="w-[260px] md:w-[310px] lg:w-[360px] shrink-0 flex flex-col border-r border-[var(--cs-border)] bg-[var(--cs-canvas)] min-h-0">
           <div className="flex-1 overflow-y-auto divide-y divide-[var(--cs-border)]">
@@ -1102,11 +1102,11 @@ export function TriageInboxPage({
               {/* Concise 1-line Engineering Summary Bar */}
               <div className="px-5 py-2 bg-[var(--cs-surface)] border-b border-[var(--cs-border)] text-[12.5px] text-[var(--cs-ink-muted)] shrink-0 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: activeMeta.dot }} />
-                <span className="truncate">{activeChangeset.aiSummary}</span>
+                <span className="md:truncate">{activeChangeset.aiSummary}</span>
               </div>
 
               {/* Inner 2-pane Split */}
-              <div className="flex-1 flex min-h-0 overflow-hidden">
+              <div className="cs-files flex-1 flex min-h-0 overflow-hidden">
                 {/* Changed Files Rail */}
                 <div className="w-[180px] xl:w-[220px] shrink-0 border-r border-[var(--cs-border)] bg-[var(--cs-surface)] overflow-y-auto">
                   <div className="px-3 py-2 text-[10.5px] font-medium tracking-[0.06em] uppercase text-[var(--cs-ink-muted)] border-b border-[var(--cs-border)] tabular-nums">

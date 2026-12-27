@@ -336,3 +336,8 @@
   :is(.cs-triage, .workspace) *, :is(.cs-triage, .workspace) *::before,
   :is(.cs-triage, .workspace) *::after { transition: none !important; animation: none !important; }
 }
+
+@media (max-width: 767px) {
+  .cs-triage > nav[aria-label="Workspace features"] { display: none; }
+  .cs-triage .cs-files > div:last-child { width: 100%; }
+}

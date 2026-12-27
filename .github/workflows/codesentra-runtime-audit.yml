@@ -91,6 +91,8 @@ jobs:
                       page.set_viewport_size(dict(width=width,height=860))
                       page.wait_for_timeout(350)
                       review=panel.locator('main > section').first.bounding_box()
+                      if width < 768:
+                          assert panel.locator('.cs-files > div').last.bounding_box()['width'] >= width * 0.9
                       assert review['width'] >= width * 0.6, review
                       page.screenshot(path=f'screenshots/inbox-{mode}-{width}.png')
                       print(mode,width,page.evaluate('document.documentElement.scrollWidth'))
