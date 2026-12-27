@@ -11,14 +11,14 @@ export function Chip({
   className?: string
 }) {
   const styles = {
-    sage: 'bg-[#F4F4F5] text-[#18181B] border border-[#E4E4E7]',
-    neutral: 'bg-[#FAFAFA] text-[#71717A] border border-[#E4E4E7]',
-    error: 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]',
-    success: 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]',
+    sage: 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]',
+    neutral: 'bg-[#18181B] text-[#A1A1AA] border border-[#27272A]',
+    error: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border border-[rgba(239,68,68,0.28)]',
+    success: 'bg-[rgba(34,197,94,0.12)] text-[#4ADE80] border border-[rgba(34,197,94,0.28)]',
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[3px] px-1.5 py-0.5 font-mono text-[10.5px] font-medium leading-4 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-[6px] px-2 py-0.5 text-[12px] font-medium leading-4 ${styles[variant]} ${className}`}
     >
       {children}
     </span>
@@ -43,9 +43,9 @@ export function Card({
     lg: 'p-6',
   }
   const surfaceMap = {
-    primary: 'bg-[#FFFFFF] rounded-[3px] border border-[#E4E4E7]',
-    nested: 'bg-[#FAFAFA] rounded-[3px] border border-[#E4E4E7]',
-    elevated: 'bg-[#FFFFFF] rounded-[3px] border border-[#E4E4E7]',
+    primary: 'bg-[#111113] rounded-[8px] border border-[#27272A] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
+    nested: 'bg-[#09090B] rounded-[6px] border border-[#27272A]',
+    elevated: 'bg-[#141417] rounded-[8px] border border-[#27272A] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
   }
   return <div className={`${surfaceMap[surface]} ${paddingMap[padded]} ${className}`}>{children}</div>
 }
@@ -70,16 +70,16 @@ export function PrimaryButton({
   type = 'button',
 }: ActionButtonProps) {
   const sizeClasses = {
-    sm: 'px-2.5 h-[28px] text-[12px]',
-    md: 'px-3 h-8 text-[12.5px]',
-    hero: 'px-4 h-9 text-[13px]',
+    sm: 'px-3 h-8 text-[13px]',
+    md: 'px-3.5 h-9 text-[13px]',
+    hero: 'px-4 h-10 text-[14px]',
   }
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] font-medium text-[#FFFFFF] bg-[#18181B] hover:bg-[#27272A] border border-[#18181B] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#09090B] bg-[#FAFAFA] hover:bg-[#FFFFFF] border border-[#FAFAFA] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -95,16 +95,16 @@ export function SecondaryButton({
   type = 'button',
 }: ActionButtonProps) {
   const sizeClasses = {
-    sm: 'px-2.5 h-[28px] text-[12px]',
-    md: 'px-3 h-8 text-[12.5px]',
-    hero: 'px-4 h-9 text-[13px]',
+    sm: 'px-3 h-8 text-[13px]',
+    md: 'px-3.5 h-9 text-[13px]',
+    hero: 'px-4 h-10 text-[14px]',
   }
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] font-medium text-[#18181B] bg-[#FFFFFF] hover:bg-[#F4F4F5] border border-[#D4D4D8] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -120,16 +120,16 @@ export function GhostButton({
   type = 'button',
 }: ActionButtonProps) {
   const sizeClasses = {
-    sm: 'px-2 h-[28px] text-[12px]',
-    md: 'px-2.5 h-8 text-[12.5px]',
-    hero: 'px-3 h-9 text-[13px]',
+    sm: 'px-2.5 h-8 text-[13px]',
+    md: 'px-3 h-9 text-[13px]',
+    hero: 'px-4 h-10 text-[14px]',
   }
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] font-medium text-[#71717A] hover:text-[#18181B] hover:bg-[#F4F4F5] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -138,24 +138,24 @@ export function GhostButton({
 
 const RISK_CONFIG: Record<RiskLevel, { label: string; cls: string; dot: string }> = {
   critical: {
-    label: 'REGRESSION',
-    cls: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
-    dot: 'bg-[#DC2626]',
+    label: 'Critical',
+    cls: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border-[rgba(239,68,68,0.28)]',
+    dot: 'bg-[#EF4444]',
   },
   high: {
-    label: 'HIGH RISK',
-    cls: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
-    dot: 'bg-[#DC2626]',
+    label: 'High',
+    cls: 'bg-[rgba(245,158,11,0.12)] text-[#FBBF24] border-[rgba(245,158,11,0.28)]',
+    dot: 'bg-[#F59E0B]',
   },
   medium: {
-    label: 'REVIEW',
-    cls: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
-    dot: 'bg-[#B45309]',
+    label: 'Medium',
+    cls: 'bg-[#18181B] text-[#D4D4D8] border-[#27272A]',
+    dot: 'bg-[#A1A1AA]',
   },
   low: {
-    label: 'CLEAN',
-    cls: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
-    dot: 'bg-[#15803D]',
+    label: 'Low',
+    cls: 'bg-[#18181B] text-[#A1A1AA] border-[#27272A]',
+    dot: 'bg-[#71717A]',
   },
 }
 
@@ -163,7 +163,7 @@ export function RiskBadge({ level, score }: { level: RiskLevel; score?: number }
   const item = RISK_CONFIG[level]
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] ${item.cls}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-[12px] font-medium ${item.cls}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
       {item.label}
@@ -178,29 +178,29 @@ export function TestStatusBadge({
   status: 'passed' | 'failed' | 'flaky' | 'skipped' | 'running'
 }) {
   const map = {
-    passed: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
-    failed: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
-    flaky: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
-    skipped: 'bg-[#F4F4F5] text-[#71717A] border-[#E4E4E7]',
-    running: 'bg-[#FAFAFA] text-[#18181B] border-[#D4D4D8]',
+    passed: 'bg-[rgba(34,197,94,0.12)] text-[#4ADE80] border-[rgba(34,197,94,0.28)]',
+    failed: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border-[rgba(239,68,68,0.28)]',
+    flaky: 'bg-[rgba(245,158,11,0.12)] text-[#FBBF24] border-[rgba(245,158,11,0.28)]',
+    skipped: 'bg-[#18181B] text-[#A1A1AA] border-[#27272A]',
+    running: 'bg-[#18181B] text-[#FAFAFA] border-[#3F3F46]',
   }
   const dot = {
-    passed: 'bg-[#15803D]',
-    failed: 'bg-[#DC2626]',
-    flaky: 'bg-[#B45309]',
-    skipped: 'bg-[#A1A1AA]',
-    running: 'bg-[#18181B]',
+    passed: 'bg-[#22C55E]',
+    failed: 'bg-[#EF4444]',
+    flaky: 'bg-[#F59E0B]',
+    skipped: 'bg-[#71717A]',
+    running: 'bg-[#FAFAFA]',
   }
   const labels = {
-    passed: 'PASSED',
-    failed: 'FAILED',
-    flaky: 'FLAKY',
-    skipped: 'SKIPPED',
-    running: 'RUNNING',
+    passed: 'Passed',
+    failed: 'Failed',
+    flaky: 'Flaky',
+    skipped: 'Skipped',
+    running: 'Running',
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.06em] ${map[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-[12px] font-medium ${map[status]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot[status]}`} />
       {labels[status]}
@@ -222,17 +222,17 @@ export function SectionHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-[#E4E4E7] pb-3.5 lg:flex-row lg:items-end lg:justify-between">
+    <div className="flex flex-col gap-3 border-b border-[#27272A] pb-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-3xl space-y-1">
-        {kicker && <div className="font-mono text-[10.5px] font-medium tracking-[0.06em] uppercase text-[#71717A]">{kicker}</div>}
-        <h1 className="text-[18px] font-semibold text-[#18181B] tracking-[-0.015em] leading-[1.3]">
-          {title} {highlight && <span className="text-[#71717A]">{highlight}</span>}
+        {kicker && <div className="text-[12px] font-medium text-[#A1A1AA]">{kicker}</div>}
+        <h1 className="text-[24px] font-semibold text-[#FAFAFA] tracking-[-0.02em] leading-[1.3]">
+          {title} {highlight && <span className="text-[#A1A1AA]">{highlight}</span>}
         </h1>
         {description && (
-          <p className="text-[13px] text-[#52525B] font-normal leading-[1.5]">{description}</p>
+          <p className="text-[14px] text-[#A1A1AA] font-normal leading-[1.5]">{description}</p>
         )}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-1.5 shrink-0">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
     </div>
   )
 }

@@ -196,10 +196,10 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-3 border-b border-[#E4E4E7] pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[#27272A] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[18px] font-semibold tracking-[-0.015em] text-[#18181B]">Repositories</h1>
-          <p className="mt-0.5 text-[13px] text-[#71717A]">
+          <h1 className="text-[24px] font-semibold tracking-tight text-[#FAFAFA]">Repositories</h1>
+          <p className="mt-0.5 text-[14px] text-[#A1A1AA]">
             Connected GitHub repositories and local archives ({projects.length} total).
           </p>
         </div>
@@ -306,13 +306,13 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
           </div>
         </Card>
       ) : (
-        /* Light Editorial Repository List */
-        <div className="rounded-[3px] border border-[#E4E4E7] bg-white divide-y divide-[#E4E4E7] overflow-hidden">
+        /* 21st.dev Obsidian Dark Repository List */
+        <div className="rounded-[8px] border border-[#27272A] bg-[#111113] divide-y divide-[#1E1E22] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
           {filteredProjects.map((project) => (
             <div
               key={project.id}
               onClick={(event) => project.sourceType === 'local_git' ? handleAnalyzeLocal(event, project.id) : onSelectProject(project)}
-              className="group flex flex-col gap-3 px-4 py-3.5 hover:bg-[#FAFAFA] transition-colors cursor-pointer sm:flex-row sm:items-center sm:justify-between"
+              className="group flex flex-col gap-3 px-4 py-4 hover:bg-[#18181B] transition-colors cursor-pointer sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">

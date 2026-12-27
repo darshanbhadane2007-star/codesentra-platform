@@ -7,8 +7,12 @@ services:
       - "8000:8000"
     environment:
       - JWT_SECRET=${JWT_SECRET:-change-me-local-dev-secret-at-least-32-chars}
-      - CORS_ORIGINS=http://localhost:8443,http://127.0.0.1:8443
-      - FRONTEND_URL=http://localhost:8443
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8443,http://127.0.0.1:8443,https://codesentra-darshan.vercel.app,https://codesentra-edge.darshanbhadane2007.workers.dev}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:8443}
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID:-}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET:-}
+      - GITHUB_REDIRECT_URI=${GITHUB_REDIRECT_URI:-http://localhost:8000/api/auth/github/callback}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
     volumes:
       - codesentra_data:/data
     restart: unless-stopped

@@ -75,12 +75,12 @@ function baseStatusOf(c: ChangesetAnalysis): TriageStatus {
 
 function statusMeta(status: TriageStatus) {
   if (status === 'flagged') {
-    return { label: 'REGRESSION', dot: '#DC2626', text: '#DC2626', bg: '#FEF2F2', border: '#FECACA' }
+    return { label: 'REGRESSION', dot: '#EF4444', text: '#F87171', bg: 'rgba(239,68,68,0.12)', border: 'rgba(239,68,68,0.3)' }
   }
   if (status === 'review') {
-    return { label: 'REVIEW', dot: '#B45309', text: '#B45309', bg: '#FFFBEB', border: '#FDE68A' }
+    return { label: 'REVIEW', dot: '#F59E0B', text: '#FBBF24', bg: 'rgba(245,158,11,0.12)', border: 'rgba(245,158,11,0.3)' }
   }
-  return { label: 'CLEAN', dot: '#15803D', text: '#15803D', bg: '#F0FDF4', border: '#BBF7D0' }
+  return { label: 'CLEAN', dot: '#22C55E', text: '#4ADE80', bg: 'rgba(34,197,94,0.12)', border: 'rgba(34,197,94,0.3)' }
 }
 
 function changeLetter(status: DiffFile['status']): string {
@@ -505,13 +505,13 @@ export function TriageInboxPage({
   const renderInlineNote = (note: NonNullable<ParsedLine['note']>) => {
     if (dismissed.includes(note.id)) return null
     const isFlagged = note.severity === 'flagged'
-    const borderLeft = isFlagged ? '#DC2626' : '#B45309'
-    const bg = isFlagged ? 'rgba(254, 242, 242, 0.55)' : 'rgba(255, 251, 235, 0.6)'
-    const labelColor = isFlagged ? '#DC2626' : '#B45309'
+    const borderLeft = isFlagged ? '#F87171' : '#FBBF24'
+    const bg = isFlagged ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.1)'
+    const labelColor = isFlagged ? '#F87171' : '#FBBF24'
     const labelText = isFlagged ? 'REGRESSION RISK' : 'REVIEW NOTE'
     return (
       <div
-        className="mx-3 my-2 px-3 py-2.5 border border-[#E4E4E7] rounded-[3px] font-sans text-[12.5px] leading-[1.5]"
+        className="mx-3 my-2 px-3 py-2.5 border border-[#27272A] rounded-[3px] font-sans text-[12.5px] leading-[1.5]"
         style={{ borderLeft: `2px solid ${borderLeft}`, backgroundColor: bg }}
       >
         <div className="flex items-center justify-between gap-2 mb-1">
@@ -521,15 +521,15 @@ export function TriageInboxPage({
           <button
             type="button"
             onClick={() => dismissNote(note.id)}
-            className="text-[11px] text-[#71717A] hover:text-[#18181B] underline underline-offset-2 cursor-pointer"
+            className="text-[11px] text-[#A1A1AA] hover:text-[#FAFAFA] underline underline-offset-2 cursor-pointer"
           >
             Dismiss note
           </button>
         </div>
-        <p className="text-[#18181B] mb-1">{note.body}</p>
+        <p className="text-[#FAFAFA] mb-1">{note.body}</p>
         {note.testPath && (
-          <div className="font-mono text-[11px] text-[#52525B]">
-            Affected test: <span className="text-[#18181B]">{note.testPath}</span>
+          <div className="font-mono text-[11px] text-[#A1A1AA]">
+            Affected test: <span className="text-[#FAFAFA]">{note.testPath}</span>
           </div>
         )}
       </div>
@@ -542,16 +542,16 @@ export function TriageInboxPage({
     const hunks = preParsed ?? (rawPatch ? parseUnifiedPatch(rawPatch) : null)
 
     if (patchLoading[c.id]) {
-      return <div className="p-6 font-mono text-[12px] text-[#71717A]">Loading inline diff…</div>
+      return <div className="p-6 font-mono text-[12px] text-[#A1A1AA]">Loading inline diff…</div>
     }
     if (patchError[c.id]) {
       return (
-        <div className="p-6 text-[13px] text-[#52525B] space-y-2">
+        <div className="p-6 text-[13px] text-[#A1A1AA] space-y-2">
           <p>{patchError[c.id]}</p>
           <button
             type="button"
             onClick={() => reloadPatch(c)}
-            className="h-[28px] px-2.5 text-[12px] font-medium text-[#18181B] bg-white border border-[#D4D4D8] rounded-[3px] hover:bg-[#F4F4F5] cursor-pointer"
+            className="h-[28px] px-2.5 text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] border border-[#3F3F46] rounded-[3px] hover:bg-[#18181B] cursor-pointer"
           >
             Retry diff load
           </button>
@@ -560,7 +560,7 @@ export function TriageInboxPage({
     }
     if (!hunks || hunks.length === 0) {
       return (
-        <div className="p-6 text-[13px] text-[#71717A] space-y-2">
+        <div className="p-6 text-[13px] text-[#A1A1AA] space-y-2">
           <p>
             {c.repositoryUrl
               ? 'No textual patch returned for this file (binary, generated, or omitted by upstream).'
@@ -570,7 +570,7 @@ export function TriageInboxPage({
             <button
               type="button"
               onClick={() => reloadPatch(c)}
-              className="h-[28px] px-2.5 text-[12px] font-medium text-[#18181B] bg-white border border-[#D4D4D8] rounded-[3px] hover:bg-[#F4F4F5] cursor-pointer"
+              className="h-[28px] px-2.5 text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] border border-[#3F3F46] rounded-[3px] hover:bg-[#18181B] cursor-pointer"
             >
               Load inline diff
             </button>
@@ -603,7 +603,7 @@ export function TriageInboxPage({
 
     return hunks.map((hunk, hIdx) => (
       <div key={hIdx}>
-        <div className="px-3 py-1.5 bg-[#FAFAFA] border-b border-[#E4E4E7] font-mono text-[11.5px] text-[#71717A]">
+        <div className="px-3 py-1.5 bg-[#111113] border-b border-[#27272A] font-mono text-[11.5px] text-[#A1A1AA]">
           {hunk.header}
         </div>
         <div className="w-full overflow-x-auto">
@@ -613,32 +613,32 @@ export function TriageInboxPage({
                 {hunk.lines.map((line, lIdx) => {
                   const isAdd = line.type === 'add'
                   const isDel = line.type === 'del'
-                  const rowClass = isAdd ? 'diff-add' : isDel ? 'diff-del' : 'bg-white'
+                  const rowClass = isAdd ? 'diff-add' : isDel ? 'diff-del' : 'bg-[#09090B]'
                   const gutClass = isAdd
                     ? 'diff-add-gutter'
                     : isDel
                       ? 'diff-del-gutter'
-                      : 'text-[#A1A1AA] bg-[#FAFAFA]'
+                      : 'text-[#A1A1AA] bg-[#111113]'
                   const sign = isAdd ? '+' : isDel ? '-' : ' '
-                  const signColor = isAdd ? 'text-[#15803D]' : isDel ? 'text-[#DC2626]' : 'text-[#A1A1AA]'
+                  const signColor = isAdd ? 'text-[#4ADE80]' : isDel ? 'text-[#F87171]' : 'text-[#A1A1AA]'
                   const autoNote = !attachedNote && riskNote && (isAdd || isDel) ? riskNote : undefined
                   if (autoNote) attachedNote = true
                   const noteToShow = line.note ?? autoNote
                   return (
                     <React.Fragment key={lIdx}>
                       <tr className={rowClass}>
-                        <td className={`w-[44px] min-w-[44px] px-2 text-right select-none text-[11px] border-r border-[#E4E4E7] ${gutClass}`}>
+                        <td className={`w-[44px] min-w-[44px] px-2 text-right select-none text-[11px] border-r border-[#27272A] ${gutClass}`}>
                           {line.oldNum ?? ''}
                         </td>
-                        <td className={`w-[44px] min-w-[44px] px-2 text-right select-none text-[11px] border-r border-[#E4E4E7] ${gutClass}`}>
+                        <td className={`w-[44px] min-w-[44px] px-2 text-right select-none text-[11px] border-r border-[#27272A] ${gutClass}`}>
                           {line.newNum ?? ''}
                         </td>
                         <td className={`w-[22px] min-w-[22px] text-center select-none ${signColor}`}>{sign}</td>
-                        <td className="px-2 whitespace-pre text-[#18181B]">{renderHighlighted(line.text)}</td>
+                        <td className="px-2 whitespace-pre text-[#FAFAFA]">{renderHighlighted(line.text)}</td>
                       </tr>
                       {noteToShow && !dismissed.includes(noteToShow.id) && (
-                        <tr className="bg-white">
-                          <td colSpan={4} className="p-0 border-y border-[#E4E4E7]">
+                        <tr className="bg-[#09090B]">
+                          <td colSpan={4} className="p-0 border-y border-[#27272A]">
                             {renderInlineNote(noteToShow)}
                           </td>
                         </tr>
@@ -654,36 +654,36 @@ export function TriageInboxPage({
                 {splitPairs(hunk.lines).map((pair, pIdx) => {
                   const L = pair.left
                   const R = pair.right
-                  const lBg = L ? (L.type === 'del' ? 'diff-del' : 'bg-white') : 'bg-[#FAFAFA]'
-                  const rBg = R ? (R.type === 'add' ? 'diff-add' : 'bg-white') : 'bg-[#FAFAFA]'
-                  const lGut = L?.type === 'del' ? 'diff-del-gutter' : 'text-[#A1A1AA] bg-[#FAFAFA]'
-                  const rGut = R?.type === 'add' ? 'diff-add-gutter' : 'text-[#A1A1AA] bg-[#FAFAFA]'
+                  const lBg = L ? (L.type === 'del' ? 'diff-del' : 'bg-[#09090B]') : 'bg-[#111113]'
+                  const rBg = R ? (R.type === 'add' ? 'diff-add' : 'bg-[#09090B]') : 'bg-[#111113]'
+                  const lGut = L?.type === 'del' ? 'diff-del-gutter' : 'text-[#A1A1AA] bg-[#111113]'
+                  const rGut = R?.type === 'add' ? 'diff-add-gutter' : 'text-[#A1A1AA] bg-[#111113]'
                   const autoNote = !attachedNote && riskNote && (R?.type === 'add' || L?.type === 'del') ? riskNote : undefined
                   if (autoNote) attachedNote = true
                   const noteToShow = R?.note ?? autoNote
                   return (
                     <React.Fragment key={pIdx}>
                       <tr>
-                        <td className={`w-[40px] px-2 text-right select-none text-[11px] border-r border-[#E4E4E7] ${lGut}`}>
+                        <td className={`w-[40px] px-2 text-right select-none text-[11px] border-r border-[#27272A] ${lGut}`}>
                           {L?.oldNum ?? ''}
                         </td>
-                        <td className={`w-1/2 px-2 whitespace-pre overflow-hidden text-ellipsis border-r border-[#E4E4E7] ${lBg} text-[#18181B]`}>
+                        <td className={`w-1/2 px-2 whitespace-pre overflow-hidden text-ellipsis border-r border-[#27272A] ${lBg} text-[#FAFAFA]`}>
                           {L ? (
                             <>
-                              <span className={`mr-1 select-none ${L.type === 'del' ? 'text-[#DC2626]' : ''}`}>
+                              <span className={`mr-1 select-none ${L.type === 'del' ? 'text-[#F87171]' : ''}`}>
                                 {L.type === 'del' ? '-' : ' '}
                               </span>
                               {renderHighlighted(L.text)}
                             </>
                           ) : null}
                         </td>
-                        <td className={`w-[40px] px-2 text-right select-none text-[11px] border-r border-[#E4E4E7] ${rGut}`}>
+                        <td className={`w-[40px] px-2 text-right select-none text-[11px] border-r border-[#27272A] ${rGut}`}>
                           {R?.newNum ?? ''}
                         </td>
-                        <td className={`w-1/2 px-2 whitespace-pre overflow-hidden text-ellipsis ${rBg} text-[#18181B]`}>
+                        <td className={`w-1/2 px-2 whitespace-pre overflow-hidden text-ellipsis ${rBg} text-[#FAFAFA]`}>
                           {R ? (
                             <>
-                              <span className={`mr-1 select-none ${R.type === 'add' ? 'text-[#15803D]' : ''}`}>
+                              <span className={`mr-1 select-none ${R.type === 'add' ? 'text-[#4ADE80]' : ''}`}>
                                 {R.type === 'add' ? '+' : ' '}
                               </span>
                               {renderHighlighted(R.text)}
@@ -692,8 +692,8 @@ export function TriageInboxPage({
                         </td>
                       </tr>
                       {noteToShow && !dismissed.includes(noteToShow.id) && (
-                        <tr className="bg-white">
-                          <td colSpan={4} className="p-0 border-y border-[#E4E4E7]">
+                        <tr className="bg-[#09090B]">
+                          <td colSpan={4} className="p-0 border-y border-[#27272A]">
                             {renderInlineNote(noteToShow)}
                           </td>
                         </tr>
@@ -722,9 +722,9 @@ export function TriageInboxPage({
   const activeTotals = activeChangeset ? diffTotalsOf(activeChangeset) : { added: 0, removed: 0, files: 0 }
 
   return (
-    <div className="cs-triage h-screen overflow-hidden flex flex-col bg-white text-[#18181B] antialiased">
+    <div className="cs-triage h-screen overflow-hidden flex flex-col bg-[#09090B] text-[#FAFAFA] antialiased">
       {/* 1. Slim 44px Top Bar */}
-      <header className="h-[44px] shrink-0 flex items-center justify-between gap-4 px-3.5 bg-[#FAFAFA] border-b border-[#E4E4E7]">
+      <header className="h-[44px] shrink-0 flex items-center justify-between gap-4 px-3.5 bg-[#111113] border-b border-[#27272A]">
         {/* Left: Repo breadcrumb + Workspace View Switcher */}
         <div className="flex items-center gap-2 min-w-0 relative" ref={menuRef}>
           <button
@@ -732,10 +732,10 @@ export function TriageInboxPage({
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
             aria-label="Open workspace navigation"
-            className="flex items-center gap-1.5 min-w-0 px-1.5 py-1 rounded-[3px] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 min-w-0 px-1.5 py-1 rounded-[3px] hover:bg-[#18181B] transition-colors cursor-pointer"
           >
             <svg
-              className="w-4 h-4 text-[#52525B] shrink-0"
+              className="w-4 h-4 text-[#A1A1AA] shrink-0"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
@@ -747,19 +747,19 @@ export function TriageInboxPage({
               <path d="M2.5 3.5A1.5 1.5 0 0 1 4 2h8a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 12 14H4a1.5 1.5 0 0 1-1.5-1.5v-9Z" />
               <path d="M2.5 10.5h11M5.5 5.5h5M5.5 8h3" />
             </svg>
-            <span className="text-[13px] font-medium tracking-[-0.01em] text-[#18181B] truncate max-w-[180px] sm:max-w-[260px]">
+            <span className="text-[13px] font-medium tracking-[-0.01em] text-[#FAFAFA] truncate max-w-[180px] sm:max-w-[260px]">
               {activeChangeset?.repo || 'CodeSentra'}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#71717A] shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#A1A1AA] shrink-0" />
           </button>
           <span className="text-[#A1A1AA] text-[13px] hidden sm:inline">/</span>
-          <span className="font-mono text-[12px] text-[#52525B] bg-[#F4F4F5] border border-[#E4E4E7] px-1.5 py-0.5 rounded-[3px] hidden sm:inline truncate max-w-[120px]">
+          <span className="font-mono text-[12px] text-[#A1A1AA] bg-[#18181B] border border-[#27272A] px-1.5 py-0.5 rounded-[3px] hidden sm:inline truncate max-w-[120px]">
             {activeChangeset?.baseBranch || 'main'}
           </span>
 
           {menuOpen && (
-            <div className="absolute left-0 top-[calc(100%+6px)] w-[210px] bg-white border border-[#E4E4E7] rounded-[3px] shadow-sm py-1 z-50">
-              <div className="px-3 py-1.5 border-b border-[#E4E4E7] text-[11px] text-[#71717A] truncate">
+            <div className="absolute left-0 top-[calc(100%+6px)] w-[210px] bg-[#111113] border border-[#27272A] rounded-[3px] shadow-sm py-1 z-50">
+              <div className="px-3 py-1.5 border-b border-[#27272A] text-[11px] text-[#A1A1AA] truncate">
                 {user.name} · {user.email}
               </div>
               {NAV_ITEMS.map((item) => (
@@ -772,21 +772,21 @@ export function TriageInboxPage({
                   }}
                   className={`w-full text-left px-3 py-1.5 text-[12.5px] transition-colors cursor-pointer ${
                     item.id === 'triage'
-                      ? 'bg-[#F4F4F5] font-medium text-[#18181B]'
-                      : 'text-[#52525B] hover:bg-[#FAFAFA] hover:text-[#18181B]'
+                      ? 'bg-[#18181B] font-medium text-[#FAFAFA]'
+                      : 'text-[#A1A1AA] hover:bg-[#111113] hover:text-[#FAFAFA]'
                   }`}
                 >
                   {item.label}
                 </button>
               ))}
-              <div className="my-1 border-t border-[#E4E4E7]" />
+              <div className="my-1 border-t border-[#27272A]" />
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false)
                   onSignOut()
                 }}
-                className="w-full text-left px-3 py-1.5 text-[12.5px] text-[#DC2626] hover:bg-[#FEF2F2] flex items-center gap-2 cursor-pointer"
+                className="w-full text-left px-3 py-1.5 text-[12.5px] text-[#F87171] hover:bg-[#FEF2F2] flex items-center gap-2 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Sign out
@@ -813,12 +813,12 @@ export function TriageInboxPage({
                 onClick={() => setFilter(t.key)}
                 className={`h-full inline-flex items-center gap-1.5 text-[12.5px] font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'border-[#18181B] text-[#18181B]'
-                    : 'border-transparent text-[#71717A] hover:text-[#18181B]'
+                    ? 'border-[#FAFAFA] text-[#FAFAFA]'
+                    : 'border-transparent text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >
                 <span>{t.label}</span>
-                <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-[#52525B]' : 'text-[#A1A1AA]'}`}>
+                <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-[#A1A1AA]' : 'text-[#A1A1AA]'}`}>
                   {counts[t.key]}
                 </span>
               </button>
@@ -828,7 +828,7 @@ export function TriageInboxPage({
 
         {/* Right: Minimal search input */}
         <div className="relative flex items-center w-[160px] sm:w-[240px] shrink-0">
-          <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-2.5 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-[#A1A1AA] absolute left-2.5 pointer-events-none" />
           <input
             ref={searchRef}
             type="text"
@@ -837,32 +837,59 @@ export function TriageInboxPage({
             placeholder="Filter PRs, files, SHA..."
             aria-label="Filter pull requests, files, or SHA"
             autoComplete="off"
-            className="w-full h-[28px] pl-8 pr-7 text-[12px] bg-white border border-[#E4E4E7] rounded-[3px] text-[#18181B] placeholder:text-[#A1A1AA] focus:outline-none focus:border-[#18181B] transition-colors"
+            className="w-full h-[28px] pl-8 pr-7 text-[12px] bg-[#111113] border border-[#27272A] rounded-[3px] text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#FAFAFA] transition-colors"
           />
           {globalQuery ? (
             <button
               type="button"
               onClick={() => onGlobalQueryChange('')}
               aria-label="Clear filter"
-              className="absolute right-1.5 text-[#71717A] hover:text-[#18181B] cursor-pointer"
+              className="absolute right-1.5 text-[#A1A1AA] hover:text-[#FAFAFA] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <kbd className="font-mono text-[10px] text-[#71717A] border border-[#E4E4E7] bg-[#FAFAFA] px-1 rounded-[2px] absolute right-1.5 pointer-events-none">
+            <kbd className="font-mono text-[10px] text-[#A1A1AA] border border-[#27272A] bg-[#111113] px-1 rounded-[2px] absolute right-1.5 pointer-events-none">
               /
             </kbd>
           )}
         </div>
       </header>
 
+      {/* Visible Feature Navigation Bar */}
+      <nav aria-label="Workspace features" className="h-[36px] shrink-0 flex items-center gap-1 px-3.5 bg-[#0D0D10] border-b border-[#27272A] overflow-x-auto">
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onNavigate(item.id)}
+            className={`px-2.5 h-full shrink-0 inline-flex items-center text-[12px] font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+              item.id === 'triage'
+                ? 'border-[#FAFAFA] text-[#FAFAFA]'
+                : 'border-transparent text-[#A1A1AA] hover:text-[#FAFAFA]'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+        <div className="flex-1" />
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="px-2.5 h-full shrink-0 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#A1A1AA] hover:text-[#F87171] whitespace-nowrap cursor-pointer"
+        >
+          <LogOut className="w-3 h-3" />
+          Sign out
+        </button>
+      </nav>
+
       {/* 2. Main Split Workspace */}
       <main className="flex-1 flex min-h-0 overflow-hidden">
         {/* Left Pane: Triage Inbox */}
-        <aside className="w-[260px] md:w-[310px] lg:w-[360px] shrink-0 flex flex-col border-r border-[#E4E4E7] bg-white min-h-0">
-          <div className="flex-1 overflow-y-auto divide-y divide-[#E4E4E7]">
+        <aside className="w-[260px] md:w-[310px] lg:w-[360px] shrink-0 flex flex-col border-r border-[#27272A] bg-[#09090B] min-h-0">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#27272A]">
             {filtered.length === 0 ? (
-              <div className="p-6 text-[12.5px] text-[#71717A] space-y-3">
+              <div className="p-6 text-[12.5px] text-[#A1A1AA] space-y-3">
                 <p>
                   {changesets.length === 0
                     ? 'No repositories imported yet. Import a project to start reviewing changes.'
@@ -872,7 +899,7 @@ export function TriageInboxPage({
                   <button
                     type="button"
                     onClick={() => onNavigate('import-project')}
-                    className="h-[28px] px-2.5 text-[12px] font-medium text-[#18181B] bg-white border border-[#D4D4D8] rounded-[3px] hover:bg-[#F4F4F5] inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-[28px] px-2.5 text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] border border-[#3F3F46] rounded-[3px] hover:bg-[#18181B] inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <HardDriveUpload className="w-3.5 h-3.5" />
                     Import project
@@ -885,10 +912,10 @@ export function TriageInboxPage({
                 if (!items.length) return null
                 return (
                   <div key={g.key}>
-                    <div className="px-3.5 py-2 bg-[#FAFAFA] text-[10.5px] font-medium tracking-[0.06em] uppercase text-[#71717A] tabular-nums border-b border-[#E4E4E7]">
+                    <div className="px-3.5 py-2 bg-[#111113] text-[10.5px] font-medium tracking-[0.06em] uppercase text-[#A1A1AA] tabular-nums border-b border-[#27272A]">
                       {g.heading} · {items.length}
                     </div>
-                    <div className="divide-y divide-[#E4E4E7]">
+                    <div className="divide-y divide-[#27272A]">
                       {items.map((c) => {
                         const active = c.id === activeChangeset?.id
                         const st = effectiveStatus(c)
@@ -900,28 +927,28 @@ export function TriageInboxPage({
                             type="button"
                             onClick={() => onSelectChangeset(c.id)}
                             className={`w-full text-left px-3.5 py-2.5 flex flex-col gap-1 transition-colors relative cursor-pointer ${
-                              active ? 'bg-[#F4F4F5]' : 'bg-white hover:bg-[#FAFAFA]'
+                              active ? 'bg-[#18181B]' : 'bg-[#09090B] hover:bg-[#111113]'
                             }`}
                           >
-                            {active && <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#18181B]" />}
+                            {active && <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#FAFAFA]" />}
                             <div className="flex items-center gap-2 min-w-0">
                               <span
                                 className="w-[6px] h-[6px] rounded-full shrink-0"
                                 style={{ backgroundColor: meta.dot }}
                               />
-                              <span className="text-[13px] font-medium text-[#18181B] truncate">{c.title}</span>
+                              <span className="text-[13px] font-medium text-[#FAFAFA] truncate">{c.title}</span>
                             </div>
-                            <div className="pl-[14px] flex items-center justify-between gap-2 text-[11px] text-[#71717A] font-mono tabular-nums">
+                            <div className="pl-[14px] flex items-center justify-between gap-2 text-[11px] text-[#A1A1AA] font-mono tabular-nums">
                               <span className="truncate">
                                 {c.prNumber} · {c.branch} · {c.commitSha}
                               </span>
-                              <span className="shrink-0 font-sans text-[#71717A]">{c.timestamp}</span>
+                              <span className="shrink-0 font-sans text-[#A1A1AA]">{c.timestamp}</span>
                             </div>
                             <div className="pl-[14px] flex items-center gap-2.5 text-[11px] font-mono tabular-nums">
-                              <span className="text-[#15803D]">+{totals.added}</span>
-                              <span className="text-[#DC2626]">-{totals.removed}</span>
+                              <span className="text-[#4ADE80]">+{totals.added}</span>
+                              <span className="text-[#F87171]">-{totals.removed}</span>
                               <span className="text-[#A1A1AA]">·</span>
-                              <span className="font-sans text-[#71717A]">
+                              <span className="font-sans text-[#A1A1AA]">
                                 {totals.files} {totals.files === 1 ? 'file' : 'files'}
                               </span>
                             </div>
@@ -937,15 +964,15 @@ export function TriageInboxPage({
         </aside>
 
         {/* Right Pane: Diff & Triage Inspector */}
-        <section className="flex-1 flex flex-col min-w-0 bg-white overflow-hidden">
+        <section className="flex-1 flex flex-col min-w-0 bg-[#09090B] overflow-hidden">
           {!activeChangeset ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-3">
               <GitBranch className="w-6 h-6 text-[#A1A1AA]" />
-              <p className="text-[13px] text-[#52525B]">Select a repository or import a project to inspect diffs.</p>
+              <p className="text-[13px] text-[#A1A1AA]">Select a repository or import a project to inspect diffs.</p>
               <button
                 type="button"
                 onClick={() => onNavigate('import-project')}
-                className="h-[28px] px-3 text-[12px] font-medium text-[#18181B] bg-white border border-[#D4D4D8] rounded-[3px] hover:bg-[#F4F4F5] cursor-pointer"
+                className="h-[28px] px-3 text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] border border-[#3F3F46] rounded-[3px] hover:bg-[#18181B] cursor-pointer"
               >
                 Import repository
               </button>
@@ -953,14 +980,14 @@ export function TriageInboxPage({
           ) : (
             <>
               {/* Header */}
-              <div className="px-5 py-3.5 border-b border-[#E4E4E7] bg-white shrink-0">
+              <div className="px-5 py-3.5 border-b border-[#27272A] bg-[#09090B] shrink-0">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <h1 className="text-[15px] font-semibold tracking-[-0.015em] text-[#18181B]">
+                      <h1 className="text-[15px] font-semibold tracking-[-0.015em] text-[#FAFAFA]">
                         {activeChangeset.title}
                       </h1>
-                      <span className="font-mono text-[13px] text-[#71717A] tabular-nums">
+                      <span className="font-mono text-[13px] text-[#A1A1AA] tabular-nums">
                         {activeChangeset.prNumber}
                       </span>
                       <span
@@ -974,15 +1001,15 @@ export function TriageInboxPage({
                         {activeMeta.label}
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center gap-2 font-mono text-[11.5px] text-[#71717A] tabular-nums flex-wrap">
+                    <div className="mt-1 flex items-center gap-2 font-mono text-[11.5px] text-[#A1A1AA] tabular-nums flex-wrap">
                       <span>{activeChangeset.branch}</span>
                       <span className="text-[#A1A1AA]">→</span>
                       <span>{activeChangeset.baseBranch}</span>
                       <span className="text-[#D4D4D8]">·</span>
                       <span>{activeChangeset.commitSha}</span>
                       <span className="text-[#D4D4D8]">·</span>
-                      <span className="text-[#15803D]">+{activeTotals.added}</span>
-                      <span className="text-[#DC2626]">-{activeTotals.removed}</span>
+                      <span className="text-[#4ADE80]">+{activeTotals.added}</span>
+                      <span className="text-[#F87171]">-{activeTotals.removed}</span>
                     </div>
                   </div>
 
@@ -991,14 +1018,14 @@ export function TriageInboxPage({
                     <button
                       type="button"
                       onClick={() => setViewMode((v) => (v === 'unified' ? 'split' : 'unified'))}
-                      className="h-[28px] px-2.5 text-[12px] font-medium text-[#18181B] bg-white border border-[#D4D4D8] rounded-[3px] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+                      className="h-[28px] px-2.5 text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] border border-[#3F3F46] rounded-[3px] hover:bg-[#18181B] transition-colors cursor-pointer"
                     >
                       {viewMode === 'unified' ? 'Split view' : 'Unified view'}
                     </button>
                     <button
                       type="button"
                       onClick={() => copyPrNote(activeChangeset)}
-                      className="h-[28px] px-2.5 text-[12px] font-medium text-[#18181B] bg-white border border-[#D4D4D8] rounded-[3px] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+                      className="h-[28px] px-2.5 text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] border border-[#3F3F46] rounded-[3px] hover:bg-[#18181B] transition-colors cursor-pointer"
                     >
                       Copy PR note
                     </button>
@@ -1016,7 +1043,7 @@ export function TriageInboxPage({
                           setStatusOverride(activeChangeset.id, 'clean')
                           showToast(`${activeChangeset.prNumber} moved to Passed`)
                         }}
-                        className="h-[28px] px-2.5 text-[12px] font-medium text-[#18181B] bg-white border border-[#D4D4D8] rounded-[3px] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
+                        className="h-[28px] px-2.5 text-[12px] font-medium text-[#FAFAFA] bg-[#18181B] border border-[#3F3F46] rounded-[3px] hover:bg-[#18181B] transition-colors cursor-pointer"
                       >
                         Mark false positive
                       </button>
@@ -1029,7 +1056,7 @@ export function TriageInboxPage({
                             showToast(`Restored ${activeChangeset.prNumber} status`)
                           }
                         }}
-                        className="h-[28px] px-2.5 text-[12px] font-medium text-[#71717A] bg-white border border-[#E4E4E7] rounded-[3px] hover:bg-[#F4F4F5] hover:text-[#18181B] transition-colors cursor-pointer"
+                        className="h-[28px] px-2.5 text-[12px] font-medium text-[#A1A1AA] bg-[#111113] border border-[#27272A] rounded-[3px] hover:bg-[#18181B] hover:text-[#FAFAFA] transition-colors cursor-pointer"
                       >
                         {activeOriginal !== 'clean' ? 'Restore flag' : 'Passed'}
                       </button>
@@ -1038,7 +1065,7 @@ export function TriageInboxPage({
                       type="button"
                       onClick={() => onNavigate('settings')}
                       aria-label="Open settings"
-                      className="h-[28px] w-[28px] inline-flex items-center justify-center text-[#71717A] bg-white border border-[#E4E4E7] rounded-[3px] hover:bg-[#F4F4F5] hover:text-[#18181B] transition-colors cursor-pointer"
+                      className="h-[28px] w-[28px] inline-flex items-center justify-center text-[#A1A1AA] bg-[#111113] border border-[#27272A] rounded-[3px] hover:bg-[#18181B] hover:text-[#FAFAFA] transition-colors cursor-pointer"
                     >
                       <Settings className="w-3.5 h-3.5" />
                     </button>
@@ -1047,7 +1074,7 @@ export function TriageInboxPage({
               </div>
 
               {/* Concise 1-line Engineering Summary Bar */}
-              <div className="px-5 py-2 bg-[#FAFAFA] border-b border-[#E4E4E7] text-[12.5px] text-[#52525B] shrink-0 flex items-center gap-2">
+              <div className="px-5 py-2 bg-[#111113] border-b border-[#27272A] text-[12.5px] text-[#A1A1AA] shrink-0 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: activeMeta.dot }} />
                 <span className="truncate">{activeChangeset.aiSummary}</span>
               </div>
@@ -1055,35 +1082,35 @@ export function TriageInboxPage({
               {/* Inner 2-pane Split */}
               <div className="flex-1 flex min-h-0 overflow-hidden">
                 {/* Changed Files Rail */}
-                <div className="w-[180px] xl:w-[220px] shrink-0 border-r border-[#E4E4E7] bg-[#FAFAFA] overflow-y-auto">
-                  <div className="px-3 py-2 text-[10.5px] font-medium tracking-[0.06em] uppercase text-[#71717A] border-b border-[#E4E4E7] tabular-nums">
+                <div className="w-[180px] xl:w-[220px] shrink-0 border-r border-[#27272A] bg-[#111113] overflow-y-auto">
+                  <div className="px-3 py-2 text-[10.5px] font-medium tracking-[0.06em] uppercase text-[#A1A1AA] border-b border-[#27272A] tabular-nums">
                     Changed files · {activeChangeset.diffFiles.length}
                   </div>
-                  <div className="divide-y divide-[#E4E4E7]">
+                  <div className="divide-y divide-[#27272A]">
                     {activeChangeset.diffFiles.length === 0 ? (
-                      <div className="p-3 text-[12px] text-[#71717A]">No changed files recorded.</div>
+                      <div className="p-3 text-[12px] text-[#A1A1AA]">No changed files recorded.</div>
                     ) : (
                       activeChangeset.diffFiles.map((f, idx) => {
                         const isSelected = idx === selectedFileIdx
                         const shortName = f.path.split('/').pop() || f.path
                         const dir = f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/') + 1) : ''
-                        const dotColor = activeStatus === 'flagged' ? '#DC2626' : '#B45309'
+                        const dotColor = activeStatus === 'flagged' ? '#F87171' : '#FBBF24'
                         return (
                           <button
                             key={f.id}
                             type="button"
                             onClick={() => setSelectedFileIdx(idx)}
                             className={`w-full text-left px-3 py-2 flex flex-col gap-0.5 transition-colors relative cursor-pointer ${
-                              isSelected ? 'bg-white' : 'hover:bg-[#F4F4F5]'
+                              isSelected ? 'bg-[#09090B]' : 'hover:bg-[#18181B]'
                             }`}
                           >
-                            {isSelected && <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#18181B]" />}
+                            {isSelected && <span className="absolute left-0 top-0 bottom-0 w-[2px] bg-[#FAFAFA]" />}
                             <div className="flex items-center justify-between gap-2 min-w-0">
                               <span className="flex items-center gap-1.5 min-w-0">
-                                <span className="font-mono text-[10px] font-medium text-[#71717A] border border-[#E4E4E7] bg-white px-1 rounded-[2px] shrink-0">
+                                <span className="font-mono text-[10px] font-medium text-[#A1A1AA] border border-[#27272A] bg-[#09090B] px-1 rounded-[2px] shrink-0">
                                   {changeLetter(f.status)}
                                 </span>
-                                <span className="font-mono text-[11.5px] text-[#18181B] truncate">{shortName}</span>
+                                <span className="font-mono text-[11.5px] text-[#FAFAFA] truncate">{shortName}</span>
                               </span>
                               {activeStatus !== 'clean' && (
                                 <span
@@ -1095,8 +1122,8 @@ export function TriageInboxPage({
                             <div className="pl-[22px] flex items-center justify-between gap-1 font-mono text-[10.5px] text-[#A1A1AA] tabular-nums">
                               <span className="truncate">{dir}</span>
                               <span className="shrink-0">
-                                <span className="text-[#15803D]">+{f.additions}</span>{' '}
-                                <span className="text-[#DC2626]">-{f.deletions}</span>
+                                <span className="text-[#4ADE80]">+{f.additions}</span>{' '}
+                                <span className="text-[#F87171]">-{f.deletions}</span>
                               </span>
                             </div>
                           </button>
@@ -1107,20 +1134,20 @@ export function TriageInboxPage({
                 </div>
 
                 {/* Code Diff Viewer */}
-                <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-white">
+                <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#09090B]">
                   {activeFile ? (
                     <>
-                      <div className="px-3.5 py-2 border-b border-[#E4E4E7] bg-white flex items-center justify-between font-mono text-[12px] shrink-0">
-                        <span className="text-[#18181B] font-medium truncate">{activeFile.path}</span>
+                      <div className="px-3.5 py-2 border-b border-[#27272A] bg-[#09090B] flex items-center justify-between font-mono text-[12px] shrink-0">
+                        <span className="text-[#FAFAFA] font-medium truncate">{activeFile.path}</span>
                         <span className="text-[11px] tabular-nums shrink-0 flex items-center gap-2">
-                          <span className="text-[#15803D]">+{activeFile.additions}</span>
-                          <span className="text-[#DC2626]">-{activeFile.deletions}</span>
+                          <span className="text-[#4ADE80]">+{activeFile.additions}</span>
+                          <span className="text-[#F87171]">-{activeFile.deletions}</span>
                         </span>
                       </div>
                       <div className="flex-1 overflow-auto">{renderFileHunks(activeChangeset, activeFile)}</div>
                     </>
                   ) : (
-                    <div className="flex-1 flex items-center justify-center p-6 text-[13px] text-[#71717A]">
+                    <div className="flex-1 flex items-center justify-center p-6 text-[13px] text-[#A1A1AA]">
                       No changed files to display for this comparison.
                     </div>
                   )}
@@ -1132,7 +1159,7 @@ export function TriageInboxPage({
       </main>
 
       {/* 3. Tiny 28px Status Footer */}
-      <footer className="h-[28px] shrink-0 flex items-center justify-between px-3.5 bg-[#FAFAFA] border-t border-[#E4E4E7] font-mono text-[11px] text-[#71717A] tabular-nums">
+      <footer className="h-[28px] shrink-0 flex items-center justify-between px-3.5 bg-[#111113] border-t border-[#27272A] font-mono text-[11px] text-[#A1A1AA] tabular-nums">
         <div className="truncate">
           <span>j/k navigate</span>
           <span className="mx-2 text-[#D4D4D8]">·</span>
@@ -1145,7 +1172,7 @@ export function TriageInboxPage({
             className="inline-block w-1.5 h-1.5 rounded-full"
             style={{
               backgroundColor:
-                healthState.ok === null ? '#A1A1AA' : healthState.ok ? '#15803D' : '#DC2626',
+                healthState.ok === null ? '#A1A1AA' : healthState.ok ? '#4ADE80' : '#F87171',
             }}
           />
           <span>
@@ -1160,7 +1187,7 @@ export function TriageInboxPage({
 
       {/* Flat Monochrome Toast */}
       <div
-        className={`fixed bottom-10 right-5 px-3 py-1.5 bg-[#18181B] text-white font-mono text-[11px] rounded-[3px] border border-[#18181B] transition-all duration-150 z-50 ${
+        className={`fixed bottom-10 right-5 px-3 py-1.5 bg-[#FAFAFA] text-[#09090B] font-mono text-[11px] rounded-[3px] border border-[#FAFAFA] transition-all duration-150 z-50 ${
           toast ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 pointer-events-none'
         }`}
         role="status"
