@@ -193,29 +193,29 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           <div className="absolute inset-0 z-0">
             <CinematicHero
               videoSrc="/hero-cinematic-4k.mp4"
-              className="brightness-[1.16] contrast-[1.07] saturate-[1.14]"
+              className="brightness-[1.06] contrast-[1.06] saturate-[1.1]"
             />
           </div>
 
-          {/* Compact bottom-left editorial panel — keeps the AI core, beams & graph completely clear */}
+          {/* Compact bottom-left warm cream panel — razor-sharp text, keeps 4K video wide open */}
           <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-xl bg-black/52 backdrop-blur-md border border-white/15 p-6 sm:p-8">
-                <div className="inline-flex items-center gap-2 text-[12px] font-mono text-white/80 mb-3">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff5e1f]" />
+              <div className="max-w-lg bg-[var(--cs-surface)]/95 border border-[var(--cs-border)] p-6 sm:p-7">
+                <div className="inline-flex items-center gap-2 text-[12px] font-mono text-[var(--cs-ink-muted)] mb-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-accent)]" />
                   CodeSentra AI · Change impact & regression selection
                 </div>
-                <h1 className="text-[32px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.08] text-white">
+                <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.1] text-[var(--cs-ink)]">
                   Understand every code change.
                 </h1>
-                <p className="mt-3 text-[15px] leading-[1.55] text-white/80">
+                <p className="mt-2.5 text-[15px] leading-[1.55] text-[var(--cs-ink-secondary)]">
                   Compare revisions, trace module dependencies, and select targeted regression tests from one workspace.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => onAuth('sign-up')}
-                    className="inline-flex h-[40px] items-center gap-2 rounded-full bg-white hover:bg-[#f3f1ef] px-5 text-[14px] font-medium text-[#262626] transition-colors cursor-pointer"
+                    className="inline-flex h-[40px] items-center gap-2 rounded-full bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-5 text-[14px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
                   >
                     Open workspace
                     <ArrowRight className="h-4 w-4" />
@@ -224,7 +224,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={onExploreDemo}
-                      className="inline-flex h-[40px] items-center gap-2 rounded-full border border-white/30 bg-white/10 hover:bg-white/20 px-5 text-[14px] font-medium text-white backdrop-blur-xs transition-colors cursor-pointer"
+                      className="inline-flex h-[40px] items-center gap-2 rounded-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] px-5 text-[14px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
                     >
                       Explore demo
                     </button>
@@ -235,7 +235,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('capabilities')}
-                className="self-start sm:self-end inline-flex h-[40px] items-center gap-2 rounded-full border border-white/25 bg-black/45 hover:bg-black/65 px-4 text-[13px] font-medium text-white backdrop-blur-md transition-colors cursor-pointer"
+                className="self-start sm:self-end inline-flex h-[40px] items-center gap-2 rounded-full border border-[var(--cs-border)] bg-[var(--cs-surface)]/95 hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] px-4 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
               >
                 <span>Capabilities</span>
                 <ArrowDown className="h-3.5 w-3.5" />
