@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import type { ChangesetAnalysis, PageId } from '../../types/analysis'
 import type { UserSession } from '../../types/auth'
+import { ThemeToggle, useWorkspaceTheme } from '../ui/ThemeToggle'
 import '../pages/workspace.css'
 
 interface AppShellProps {
@@ -54,6 +55,7 @@ export function AppShell({
   globalQuery, onGlobalQueryChange, children,
 }: AppShellProps) {
   const [menu, setMenu] = useState<'views' | 'account' | null>(null)
+  const [theme, toggleTheme] = useWorkspaceTheme()
   const search = useRef<HTMLInputElement>(null)
   const header = useRef<HTMLElement>(null)
   const coords = repositoryCoordinates(selectedChangeset.repositoryUrl)
@@ -78,7 +80,7 @@ export function AppShell({
   const navigate = (page: PageId) => { setMenu(null); onNavigate(page) }
 
   return (
-    <div className="workspace cs-workspace">
+    <div className="workspace cs-workspace" data-cs-theme={theme}>
       <header ref={header} className="cs-header">
         <div className="cs-header-main">
           <button aria-label="Browse projects" className="cs-button cs-menu-icon" onClick={()=>navigate('projects')}><Menu size={16}/></button>
@@ -94,6 +96,7 @@ export function AppShell({
               placeholder="Find files or tests" aria-label="Filter files and tests" />
             {globalQuery ? <button aria-label="Clear search" onClick={() => onGlobalQueryChange('')}><X size={14}/></button> : <kbd>/</kbd>}
           </label>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <button className="cs-button cs-import" aria-label="Import project" onClick={() => navigate('import-project')}><HardDriveUpload size={16} aria-hidden/><span>Import project</span></button>
           <div className="cs-menu-anchor">
             <button className="cs-account" aria-label={`Account menu for ${user.name}`} aria-expanded={menu === 'account'}

@@ -37,5 +37,9 @@ logs/
 /.plugins/
 /.opencode-skills/
 .vercel
+.wrangler/
 .DS_Store
 Thumbs.db
+
+# Large third-party raw ML benchmark clones (kept locally, excluded from GitHub)
+EDISem3/ml/data/external/

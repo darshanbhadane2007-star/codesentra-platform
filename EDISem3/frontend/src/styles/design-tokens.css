@@ -1,0 +1,227 @@
+/* ==========================================================================
+   CodeSentra Workspace Design Tokens (derived from DESIGN.md)
+   Reference: Cloudflare "Build for the agent era" — restrained orange accent
+   (#ff5e1f at reduced alpha), alternating neutral surfaces, 1px hairline
+   dividers, square 0px cards, pill utility controls, flat 12px search input,
+   event-driven motion only.
+
+   Scoped strictly to post-login surfaces (.cs-triage, .workspace) so the
+   dark cinematic Landing (/) and Login (/login) pages stay untouched.
+   Default theme is Obsidian Dark; [data-cs-theme="light"] renders the warm
+   off-white canvas rgb(249, 247, 246) + pure white cards from DESIGN.md.
+   ========================================================================== */
+
+.cs-triage,
+.workspace {
+  /* Typography — Inter fallback for proprietary STK Bureau Sans */
+  --cs-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --cs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Shared restrained orange accent (DESIGN.md — alpha tints & 2px underlines only) */
+  --cs-accent: #ff5e1f;
+  --cs-accent-tint: #ff5e1f33;
+  --cs-accent-border: #ff5e1f80;
+
+  /* Shared shape & layout tokens (DESIGN.md) */
+  --cs-radius-card: 0px;
+  --cs-radius-sm: 4px;
+  --cs-radius-md: 6px;
+  --cs-radius-search: 12px;
+  --cs-radius-pill: 9999px;
+
+  /* Default: Dark Workspace Palette (zero glare) */
+  --cs-canvas: #0c0c0d;
+  --cs-surface: #131315;
+  --cs-surface-subtle: #0f0f11;
+  --cs-hover: #1b1b1e;
+  --cs-active: #1f1d1c;
+  --cs-ink: #f5f5f5;
+  --cs-ink-secondary: #d4d4d8;
+  --cs-ink-muted: #a1a1aa;
+  --cs-border: #262629;
+  --cs-border-subtle: #1e1e21;
+  --cs-border-strong: #3a3a40;
+  --cs-search-bg: #161619;
+
+  /* Semantic Status Colors */
+  --cs-danger: #f87171;
+  --cs-danger-dot: #ef4444;
+  --cs-danger-bg: rgba(239, 68, 68, 0.12);
+  --cs-danger-border: rgba(239, 68, 68, 0.3);
+  --cs-warn: #fbbf24;
+  --cs-warn-dot: #f59e0b;
+  --cs-warn-bg: rgba(245, 158, 11, 0.12);
+  --cs-warn-border: rgba(245, 158, 11, 0.3);
+  --cs-ok: #4ade80;
+  --cs-ok-dot: #22c55e;
+  --cs-ok-bg: rgba(34, 197, 94, 0.12);
+  --cs-ok-border: rgba(34, 197, 94, 0.3);
+
+  /* Code Syntax & Diff Tokens (Dark) */
+  --cs-tok-kw: #fb923c;
+  --cs-tok-str: #4ade80;
+  --cs-tok-cmt: #71717a;
+  --cs-tok-num: #fbbf24;
+  --cs-diff-add-bg: rgba(34, 197, 94, 0.1);
+  --cs-diff-del-bg: rgba(239, 68, 68, 0.1);
+  --cs-diff-add-gutter: rgba(34, 197, 94, 0.18);
+  --cs-diff-del-gutter: rgba(239, 68, 68, 0.18);
+
+  /* Primary Invert Button */
+  --cs-btn-primary-bg: #f5f5f5;
+  --cs-btn-primary-fg: #0c0c0d;
+  --cs-btn-primary-hover: #ffffff;
+
+  /* Map legacy aliases for sub-pages */
+  --bg-canvas: var(--cs-canvas);
+  --bg-panel: var(--cs-surface);
+  --bg-hover: var(--cs-hover);
+  --border-hairline: var(--cs-border);
+  --border-strong: var(--cs-border-strong);
+  --text-primary: var(--cs-ink);
+  --text-secondary: var(--cs-ink-secondary);
+  --text-muted: var(--cs-ink-muted);
+  --sig-red: var(--cs-danger);
+  --sig-red-bg: var(--cs-danger-bg);
+  --sig-amber: var(--cs-warn);
+  --sig-amber-bg: var(--cs-warn-bg);
+  --sig-green: var(--cs-ok);
+  --sig-green-bg: var(--cs-ok-bg);
+
+  color-scheme: dark;
+  font-family: var(--cs-font-sans);
+  background-color: var(--cs-canvas);
+  color: var(--cs-ink);
+}
+
+/* Light Theme — exact DESIGN.md warm off-white + pure white alternating surfaces */
+.cs-triage[data-cs-theme='light'],
+.workspace[data-cs-theme='light'] {
+  --cs-canvas: rgb(249, 247, 246);
+  --cs-surface: #ffffff;
+  --cs-surface-subtle: oklch(97% 0 0);
+  --cs-hover: #f3f1ef;
+  --cs-active: #fff4ef;
+  --cs-ink: rgb(38, 38, 38);
+  --cs-ink-secondary: rgba(38, 38, 38, 0.85);
+  --cs-ink-muted: #262626b3;
+  --cs-border: #e6e4e2;
+  --cs-border-subtle: #f0f0f0;
+  --cs-border-strong: #cfccc8;
+  --cs-search-bg: #ffffff;
+
+  --cs-danger: #b91c1c;
+  --cs-danger-dot: #dc2626;
+  --cs-danger-bg: rgba(220, 38, 38, 0.08);
+  --cs-danger-border: rgba(220, 38, 38, 0.28);
+  --cs-warn: #92400e;
+  --cs-warn-dot: #d97706;
+  --cs-warn-bg: rgba(217, 119, 6, 0.1);
+  --cs-warn-border: rgba(217, 119, 6, 0.28);
+  --cs-ok: #15803d;
+  --cs-ok-dot: #16a34a;
+  --cs-ok-bg: rgba(22, 163, 74, 0.09);
+  --cs-ok-border: rgba(22, 163, 74, 0.28);
+
+  --cs-tok-kw: #c2410c;
+  --cs-tok-str: #15803d;
+  --cs-tok-cmt: #737373;
+  --cs-tok-num: #b45309;
+  --cs-diff-add-bg: rgba(22, 163, 74, 0.09);
+  --cs-diff-del-bg: rgba(220, 38, 38, 0.08);
+  --cs-diff-add-gutter: rgba(22, 163, 74, 0.16);
+  --cs-diff-del-gutter: rgba(220, 38, 38, 0.15);
+
+  --cs-btn-primary-bg: rgb(38, 38, 38);
+  --cs-btn-primary-fg: #ffffff;
+  --cs-btn-primary-hover: #171717;
+
+  color-scheme: light;
+}
+
+/* Visible 2px focus ring using DESIGN.md accent border token */
+.cs-triage :is(button, a, select, input, textarea):focus-visible,
+.workspace :is(button, a, select, input, textarea):focus-visible {
+  outline: 2px solid var(--cs-accent-border);
+  outline-offset: 2px;
+}
+
+/* Reduced motion compliance (DESIGN.md) */
+@media (prefers-reduced-motion: reduce) {
+  .cs-triage *,
+  .workspace * {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Theme toggle pill (DESIGN.md header utility pill recipe) */
+.cs-theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--cs-radius-pill);
+  border: 1px solid var(--cs-border);
+  background: var(--cs-surface-subtle);
+  color: var(--cs-ink);
+  font-family: var(--cs-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.cs-theme-pill:hover {
+  border-color: var(--cs-accent-border);
+  background: var(--cs-hover);
+}
+
+/* Syntax & Diff utility mappings */
+.cs-triage .tok-kw { color: var(--cs-tok-kw); }
+.cs-triage .tok-str { color: var(--cs-tok-str); }
+.cs-triage .tok-cmt { color: var(--cs-tok-cmt); font-style: italic; }
+.cs-triage .tok-num { color: var(--cs-tok-num); }
+.cs-triage .tok-fn { color: var(--cs-ink); font-weight: 500; }
+
+.cs-triage .diff-add { background-color: var(--cs-diff-add-bg); }
+.cs-triage .diff-del { background-color: var(--cs-diff-del-bg); }
+.cs-triage .diff-add-gutter { background-color: var(--cs-diff-add-gutter); color: var(--cs-ok); }
+.cs-triage .diff-del-gutter { background-color: var(--cs-diff-del-gutter); color: var(--cs-danger); }
+
+.cs-triage .font-mono,
+.workspace .font-mono {
+  font-family: var(--cs-font-mono);
+}
+
+.cs-triage .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-triage ::-webkit-scrollbar,
+.workspace ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.cs-triage ::-webkit-scrollbar-track,
+.workspace ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cs-triage ::-webkit-scrollbar-thumb,
+.workspace ::-webkit-scrollbar-thumb {
+  background: var(--cs-border-strong);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
+}
+
+.cs-triage ::-webkit-scrollbar-thumb:hover,
+.workspace ::-webkit-scrollbar-thumb:hover {
+  background: var(--cs-ink-muted);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}

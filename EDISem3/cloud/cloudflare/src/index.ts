@@ -1,8 +1,9 @@
-export interface Env {
-  ASSETS: {
-    fetch(request: Request): Promise<Response>;
-  };
-  API_ORIGIN: string;
+interface HealthProbeSnapshot {
+  ok: boolean;
+  status: number | null;
+  latencyMs: number;
+  checkedAt: string;
+  error?: string;
 }
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -10,9 +11,33 @@ const SECURITY_HEADERS: Record<string, string> = {
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Content-Security-Policy":
     "script-src 'self' https://accounts.google.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
 };
+
+const HEALTH_CACHE_KEY = "health:latest";
+const RATE_LIMIT_WINDOW_SEC = 60;
+const RATE_LIMIT_MAX_REQUESTS = 30;
+const THROTTLED_PREFIXES = [
+  "/api/auth/login",
+  "/api/auth/signup",
+  "/api/auth/register",
+  "/api/auth/google",
+  "/api/auth/github/device",
+];
+
+function jsonResponse(body: unknown, status: number, requestId: string, extra?: Record<string, string>): Response {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    "Cache-Control": "private, no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+    "X-Request-ID": requestId,
+    "X-Content-Type-Options": "nosniff",
+    ...extra,
+  });
+  return new Response(JSON.stringify(body), { status, headers });
+}
 
 function withSecurityHeaders(response: Response, requestId: string): Response {
   const headers = new Headers(response.headers);
@@ -27,12 +52,137 @@ function withSecurityHeaders(response: Response, requestId: string): Response {
   });
 }
 
+function isThrottledPath(pathname: string, method: string): boolean {
+  if (method !== "POST") return false;
+  return THROTTLED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+/**
+ * Best-effort edge throttling using Workers KV (eventually consistent).
+ * Complements backend rate limiting; never relied on as the sole security boundary.
+ */
+async function checkAuthThrottle(
+  kv: KVNamespace,
+  request: Request,
+  pathname: string,
+): Promise<{ allowed: boolean; retryAfter: number }> {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const bucket = Math.floor(Date.now() / (RATE_LIMIT_WINDOW_SEC * 1000));
+  const key = `rl:${ip}:${bucket}:${pathname.slice(0, 48)}`;
+
+  try {
+    const raw = await kv.get(key);
+    const count = raw ? Number.parseInt(raw, 10) || 0 : 0;
+    if (count >= RATE_LIMIT_MAX_REQUESTS) {
+      return { allowed: false, retryAfter: RATE_LIMIT_WINDOW_SEC };
+    }
+    await kv.put(key, String(count + 1), { expirationTtl: RATE_LIMIT_WINDOW_SEC * 2 });
+    return { allowed: true, retryAfter: 0 };
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        event: "kv_throttle_error",
+        error: err instanceof Error ? err.message : "kv_error",
+      }),
+    );
+    return { allowed: true, retryAfter: 0 };
+  }
+}
+
+async function probeOriginHealth(env: Env): Promise<HealthProbeSnapshot> {
+  const started = Date.now();
+  const checkedAt = new Date().toISOString();
+  try {
+    const res = await fetch(new URL("/api/health", env.API_ORIGIN).toString(), {
+      method: "GET",
+      signal: AbortSignal.timeout(5000),
+      headers: { "User-Agent": "codesentra-edge-probe/1.0" },
+    });
+    const snapshot: HealthProbeSnapshot = {
+      ok: res.ok,
+      status: res.status,
+      latencyMs: Date.now() - started,
+      checkedAt,
+    };
+    await env.CODESENTRA_EDGE_KV.put(HEALTH_CACHE_KEY, JSON.stringify(snapshot), {
+      expirationTtl: 3600,
+    });
+    return snapshot;
+  } catch (err) {
+    const snapshot: HealthProbeSnapshot = {
+      ok: false,
+      status: null,
+      latencyMs: Date.now() - started,
+      checkedAt,
+      error: err instanceof Error ? err.message : "probe_failed",
+    };
+    try {
+      await env.CODESENTRA_EDGE_KV.put(HEALTH_CACHE_KEY, JSON.stringify(snapshot), {
+        expirationTtl: 3600,
+      });
+    } catch {
+      // ignore KV write failure during outage logging
+    }
+    return snapshot;
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const requestId = request.headers.get("X-Request-ID") || crypto.randomUUID();
     const incomingUrl = new URL(request.url);
 
+    if (incomingUrl.pathname === "/api/edge/info" && request.method === "GET") {
+      let lastProbe: HealthProbeSnapshot | null = null;
+      try {
+        lastProbe = await env.CODESENTRA_EDGE_KV.get<HealthProbeSnapshot>(HEALTH_CACHE_KEY, "json");
+      } catch (err) {
+        console.error(
+          JSON.stringify({
+            event: "edge_info_kv_read_failed",
+            requestId,
+            error: err instanceof Error ? err.message : "kv_error",
+          }),
+        );
+      }
+      const cf = request.cf as { colo?: string; country?: string } | undefined;
+      return jsonResponse(
+        {
+          service: "codesentra-edge",
+          placement: "smart",
+          colo: cf?.colo ?? null,
+          country: cf?.country ?? null,
+          kvBound: true,
+          cronSchedule: "*/15 * * * *",
+          apiOriginHost: new URL(env.API_ORIGIN).host,
+          lastProbe,
+          requestId,
+        },
+        200,
+        requestId,
+      );
+    }
+
     if (incomingUrl.pathname.startsWith("/api/")) {
+      if (isThrottledPath(incomingUrl.pathname, request.method)) {
+        const throttle = await checkAuthThrottle(env.CODESENTRA_EDGE_KV, request, incomingUrl.pathname);
+        if (!throttle.allowed) {
+          console.log(
+            JSON.stringify({
+              event: "edge_auth_rate_limited",
+              requestId,
+              path: incomingUrl.pathname,
+            }),
+          );
+          return jsonResponse(
+            { detail: "Too many authentication requests. Please retry shortly.", requestId },
+            429,
+            requestId,
+            { "Retry-After": String(throttle.retryAfter) },
+          );
+        }
+      }
+
       const targetUrl = new URL(incomingUrl.pathname + incomingUrl.search, env.API_ORIGIN);
       const upstreamHeaders = new Headers(request.headers);
       upstreamHeaders.set("X-Request-ID", requestId);
@@ -59,23 +209,16 @@ export default {
       } catch (err) {
         console.error(
           JSON.stringify({
-            level: "error",
             event: "api_proxy_failed",
             requestId,
             path: incomingUrl.pathname,
             error: err instanceof Error ? err.message : "upstream_error",
           }),
         );
-        return new Response(
-          JSON.stringify({ detail: "Upstream API unavailable. Please retry.", requestId }),
-          {
-            status: 502,
-            headers: {
-              "Content-Type": "application/json",
-              "Cache-Control": "private, no-store",
-              "X-Request-ID": requestId,
-            },
-          },
+        return jsonResponse(
+          { detail: "Upstream API unavailable. Please retry.", requestId },
+          502,
+          requestId,
         );
       }
     }
@@ -83,4 +226,21 @@ export default {
     const assetResponse = await env.ASSETS.fetch(request);
     return withSecurityHeaders(assetResponse, requestId);
   },
-};
+
+  async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      probeOriginHealth(env).then((snapshot) => {
+        console.log(
+          JSON.stringify({
+            event: "scheduled_health_probe",
+            cron: controller.cron,
+            ok: snapshot.ok,
+            status: snapshot.status,
+            latencyMs: snapshot.latencyMs,
+            error: snapshot.error ?? null,
+          }),
+        );
+      }),
+    );
+  },
+} satisfies ExportedHandler<Env>;

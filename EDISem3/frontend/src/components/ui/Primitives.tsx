@@ -7,18 +7,19 @@ export function Chip({
   className = '',
 }: {
   children: React.ReactNode
-  variant?: 'sage' | 'neutral' | 'error' | 'success'
+  variant?: 'sage' | 'neutral' | 'error' | 'success' | 'accent'
   className?: string
 }) {
   const styles = {
-    sage: 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]',
-    neutral: 'bg-[#18181B] text-[#A1A1AA] border border-[#27272A]',
-    error: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border border-[rgba(239,68,68,0.28)]',
-    success: 'bg-[rgba(34,197,94,0.12)] text-[#4ADE80] border border-[rgba(34,197,94,0.28)]',
+    sage: 'bg-[var(--cs-surface-subtle)] text-[var(--cs-ink)] border border-[var(--cs-border)]',
+    neutral: 'bg-[var(--cs-surface-subtle)] text-[var(--cs-ink-muted)] border border-[var(--cs-border)]',
+    accent: 'bg-[var(--cs-accent-tint)] text-[var(--cs-ink)] border border-[var(--cs-accent-border)]',
+    error: 'bg-[var(--cs-danger-bg)] text-[var(--cs-danger)] border border-[var(--cs-danger-border)]',
+    success: 'bg-[var(--cs-ok-bg)] text-[var(--cs-ok)] border border-[var(--cs-ok-border)]',
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[6px] px-2 py-0.5 text-[12px] font-medium leading-4 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium leading-4 ${styles[variant]} ${className}`}
     >
       {children}
     </span>
@@ -43,9 +44,9 @@ export function Card({
     lg: 'p-6',
   }
   const surfaceMap = {
-    primary: 'bg-[#111113] rounded-[8px] border border-[#27272A] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]',
-    nested: 'bg-[#09090B] rounded-[6px] border border-[#27272A]',
-    elevated: 'bg-[#141417] rounded-[8px] border border-[#27272A] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
+    primary: 'bg-[var(--cs-surface)] rounded-none border border-[var(--cs-border)]',
+    nested: 'bg-[var(--cs-canvas)] rounded-none border border-[var(--cs-border)]',
+    elevated: 'bg-[var(--cs-surface-subtle)] rounded-none border border-[var(--cs-border)]',
   }
   return <div className={`${surfaceMap[surface]} ${paddingMap[padded]} ${className}`}>{children}</div>
 }
@@ -70,16 +71,16 @@ export function PrimaryButton({
   type = 'button',
 }: ActionButtonProps) {
   const sizeClasses = {
-    sm: 'px-3 h-8 text-[13px]',
-    md: 'px-3.5 h-9 text-[13px]',
-    hero: 'px-4 h-10 text-[14px]',
+    sm: 'px-3.5 h-8 text-[13px]',
+    md: 'px-4 h-9 text-[13px]',
+    hero: 'px-5 h-10 text-[14px]',
   }
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#09090B] bg-[#FAFAFA] hover:bg-[#FFFFFF] border border-[#FAFAFA] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium text-[var(--cs-btn-primary-fg)] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] border border-[var(--cs-btn-primary-bg)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -95,16 +96,16 @@ export function SecondaryButton({
   type = 'button',
 }: ActionButtonProps) {
   const sizeClasses = {
-    sm: 'px-3 h-8 text-[13px]',
-    md: 'px-3.5 h-9 text-[13px]',
-    hero: 'px-4 h-10 text-[14px]',
+    sm: 'px-3.5 h-8 text-[13px]',
+    md: 'px-4 h-9 text-[13px]',
+    hero: 'px-5 h-10 text-[14px]',
   }
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#FAFAFA] bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] hover:border-[#3F3F46] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium text-[var(--cs-ink)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] border border-[var(--cs-border)] hover:border-[var(--cs-accent-border)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -120,8 +121,8 @@ export function GhostButton({
   type = 'button',
 }: ActionButtonProps) {
   const sizeClasses = {
-    sm: 'px-2.5 h-8 text-[13px]',
-    md: 'px-3 h-9 text-[13px]',
+    sm: 'px-3 h-8 text-[13px]',
+    md: 'px-3.5 h-9 text-[13px]',
     hero: 'px-4 h-10 text-[14px]',
   }
   return (
@@ -129,7 +130,7 @@ export function GhostButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:bg-[var(--cs-hover)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -139,23 +140,23 @@ export function GhostButton({
 const RISK_CONFIG: Record<RiskLevel, { label: string; cls: string; dot: string }> = {
   critical: {
     label: 'Critical',
-    cls: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border-[rgba(239,68,68,0.28)]',
-    dot: 'bg-[#EF4444]',
+    cls: 'bg-[var(--cs-danger-bg)] text-[var(--cs-danger)] border-[var(--cs-danger-border)]',
+    dot: 'bg-[var(--cs-danger-dot)]',
   },
   high: {
     label: 'High',
-    cls: 'bg-[rgba(245,158,11,0.12)] text-[#FBBF24] border-[rgba(245,158,11,0.28)]',
-    dot: 'bg-[#F59E0B]',
+    cls: 'bg-[var(--cs-warn-bg)] text-[var(--cs-warn)] border-[var(--cs-warn-border)]',
+    dot: 'bg-[var(--cs-warn-dot)]',
   },
   medium: {
     label: 'Medium',
-    cls: 'bg-[#18181B] text-[#D4D4D8] border-[#27272A]',
-    dot: 'bg-[#A1A1AA]',
+    cls: 'bg-[var(--cs-accent-tint)] text-[var(--cs-ink)] border-[var(--cs-accent-border)]',
+    dot: 'bg-[var(--cs-accent)]',
   },
   low: {
     label: 'Low',
-    cls: 'bg-[#18181B] text-[#A1A1AA] border-[#27272A]',
-    dot: 'bg-[#71717A]',
+    cls: 'bg-[var(--cs-surface-subtle)] text-[var(--cs-ink-muted)] border-[var(--cs-border)]',
+    dot: 'bg-[var(--cs-ink-muted)]',
   },
 }
 
@@ -163,7 +164,7 @@ export function RiskBadge({ level, score }: { level: RiskLevel; score?: number }
   const item = RISK_CONFIG[level]
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-[12px] font-medium ${item.cls}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${item.cls}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
       {item.label}
@@ -178,18 +179,18 @@ export function TestStatusBadge({
   status: 'passed' | 'failed' | 'flaky' | 'skipped' | 'running'
 }) {
   const map = {
-    passed: 'bg-[rgba(34,197,94,0.12)] text-[#4ADE80] border-[rgba(34,197,94,0.28)]',
-    failed: 'bg-[rgba(239,68,68,0.12)] text-[#F87171] border-[rgba(239,68,68,0.28)]',
-    flaky: 'bg-[rgba(245,158,11,0.12)] text-[#FBBF24] border-[rgba(245,158,11,0.28)]',
-    skipped: 'bg-[#18181B] text-[#A1A1AA] border-[#27272A]',
-    running: 'bg-[#18181B] text-[#FAFAFA] border-[#3F3F46]',
+    passed: 'bg-[var(--cs-ok-bg)] text-[var(--cs-ok)] border-[var(--cs-ok-border)]',
+    failed: 'bg-[var(--cs-danger-bg)] text-[var(--cs-danger)] border-[var(--cs-danger-border)]',
+    flaky: 'bg-[var(--cs-warn-bg)] text-[var(--cs-warn)] border-[var(--cs-warn-border)]',
+    skipped: 'bg-[var(--cs-surface-subtle)] text-[var(--cs-ink-muted)] border-[var(--cs-border)]',
+    running: 'bg-[var(--cs-accent-tint)] text-[var(--cs-ink)] border-[var(--cs-accent-border)]',
   }
   const dot = {
-    passed: 'bg-[#22C55E]',
-    failed: 'bg-[#EF4444]',
-    flaky: 'bg-[#F59E0B]',
-    skipped: 'bg-[#71717A]',
-    running: 'bg-[#FAFAFA]',
+    passed: 'bg-[var(--cs-ok-dot)]',
+    failed: 'bg-[var(--cs-danger-dot)]',
+    flaky: 'bg-[var(--cs-warn-dot)]',
+    skipped: 'bg-[var(--cs-ink-muted)]',
+    running: 'bg-[var(--cs-accent)]',
   }
   const labels = {
     passed: 'Passed',
@@ -200,7 +201,7 @@ export function TestStatusBadge({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2 py-0.5 text-[12px] font-medium ${map[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${map[status]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot[status]}`} />
       {labels[status]}
@@ -222,14 +223,14 @@ export function SectionHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-[#27272A] pb-4 lg:flex-row lg:items-end lg:justify-between">
+    <div className="flex flex-col gap-3 border-b border-[var(--cs-border)] pb-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-3xl space-y-1">
-        {kicker && <div className="text-[12px] font-medium text-[#A1A1AA]">{kicker}</div>}
-        <h1 className="text-[24px] font-semibold text-[#FAFAFA] tracking-[-0.02em] leading-[1.3]">
-          {title} {highlight && <span className="text-[#A1A1AA]">{highlight}</span>}
+        {kicker && <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">{kicker}</div>}
+        <h1 className="text-[24px] font-semibold text-[var(--cs-ink)] tracking-[-0.02em] leading-[1.3]">
+          {title} {highlight && <span className="text-[var(--cs-ink-muted)]">{highlight}</span>}
         </h1>
         {description && (
-          <p className="text-[14px] text-[#A1A1AA] font-normal leading-[1.5]">{description}</p>
+          <p className="text-[14px] text-[var(--cs-ink-muted)] font-normal leading-[1.5]">{description}</p>
         )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
