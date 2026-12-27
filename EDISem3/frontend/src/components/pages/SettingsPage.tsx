@@ -158,8 +158,8 @@ export function SettingsPage({
     <div className="space-y-6 max-w-4xl">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-100">Settings</h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--cs-ink)]">Settings</h1>
+          <p className="mt-1 text-sm text-[var(--cs-ink-muted)]">
             Manage your account, GitHub integration, regression test threshold, and CI automation.
           </p>
         </div>
@@ -186,16 +186,16 @@ export function SettingsPage({
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
-              <div className="text-xs text-zinc-400">Display name</div>
-              <div className="mt-1 font-medium text-zinc-100">{user.name}</div>
+              <div className="text-xs text-[var(--cs-ink-muted)]">Display name</div>
+              <div className="mt-1 font-medium text-[var(--cs-ink)]">{user.name}</div>
             </div>
             <div>
-              <div className="text-xs text-zinc-400">Email</div>
-              <div className="mt-1 font-medium text-zinc-100 break-all">{user.email}</div>
+              <div className="text-xs text-[var(--cs-ink-muted)]">Email</div>
+              <div className="mt-1 font-medium text-[var(--cs-ink)] break-all">{user.email}</div>
             </div>
             <div>
-              <div className="text-xs text-zinc-400">Organization</div>
-              <div className="mt-1 font-medium text-zinc-100">{user.organization || 'Personal'}</div>
+              <div className="text-xs text-[var(--cs-ink-muted)]">Organization</div>
+              <div className="mt-1 font-medium text-[var(--cs-ink)]">{user.organization || 'Personal'}</div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 border-t border-zinc-800/80 pt-4">
@@ -234,11 +234,11 @@ export function SettingsPage({
           )}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-sm font-medium text-zinc-100">
+              <div className="flex items-center gap-2 text-sm font-medium text-[var(--cs-ink)]">
                 {ghStatus.connected ? (
                   <>
                     <CheckCircle2 size={16} className="text-emerald-400" />
-                    Connected as <span className="font-mono text-zinc-100">@{ghStatus.login || 'github-user'}</span>
+                    Connected as <span className="font-mono text-[var(--cs-ink)]">@{ghStatus.login || 'github-user'}</span>
                   </>
                 ) : (
                   <>
@@ -247,7 +247,7 @@ export function SettingsPage({
                   </>
                 )}
               </div>
-              <p className="mt-1 text-xs text-zinc-400">
+              <p className="mt-1 text-xs text-[var(--cs-ink-muted)]">
                 Used to browse private/public repositories, pull requests, issues, and workflow runs inside CodeSentra.
               </p>
             </div>
@@ -298,10 +298,10 @@ export function SettingsPage({
         <div className="p-5 space-y-5">
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <label htmlFor="cs-threshold-slider" className="font-medium text-zinc-100">
+              <label htmlFor="cs-threshold-slider" className="font-medium text-[var(--cs-ink)]">
                 Default minimum score threshold
               </label>
-              <span className="font-mono text-sm font-semibold text-zinc-100">
+              <span className="font-mono text-sm font-semibold text-[var(--cs-ink)]">
                 {Math.round(threshold * 100)}%
               </span>
             </div>
@@ -318,7 +318,7 @@ export function SettingsPage({
               }}
               className="w-full accent-zinc-200 cursor-pointer"
             />
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-[var(--cs-ink-muted)]">
               Tests scored at or above this Random Forest threshold are selected automatically in your Test Plan.
               Stored locally in your browser so it persists across reloads.
             </p>
@@ -369,33 +369,33 @@ export function SettingsPage({
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
             <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
-              <div className="text-xs text-zinc-400">Backend API</div>
-              <div className="mt-1 flex items-center gap-2 font-medium text-zinc-100">
+              <div className="text-xs text-[var(--cs-ink-muted)]">Backend API</div>
+              <div className="mt-1 flex items-center gap-2 font-medium text-[var(--cs-ink)]">
                 <span
                   className={`h-2 w-2 rounded-full ${
                     health.ok === true ? 'bg-emerald-400' : health.ok === false ? 'bg-red-400' : 'bg-amber-400'
                   }`}
                 />
                 {health.detail}
-                {health.ms != null && <span className="text-xs text-zinc-400">{health.ms}ms</span>}
+                {health.ms != null && <span className="text-xs text-[var(--cs-ink-muted)]">{health.ms}ms</span>}
               </div>
             </div>
             <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
-              <div className="text-xs text-zinc-400">Webhook Outbox</div>
-              <div className="mt-1 font-medium text-zinc-100">
+              <div className="text-xs text-[var(--cs-ink-muted)]">Webhook Outbox</div>
+              <div className="mt-1 font-medium text-[var(--cs-ink)]">
                 {automationError ? 'Unavailable' : automation ? (automation.enabled ? 'Enabled' : 'Paused') : 'Checking…'}
               </div>
             </div>
             <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
-              <div className="text-xs text-zinc-400">CI Deliveries / Results</div>
-              <div className="mt-1 font-mono font-medium text-zinc-100">
+              <div className="text-xs text-[var(--cs-ink-muted)]">CI Deliveries / Results</div>
+              <div className="mt-1 font-mono font-medium text-[var(--cs-ink)]">
                 {automation ? `${automation.recentDeliveries.length} / ${automation.recentCiResults.length}` : '—'}
               </div>
             </div>
           </div>
 
           <div className="space-y-1.5 border-t border-zinc-800/80 pt-4">
-            <div className="text-xs font-medium text-zinc-400">GitHub Webhook Endpoint</div>
+            <div className="text-xs font-medium text-[var(--cs-ink-muted)]">GitHub Webhook Endpoint</div>
             <div className="flex flex-wrap items-center gap-2">
               <code className="flex-1 min-w-[200px] truncate rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-amber-300">
                 {webhookUrl}

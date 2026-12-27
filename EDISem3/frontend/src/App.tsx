@@ -437,7 +437,7 @@ export default function App() {
 
   if (activePage === 'triage') {
     return (
-      <React.Suspense fallback={<div className="h-screen flex items-center justify-center bg-[#0c0c0d] text-[#a1a1aa] text-[13px]">Loading workspace…</div>}>
+      <React.Suspense fallback={<div className="h-screen flex items-center justify-center bg-[var(--cs-canvas)] text-[var(--cs-ink-muted)] text-[13px]">Loading workspace…</div>}>
         <TriageInboxPage
           user={session}
           changesets={allChangesets}
