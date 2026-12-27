@@ -27,6 +27,8 @@ export function RepositoryReview({project:c,page,query,chosen,threshold,setThres
   const plan={project:c.id,repo:c.repo,base:a.resolvedBase,target:a.resolvedTarget,files:chosen.map(t=>t.filePath).sort()}
   const [revision,setRevision]=useState('')
   const [patches,setPatches]=useState<Map<string,string|null>>()
+  const [diffLoading,setDiffLoading]=useState(false)
+  const [openPatch,setOpenPatch]=useState<string>('')
   const [history,setHistory]=useState<{title:string,number?:number,target:string,base:string}[]>([])
   const [depth,setDepth]=useState(3)
   const [impact,setImpact]=useState<{depth:Record<string,number>,imports:Record<string,string[]>,functions:{name:string,path:string,branchDelta:number}[],skipped:string[]}>()
@@ -156,14 +158,19 @@ jobs:
   async function loadDiff(base=plan.base,target=plan.target,single=c.baseBranch===c.branch){
     setPatches(undefined)
     setRevision('')
-    setMessage('Loading patches…')
+    setDiffLoading(true)
+    setMessage('')
     try {
       const params=new URLSearchParams({base,target,single:String(single)})
-      const rows=await apiRequest<{path:string,patch:string|null}[]>(repoPath+'/diff?'+params)
+      const rows=await apiRequest<{path:string,patch:string|null}[]>(repoPath+'/diff?'+params,{signal:AbortSignal.timeout(20000)})
       setRevision(target===plan.target && base===plan.base ? '' : target)
-      setPatches(new Map(rows.map(row=>[row.path,row.patch])))
-      setMessage('')
-    } catch(e){setMessage(e instanceof Error?e.message:'Diff unavailable')}
+      setPatches(new Map((Array.isArray(rows)?rows:[]).map(row=>[row.path,row.patch])))
+      setMessage(Array.isArray(rows)&&rows.length?'':'No patches returned for this comparison.')
+    } catch(e){
+      setMessage(e instanceof Error && e.name==='TimeoutError'?'Diff request timed out after 20s. Try a smaller comparison.':e instanceof Error?e.message:'Diff unavailable')
+    } finally {
+      setDiffLoading(false)
+    }
   }
   function save(name:string,text:string,type:string){
     const url=URL.createObjectURL(new Blob([text],{type}))
@@ -228,24 +235,70 @@ jobs:
         onNavigate={navigate}
       />
     )}
-    {page==='code-comparison'  && <>
+    {page==='code-comparison'  && <div className="cs-fade-in">
       <div className="cs-panel" style={{padding:'14px 16px',marginBottom:'14px',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:'10px'}}>
-        <span style={{fontSize:'13px',color:'var(--cs-ink-secondary)',fontFamily:'var(--cs-font-mono)'}}>{a.changedFilesCount} files · +{a.linesAdded} −{a.linesDeleted}</span>
+        <span style={{fontSize:'13px',color:'var(--cs-ink-secondary)',fontFamily:'var(--cs-font-mono)'}} className="tabular-nums">{a.changedFilesCount} files · +{a.linesAdded} −{a.linesDeleted}</span>
         <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
           <a className="cs-button" target="_blank" rel="noopener noreferrer" href={'https://github.com/'+c.repo+'/'+diff}>Open diff on GitHub ↗</a>
-          {c.repositoryUrl && <button className="cs-button" onClick={()=>loadDiff()}>Load inline diff</button>}
+          {c.repositoryUrl && <button className="cs-button cs-primary" disabled={diffLoading} onClick={()=>loadDiff()}>{diffLoading?'Loading diff…':'Load inline diff'}</button>}
           {c.repositoryUrl && <button className="cs-button" onClick={()=>listHistory('pulls')}>Pull requests</button>}
           {c.repositoryUrl && <button className="cs-button" onClick={()=>listHistory('commits')}>Recent commits</button>}
         </div>
       </div>
+      {diffLoading && (
+        <div className="cs-panel mb-4 overflow-hidden" role="status" aria-live="polite">
+          <div className="cs-loading-track"><div className="cs-loading-bar" /></div>
+          <div className="px-4 py-3 font-mono text-[12px] text-[var(--cs-ink-muted)]">Fetching patches from GitHub…</div>
+        </div>
+      )}
       {c.repositoryUrl && history.map((item,i)=><button className="entry" key={i} onClick={()=>loadDiff(item.base,item.target,!item.number)}>{item.number?'#'+item.number:item.target.slice(0,8)} · {item.title}</button>)}
-      {revision && patches && <section><h2>Diff preview · {revision.slice(0,8)}</h2>
+      {revision && patches && <section className="space-y-2 cs-fade-in"><h2>Diff preview · {revision.slice(0,8)}</h2>
         <p>The saved test plan and risk still refer to {c.commitSha}.</p>
-        {Array.from(patches).map(([path,patch])=><details key={path}><summary>{path}</summary><pre className="cs-code-preview">{patch||'Patch unavailable'}</pre></details>)}</section>}
-      {!revision && files.map(f=><details key={f.id}><summary className="entry" style={{cursor:'pointer'}}><code>{f.path}</code><span>{f.status} · +{f.additions} −{f.deletions}</span></summary>
-        <pre className="cs-code-preview">{patches?.get(f.path)?.split('\n').map((line,i)=><div key={i} style={{color:line.startsWith('+')?'var(--cs-ok)':line.startsWith('-')?'var(--cs-danger)':line.startsWith('@@')?'var(--cs-warn)':'inherit'}}>{line}</div>)??(patches?'No patch returned. Check the upstream diff for binary or omitted content.':'Load the inline diff above.')}</pre></details>)}
-      {!files.length && <p>{query?'No matching paths.':'No file changes.'}</p>}
-    </>}
+        {Array.from(patches).map(([path,patch])=><details key={path} className="cs-panel"><summary className="px-4 py-2.5 cursor-pointer font-mono text-[12.5px]">{path}</summary><pre className="cs-code-preview">{patch||'Patch unavailable'}</pre></details>)}</section>}
+      {!revision && files.length>0 && (() => {
+        const maxChurn = Math.max(1, ...files.map(f=>f.additions+f.deletions))
+        return <div className="cs-table-wrap">
+          <table className="cs-table">
+            <thead>
+              <tr>
+                <th>File path</th>
+                <th>Status</th>
+                <th style={{textAlign:'right'}}>Added</th>
+                <th style={{textAlign:'right'}}>Deleted</th>
+                <th style={{width:'150px'}}>Churn</th>
+              </tr>
+            </thead>
+            <tbody>
+              {files.map(f=>{
+                const total=f.additions+f.deletions
+                const pct=Math.max(4,Math.round((total/maxChurn)*100))
+                const isOpen=openPatch===f.id
+                const patchText=patches?.get(f.path)
+                return <tr key={f.id} style={{cursor:'pointer'}} onClick={()=>setOpenPatch(isOpen?'':f.id)}>
+                  <td>
+                    <code className="font-mono text-[12.5px] text-[var(--cs-ink)] break-all">{f.path}</code>
+                    {isOpen && (
+                      <pre className="cs-code-preview mt-3 border border-[var(--cs-border)] cs-fade-in" style={{maxHeight:'340px'}}>
+                        {patchText?patchText.split('\n').map((line,i)=><div key={i} style={{color:line.startsWith('+')?'var(--cs-ok)':line.startsWith('-')?'var(--cs-danger)':line.startsWith('@@')?'var(--cs-warn)':'inherit'}}>{line}</div>):(patches?'No patch returned (binary, generated, or omitted upstream).':'Click "Load inline diff" above to fetch patches.')}
+                      </pre>
+                    )}
+                  </td>
+                  <td><span className="inline-flex rounded-full border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-2 py-0.5 text-[11px] font-mono capitalize">{f.status}</span></td>
+                  <td style={{textAlign:'right',color:'var(--cs-ok)'}} className="font-mono tabular-nums">+{f.additions}</td>
+                  <td style={{textAlign:'right',color:'var(--cs-danger)'}} className="font-mono tabular-nums">−{f.deletions}</td>
+                  <td>
+                    <div className="h-2 w-full bg-[var(--cs-surface-subtle)] border border-[var(--cs-border-subtle)] overflow-hidden">
+                      <div className="h-full cs-bar-fill" style={{width:pct+'%',background:total>100?'var(--cs-danger-dot)':total>30?'var(--cs-warn-dot)':'var(--cs-accent)'}} />
+                    </div>
+                  </td>
+                </tr>
+              })}
+            </tbody>
+          </table>
+        </div>
+      })()}
+      {!files.length && <div className="cs-panel p-6 text-[13px] text-[var(--cs-ink-muted)]">{query?'No matching paths.':'No file changes in this comparison.'}</div>}
+    </div>}
     {(page==='ai-risk'||page==='reports') && <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         <div className="cs-panel p-4">
@@ -280,14 +333,45 @@ jobs:
           <button className="cs-button cs-primary" onClick={()=>navigate('import-project')}>Change comparison</button>
         </div>
       )}
-      {a.defectRisk?.attribution?.contributions && <section className="cs-panel p-5 mb-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--cs-border)]">
-          <h2 style={{margin:0}}>Risk contributions</h2>
-          <span className="text-xs text-[var(--cs-ink-muted)]">Grouped SHAP values vs baseline ({(100*a.defectRisk.attribution.baseline).toFixed(1)}%)</span>
-        </div>
-        {Object.entries(a.defectRisk.attribution.contributions).map(([label,value])=>
-          <div key={label} className="entry"><span>{label}</span><strong className="font-mono">{Number(value)>0?'+':''}{(100*Number(value)).toFixed(2)} pp</strong></div>)}
-      </section>}
+      {a.defectRisk?.attribution?.contributions && (() => {
+        const entries = Object.entries(a.defectRisk.attribution.contributions)
+        const maxAbs = Math.max(0.01, ...entries.map(([,v])=>Math.abs(Number(v))))
+        return <section className="mb-5 cs-fade-in">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
+            <h2 style={{margin:0}}>Risk contributions</h2>
+            <span className="text-xs text-[var(--cs-ink-muted)] font-mono tabular-nums">Grouped SHAP vs baseline ({(100*a.defectRisk.attribution.baseline).toFixed(1)}%)</span>
+          </div>
+          <div className="cs-table-wrap">
+            <table className="cs-table">
+              <thead>
+                <tr>
+                  <th>Feature group</th>
+                  <th style={{width:'220px'}}>Relative impact</th>
+                  <th style={{textAlign:'right',width:'110px'}}>Contribution</th>
+                </tr>
+              </thead>
+              <tbody>
+                {entries.map(([label,value])=>{
+                  const num=Number(value)
+                  const pp=100*num
+                  const pct=Math.min(100,Math.round((Math.abs(num)/maxAbs)*100))
+                  return <tr key={label}>
+                    <td className="font-medium text-[var(--cs-ink)]">{label}</td>
+                    <td>
+                      <div className="h-2 w-full bg-[var(--cs-surface-subtle)] border border-[var(--cs-border-subtle)] overflow-hidden">
+                        <div className="h-full cs-bar-fill" style={{width:(num===0?0:Math.max(4,pct))+'%',background:num>0?'var(--cs-danger-dot)':num<0?'var(--cs-ok-dot)':'var(--cs-border-strong)'}} />
+                      </div>
+                    </td>
+                    <td style={{textAlign:'right',color:num>0?'var(--cs-danger)':num<0?'var(--cs-ok)':'var(--cs-ink-muted)'}} className="font-mono tabular-nums font-medium">
+                      {num>0?'+':''}{pp.toFixed(2)} pp
+                    </td>
+                  </tr>
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      })()}
       <div className="cs-panel p-4 mb-5 text-xs text-[var(--cs-ink-secondary)]">
         {c.diffFiles.some(f=>/auth|session|password|permission/i.test(f.path))?'Authentication paths changed. Review session and permission tests.':'Review changed paths and uncovered modules.'} {chosen.length<c.tests.length?'Run the full suite before merging critical changes.':''}
       </div>
@@ -351,8 +435,38 @@ jobs:
             <button className="cs-button" onClick={reset}>Clear overrides</button>
           </div>
         </details>
-        {tests.map(t=><label className="entry" key={t.id}><input type="checkbox" checked={selected.has(t.id)} onChange={e=>toggle(t.id,e.target.checked)}/><div><code>{t.filePath}</code><br/><small>{t.reason}</small></div><div style={{textAlign:'right'}}><strong style={{display:'block'}}>{Math.round(100*t.confidence)}%</strong>{runLabel && <small style={{color:runColor,textTransform:'capitalize'}}>{runLabel}</small>}</div></label>)}
-        {!tests.length && <p>{query?'No matching paths.':'No test files matched the naming conventions.'}</p>}
+        {tests.length>0 ? <div className="cs-table-wrap cs-fade-in">
+          <table className="cs-table">
+            <thead>
+              <tr>
+                <th style={{width:'42px'}}>Run</th>
+                <th>Test file</th>
+                <th>Selection evidence</th>
+                <th style={{width:'150px'}}>ML score</th>
+                <th style={{textAlign:'right',width:'96px'}}>Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tests.map(t=>{
+                const pct=Math.round(100*t.confidence)
+                return <tr key={t.id}>
+                  <td><input type="checkbox" aria-label={'Select '+t.filePath} checked={selected.has(t.id)} onChange={e=>toggle(t.id,e.target.checked)} style={{accentColor:'var(--cs-accent)'}}/></td>
+                  <td><code className="font-mono text-[12.5px] text-[var(--cs-ink)] break-all">{t.filePath}</code></td>
+                  <td className="text-[12.5px] text-[var(--cs-ink-muted)]">{t.reason}</td>
+                  <td>
+                    <div className="h-2 w-full bg-[var(--cs-surface-subtle)] border border-[var(--cs-border-subtle)] overflow-hidden">
+                      <div className="h-full cs-bar-fill" style={{width:Math.max(4,pct)+'%',background:pct>=70?'var(--cs-accent)':pct>=40?'var(--cs-warn-dot)':'var(--cs-border-strong)'}} />
+                    </div>
+                  </td>
+                  <td style={{textAlign:'right'}}>
+                    <strong className="font-mono tabular-nums">{pct}%</strong>
+                    {runLabel && <div style={{color:runColor,textTransform:'capitalize',fontSize:'11px'}}>{runLabel}</div>}
+                  </td>
+                </tr>
+              })}
+            </tbody>
+          </table>
+        </div> : <div className="cs-panel p-6 text-[13px] text-[var(--cs-ink-muted)]">{query?'No matching paths.':'No test files matched the naming conventions.'}</div>}
       </>
     })()}
   </div>

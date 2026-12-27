@@ -274,6 +274,15 @@ export function TriageInboxPage({
   const searchRef = useRef<HTMLInputElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const toastTimer = useRef<number | null>(null)
+  const inFlightPatches = useRef<Set<string>>(new Set())
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   const showToast = useCallback((msg: string) => {
     setToast(msg)
@@ -367,44 +376,64 @@ export function TriageInboxPage({
     setSelectedFileIdx(0)
   }, [activeChangeset?.id])
 
-  // Auto-load real inline diff patch from backend when selecting a GitHub-backed comparison
-  useEffect(() => {
-    const c = activeChangeset
-    if (!c || !c.repositoryUrl || !c.analysis?.resolvedBase || !c.analysis?.resolvedTarget) return
-    if (patchCache[c.id] || patchLoading[c.id] || patchError[c.id]) return
-    if (c.diffFiles.some((f) => f.lines.length > 0)) return
+  // Auto-load real inline diff patch from backend (uses ref so loading state never cancels itself)
+  const activeId = activeChangeset?.id
+  const activeRepo = activeChangeset?.repo
+  const activeRepoUrl = activeChangeset?.repositoryUrl
+  const activeBase = activeChangeset?.analysis?.resolvedBase
+  const activeTarget = activeChangeset?.analysis?.resolvedTarget
+  const activeSingle = activeChangeset ? activeChangeset.baseBranch === activeChangeset.branch : false
+  const hasInlineLines = activeChangeset ? activeChangeset.diffFiles.some((f) => f.lines.length > 0) : false
+  const hasCachedPatch = activeId ? Boolean(patchCache[activeId]) : false
+  const hasPatchError = activeId ? Boolean(patchError[activeId]) : false
 
-    let cancelled = false
-    const repoPath = '/github/repos/' + c.repo.split('/').map(encodeURIComponent).join('/')
-    const single = c.baseBranch === c.branch
+  useEffect(() => {
+    if (!activeId || !activeRepo || !activeRepoUrl || !activeBase || !activeTarget) return
+    if (hasCachedPatch || hasPatchError || hasInlineLines) return
+    if (inFlightPatches.current.has(activeId)) return
+
+    inFlightPatches.current.add(activeId)
+    const repoPath = '/github/repos/' + activeRepo.split('/').map(encodeURIComponent).join('/')
     const params = new URLSearchParams({
-      base: c.analysis.resolvedBase,
-      target: c.analysis.resolvedTarget,
-      single: String(single),
+      base: activeBase,
+      target: activeTarget,
+      single: String(activeSingle),
     })
-    setPatchLoading((prev) => ({ ...prev, [c.id]: true }))
-    apiRequest<{ path: string; patch: string | null }[]>(`${repoPath}/diff?${params}`)
+    setPatchLoading((prev) => ({ ...prev, [activeId]: true }))
+    apiRequest<{ path: string; patch: string | null }[]>(`${repoPath}/diff?${params}`, {
+      signal: AbortSignal.timeout(20000),
+    })
       .then((rows) => {
-        if (cancelled) return
+        if (!mountedRef.current) return
+        const safeRows = Array.isArray(rows) ? rows : []
         setPatchCache((prev) => ({
           ...prev,
-          [c.id]: new Map(rows.map((r) => [r.path, r.patch])),
+          [activeId]: new Map(safeRows.map((r) => [r.path, r.patch])),
         }))
+        setPatchError((prev) => {
+          if (!prev[activeId]) return prev
+          const copy = { ...prev }
+          delete copy[activeId]
+          return copy
+        })
       })
       .catch((err) => {
-        if (cancelled) return
-        setPatchError((prev) => ({
-          ...prev,
-          [c.id]: err instanceof Error ? err.message : 'Diff unavailable.',
-        }))
+        if (!mountedRef.current) return
+        const msg =
+          err instanceof Error && err.name === 'TimeoutError'
+            ? 'Diff request timed out after 20s. Retry or narrow the comparison.'
+            : err instanceof Error
+              ? err.message
+              : 'Diff unavailable.'
+        setPatchError((prev) => ({ ...prev, [activeId]: msg }))
       })
       .finally(() => {
-        if (!cancelled) setPatchLoading((prev) => ({ ...prev, [c.id]: false }))
+        inFlightPatches.current.delete(activeId)
+        if (mountedRef.current) {
+          setPatchLoading((prev) => ({ ...prev, [activeId]: false }))
+        }
       })
-    return () => {
-      cancelled = true
-    }
-  }, [activeChangeset, patchCache, patchError, patchLoading])
+  }, [activeId, activeRepo, activeRepoUrl, activeBase, activeTarget, activeSingle, hasInlineLines, hasCachedPatch, hasPatchError])
 
   // Global keyboard shortcuts (j/k navigate, u split/unified, / search, Escape blur)
   useEffect(() => {
@@ -562,7 +591,14 @@ export function TriageInboxPage({
     const hunks = preParsed ?? (rawPatch ? parseUnifiedPatch(rawPatch) : null)
 
     if (patchLoading[c.id]) {
-      return <div className="p-6 font-mono text-[12px] text-[var(--cs-ink-muted)]">Loading inline diff…</div>
+      return (
+        <div className="p-6 space-y-3 cs-fade-in" role="status" aria-live="polite">
+          <div className="cs-loading-track max-w-sm">
+            <div className="cs-loading-bar" />
+          </div>
+          <div className="font-mono text-[12px] text-[var(--cs-ink-muted)]">Loading inline diff from GitHub…</div>
+        </div>
+      )
     }
     if (patchError[c.id]) {
       return (
