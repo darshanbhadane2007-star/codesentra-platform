@@ -112,6 +112,39 @@ const INTEGRATIONS = [
   },
 ] as const
 
+const STACK_LOGOS = [
+  {
+    name: 'GitHub',
+    src: '/logos/github.svg',
+    href: 'https://github.com/darshanbhadane2007-star/AI_CODE_CHANGE_REGRESSION',
+    role: 'Source & Actions',
+  },
+  {
+    name: 'Supabase',
+    src: '/logos/supabase.svg',
+    href: 'https://supabase.com',
+    role: 'Database & Events',
+  },
+  {
+    name: 'Cloudflare',
+    src: '/logos/cloudflare.svg',
+    href: 'https://codesentra-edge.darshanbhadane2007.workers.dev',
+    role: 'Edge Workers & KV',
+  },
+  {
+    name: 'Vercel',
+    src: '/logos/vercel.svg',
+    href: 'https://codesentra-darshan.vercel.app',
+    role: 'API & Hosting',
+  },
+  {
+    name: 'Google Gemini',
+    src: '/logos/googlegemini.svg',
+    href: 'https://ai.google.dev',
+    role: 'AI Auto-Fix',
+  },
+] as const
+
 export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
   const [activeTab, setActiveTab] = useState<'diff' | 'graph' | 'tests'>('diff')
 
@@ -221,6 +254,42 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   </button>
                 )}
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Clickable Infrastructure & Stack Logos Strip */}
+        <section
+          aria-label="Powered by"
+          className="w-full bg-[var(--cs-surface-subtle)] border-b border-[var(--cs-border)] py-7"
+        >
+          <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 flex flex-col items-center gap-4">
+            <span className="text-[11px] font-mono font-medium uppercase tracking-[0.08em] text-[var(--cs-ink-muted)]">
+              Built &amp; deployed with
+            </span>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {STACK_LOGOS.map((item) => (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Open ${item.name} (${item.role})`}
+                  className="cs-hover-card inline-flex items-center gap-2.5 rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-4 py-2 text-[13px] font-medium text-[var(--cs-ink)] hover:text-[var(--cs-accent-deep)] no-underline"
+                >
+                  <img
+                    src={item.src}
+                    alt={`${item.name} logo`}
+                    width="18"
+                    height="18"
+                    className="h-[18px] w-[18px] shrink-0 object-contain"
+                  />
+                  <span>{item.name}</span>
+                  <span className="hidden sm:inline text-[11px] font-normal text-[var(--cs-ink-muted)]">
+                    · {item.role}
+                  </span>
+                </a>
+              ))}
             </div>
           </div>
         </section>
@@ -538,15 +607,45 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full bg-[var(--cs-canvas)] py-10">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[var(--cs-ink-muted)]">
-          <div className="flex items-center gap-4">
-            <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="cs-logo-img h-auto w-36" />
-            <span className="hidden sm:inline">Code change impact & regression test selection</span>
+      {/* Footer with clickable CodeSentra AI & real stack logos */}
+      <footer className="w-full bg-[var(--cs-surface-subtle)] border-t border-[var(--cs-border)] py-10">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between text-[13px] text-[var(--cs-ink-muted)]">
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="#overview"
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToSection('overview')
+              }}
+              aria-label="Back to top — CodeSentra AI"
+              className="inline-flex items-center rounded-[6px] px-1 py-0.5 hover:bg-[var(--cs-hover)] transition-colors"
+            >
+              <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="cs-logo-img h-auto w-36" />
+            </a>
+            <span className="hidden sm:inline">Code change impact &amp; regression test selection</span>
           </div>
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-2 font-mono text-[12px]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {STACK_LOGOS.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Open ${item.name}`}
+                aria-label={`Open ${item.name}`}
+                className="inline-flex h-9 items-center gap-2 rounded-[7px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3 text-[12px] font-medium text-[var(--cs-ink-secondary)] hover:border-[var(--cs-accent-border)] hover:bg-[var(--cs-active)] hover:text-[var(--cs-accent-deep)] transition-colors"
+              >
+                <img
+                  src={item.src}
+                  alt={`${item.name} logo`}
+                  width="16"
+                  height="16"
+                  className="h-4 w-4 shrink-0 object-contain"
+                />
+                <span>{item.name}</span>
+              </a>
+            ))}
+            <span className="ml-1 inline-flex items-center gap-2 font-mono text-[12px] text-[var(--cs-ok)]">
               <span className="h-2 w-2 rounded-full bg-[var(--cs-ok-dot)]" />
               Ready
             </span>
