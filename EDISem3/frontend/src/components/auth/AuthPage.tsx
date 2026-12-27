@@ -124,10 +124,6 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
   const googleLogin = React.useRef(async (_credential: string, _password?: string) => {})
   googleLogin.current = async (credential, password) => {
     if (isLoading) return
-    if (isSignUp && !agreedToTerms) {
-      setErrorMessage('Accept the Terms of Service first.')
-      return
-    }
     setErrorMessage(null)
     setIsLoading(true)
     try {
@@ -273,11 +269,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 disabled={!githubReady || isLoading}
                 onClick={async () => {
                   setIsLoading(true)
-                  if (isSignUp && !agreedToTerms) {
-                    setIsLoading(false)
-                    setErrorMessage('Accept the Terms of Service first.')
-                    return
-                  }
+                  setErrorMessage(null)
                   try {
                     sessionStorage.setItem('codesentra.github.remember', String(rememberMe))
                     await startGitHubSignUpOrLogin()
@@ -302,6 +294,14 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 ref={googleButton}
               />
             </div>
+
+            {isSignUp && (
+              <p className="text-[11.5px] text-center text-[var(--cs-ink-muted)]">
+                By continuing with GitHub or Google, you agree to the{' '}
+                <span className="text-[var(--cs-ink)] underline">Terms of Service</span> and{' '}
+                <span className="text-[var(--cs-ink)] underline">Privacy Policy</span>.
+              </p>
+            )}
 
             {googleFailed && (
               <div role="status" className="text-[13px] text-center text-[var(--cs-ink-muted)]">
