@@ -6,7 +6,6 @@ import {
   Columns2,
   FileCode2,
   Rows3,
-  Sparkles,
 } from 'lucide-react'
 import type { ChangesetAnalysis, DiffLine, PageId } from '../../types/analysis'
 import { Card, Chip, RiskBadge, SecondaryButton, SectionHeader } from '../ui/Primitives'
@@ -95,13 +94,13 @@ export function CodeComparisonPage({
         highlight="Comparison"
         description="Compare files and review changes line by line."
         actions={
-          <div className="flex items-center gap-2 rounded-[12px] border border-line bg-paper p-1">
+          <div className="flex items-center gap-1 rounded-[6px] border border-line bg-paper p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('unified')}
-              className={`inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
                 viewMode === 'unified'
-                  ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
+                  ? 'bg-sage text-white'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -111,9 +110,9 @@ export function CodeComparisonPage({
             <button
               type="button"
               onClick={() => setViewMode('split')}
-              className={`inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
                 viewMode === 'split'
-                  ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
+                  ? 'bg-sage text-white'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -149,7 +148,7 @@ export function CodeComparisonPage({
                       const firstAnn = file.lines.find((l) => l.annotation)?.annotation?.id ?? null
                       setSelectedAnnotationId(firstAnn)
                     }}
-                    className={`w-full rounded-[12px] border p-3 text-left transition-colors cursor-pointer ${
+                    className={`w-full rounded-[6px] border p-3 text-left transition-colors cursor-pointer ${
                       isSelected
                         ? 'border-sage bg-sage/10'
                         : 'border-line bg-mist hover:border-faint'
@@ -187,7 +186,7 @@ export function CodeComparisonPage({
                 {activeFile.symbols.map((sym) => (
                   <div
                     key={sym.name}
-                    className="rounded-[12px] border border-line bg-mist p-3 space-y-1.5"
+                    className="rounded-[6px] border border-line bg-mist p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[13px] font-medium text-ink truncate">
@@ -242,50 +241,50 @@ export function CodeComparisonPage({
               {/* Diff Body */}
               {viewMode === 'unified' ? (
                 <div className="overflow-x-auto bg-paper">
-                  <table className="w-full border-collapse font-mono text-[13px] leading-[22px]">
+                  <table className="cs-diff-table">
                     <tbody>
                       {visibleLines.map((line, idx) => {
                         const rowBg =
                           line.type === 'added'
-                            ? 'bg-sage/14'
+                            ? 'bg-[var(--cs-diff-add-bg)]'
                             : line.type === 'removed'
-                              ? 'bg-danger/12'
+                              ? 'bg-[var(--cs-diff-del-bg)]'
                               : ''
                         const marker =
                           line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '
                         const markerCls =
                           line.type === 'added'
-                            ? 'text-sage-ink'
+                            ? 'text-[var(--cs-ok)]'
                             : line.type === 'removed'
-                              ? 'text-danger-ink'
+                              ? 'text-[var(--cs-danger)]'
                               : 'text-faint'
 
                         return (
                           <React.Fragment key={idx}>
-                            <tr className={`${rowBg} hover:bg-mist`}>
-                              <td className="w-11 select-none border-r border-line/60 px-2.5 text-right font-mono text-[12px] text-faint font-normal">
+                            <tr className={`${rowBg}`}>
+                              <td className="cs-diff-gutter w-11 border-r border-line text-faint">
                                 {line.oldLine ?? ''}
                               </td>
-                              <td className="w-11 select-none border-r border-line/60 px-2.5 text-right font-mono text-[12px] text-faint font-normal">
+                              <td className="cs-diff-gutter w-11 border-r border-line text-faint">
                                 {line.newLine ?? ''}
                               </td>
-                              <td className={`w-6 select-none text-center font-bold ${markerCls}`}>
+                              <td className={`w-6 select-none text-center font-medium ${markerCls}`}>
                                 {marker}
                               </td>
-                              <td className="whitespace-pre px-3 py-0.5 text-ink-soft">
+                              <td className="cs-diff-code text-ink">
                                 {line.content}
                               </td>
                             </tr>
                             {line.annotation && (
                               <tr>
-                                <td colSpan={4} className="bg-paper px-4 py-3 border-y border-sage/40">
+                                <td colSpan={4} className="bg-paper px-4 py-3 border-y border-line">
                                   <button
                                     type="button"
                                     onClick={() => setSelectedAnnotationId(line.annotation!.id)}
                                     className="flex w-full items-start justify-between gap-4 text-left cursor-pointer"
                                   >
                                     <div className="flex items-start gap-2.5">
-                                      <Sparkles className="mt-0.5 h-4 w-4 text-sage-deep shrink-0" />
+                                      <AlertTriangle className="mt-0.5 h-4 w-4 text-[var(--cs-warn)] shrink-0" />
                                       <div>
                                         <div className="flex flex-wrap items-center gap-2 font-sans">
                                           <span className="text-[14px] font-medium text-ink">
@@ -313,9 +312,9 @@ export function CodeComparisonPage({
                 </div>
               ) : (
                 <div className="overflow-x-auto bg-paper">
-                  <table className="w-full border-collapse font-mono text-[13px] leading-[22px]">
+                  <table className="cs-diff-table min-w-[720px]">
                     <thead>
-                      <tr className="border-b border-line bg-mist font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                      <tr className="border-b border-line bg-mist font-sans text-[11px] font-medium uppercase tracking-[0.04em] text-muted">
                         <th colSpan={2} className="w-1/2 border-r border-line px-4 py-2 text-left">
                           Base ({changeset.baseBranch})
                         </th>
@@ -326,26 +325,26 @@ export function CodeComparisonPage({
                     </thead>
                     <tbody>
                       {splitPairs.map((pair, idx) => (
-                        <tr key={idx} className="border-b border-line/30">
-                          <td className="w-10 select-none border-r border-line/60 px-2 text-right font-mono text-[12px] text-faint font-normal">
+                        <tr key={idx} className="border-b border-line/50">
+                          <td className="cs-diff-gutter w-10 border-r border-line text-faint">
                             {pair.left?.oldLine ?? ''}
                           </td>
                           <td
-                            className={`w-1/2 whitespace-pre border-r border-line px-3 py-0.5 ${
+                            className={`cs-diff-code w-1/2 border-r border-line ${
                               pair.left?.type === 'removed'
-                                ? 'bg-danger/12 text-danger-ink'
-                                : 'text-muted'
+                                ? 'bg-[var(--cs-diff-del-bg)] text-[var(--cs-danger)]'
+                                : 'text-ink-soft'
                             }`}
                           >
                             {pair.left?.content ?? ''}
                           </td>
-                          <td className="w-10 select-none border-r border-line/60 px-2 text-right font-mono text-[12px] text-faint font-normal">
+                          <td className="cs-diff-gutter w-10 border-r border-line text-faint">
                             {pair.right?.newLine ?? ''}
                           </td>
                           <td
-                            className={`w-1/2 whitespace-pre px-3 py-0.5 ${
+                            className={`cs-diff-code w-1/2 ${
                               pair.right?.type === 'added'
-                                ? 'bg-sage/14 text-ink'
+                                ? 'bg-[var(--cs-diff-add-bg)] text-[var(--cs-ok)]'
                                 : 'text-ink-soft'
                             }`}
                           >
@@ -388,7 +387,7 @@ export function CodeComparisonPage({
                     {activeAnnotation.summary}
                   </p>
                 </div>
-                <div className="rounded-[14px] border border-line bg-mist p-4 space-y-3">
+                <div className="rounded-[6px] border border-line bg-mist p-4 space-y-3">
                   <div>
                     <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                       Impacted Symbols

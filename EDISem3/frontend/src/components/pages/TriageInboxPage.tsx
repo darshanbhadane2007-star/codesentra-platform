@@ -662,19 +662,19 @@ export function TriageInboxPage({
         <div className="px-3 py-1.5 bg-[var(--cs-surface)] border-b border-[var(--cs-border)] font-mono text-[11.5px] text-[var(--cs-ink-muted)]">
           {hunk.header}
         </div>
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-x-auto bg-[var(--cs-surface)]">
           {viewMode === 'unified' ? (
-            <table className="w-full border-collapse font-mono text-[12.5px] leading-[1.6] tabular-nums">
+            <table className="cs-diff-table">
               <tbody>
                 {hunk.lines.map((line, lIdx) => {
                   const isAdd = line.type === 'add'
                   const isDel = line.type === 'del'
-                  const rowClass = isAdd ? 'diff-add' : isDel ? 'diff-del' : 'bg-[var(--cs-canvas)]'
+                  const rowClass = isAdd ? 'diff-add' : isDel ? 'diff-del' : 'bg-[var(--cs-surface)]'
                   const gutClass = isAdd
                     ? 'diff-add-gutter'
                     : isDel
                       ? 'diff-del-gutter'
-                      : 'text-[var(--cs-ink-muted)] bg-[var(--cs-surface)]'
+                      : 'text-[var(--cs-ink-muted)] bg-[var(--cs-canvas)]'
                   const sign = isAdd ? '+' : isDel ? '-' : ' '
                   const signColor = isAdd ? 'text-[var(--cs-ok)]' : isDel ? 'text-[var(--cs-danger)]' : 'text-[var(--cs-ink-muted)]'
                   const autoNote = !attachedNote && riskNote && (isAdd || isDel) ? riskNote : undefined
@@ -683,19 +683,19 @@ export function TriageInboxPage({
                   return (
                     <React.Fragment key={lIdx}>
                       <tr className={rowClass}>
-                        <td className={`w-[44px] min-w-[44px] px-2 text-right select-none text-[11px] border-r border-[var(--cs-border)] ${gutClass}`}>
+                        <td className={`cs-diff-gutter w-[44px] min-w-[44px] border-r border-[var(--cs-border)] ${gutClass}`}>
                           {line.oldNum ?? ''}
                         </td>
-                        <td className={`w-[44px] min-w-[44px] px-2 text-right select-none text-[11px] border-r border-[var(--cs-border)] ${gutClass}`}>
+                        <td className={`cs-diff-gutter w-[44px] min-w-[44px] border-r border-[var(--cs-border)] ${gutClass}`}>
                           {line.newNum ?? ''}
                         </td>
                         <td className={`w-[22px] min-w-[22px] text-center select-none ${signColor}`}>{sign}</td>
-                        <td className="px-2 whitespace-pre text-[var(--cs-ink)]">{renderHighlighted(line.text)}</td>
+                        <td className="cs-diff-code text-[var(--cs-ink)]">{renderHighlighted(line.text)}</td>
                       </tr>
                       {noteToShow && !dismissed.includes(noteToShow.id) && (
                         <tr className="bg-[var(--cs-canvas)]">
                           <td colSpan={4} className="p-0 border-y border-[var(--cs-border)]">
-                            {renderInlineNote(noteToShow)}
+                            <div className="sticky left-0 max-w-[min(calc(100vw-48px),760px)]">{renderInlineNote(noteToShow)}</div>
                           </td>
                         </tr>
                       )}
@@ -705,25 +705,25 @@ export function TriageInboxPage({
               </tbody>
             </table>
           ) : (
-            <table className="w-full border-collapse font-mono text-[12.5px] leading-[1.6] tabular-nums table-fixed min-w-[720px]">
+            <table className="cs-diff-table min-w-[720px]">
               <tbody>
                 {splitPairs(hunk.lines).map((pair, pIdx) => {
                   const L = pair.left
                   const R = pair.right
-                  const lBg = L ? (L.type === 'del' ? 'diff-del' : 'bg-[var(--cs-canvas)]') : 'bg-[var(--cs-surface)]'
-                  const rBg = R ? (R.type === 'add' ? 'diff-add' : 'bg-[var(--cs-canvas)]') : 'bg-[var(--cs-surface)]'
-                  const lGut = L?.type === 'del' ? 'diff-del-gutter' : 'text-[var(--cs-ink-muted)] bg-[var(--cs-surface)]'
-                  const rGut = R?.type === 'add' ? 'diff-add-gutter' : 'text-[var(--cs-ink-muted)] bg-[var(--cs-surface)]'
+                  const lBg = L ? (L.type === 'del' ? 'diff-del' : 'bg-[var(--cs-surface)]') : 'bg-[var(--cs-canvas)]'
+                  const rBg = R ? (R.type === 'add' ? 'diff-add' : 'bg-[var(--cs-surface)]') : 'bg-[var(--cs-canvas)]'
+                  const lGut = L?.type === 'del' ? 'diff-del-gutter' : 'text-[var(--cs-ink-muted)] bg-[var(--cs-canvas)]'
+                  const rGut = R?.type === 'add' ? 'diff-add-gutter' : 'text-[var(--cs-ink-muted)] bg-[var(--cs-canvas)]'
                   const autoNote = !attachedNote && riskNote && (R?.type === 'add' || L?.type === 'del') ? riskNote : undefined
                   if (autoNote) attachedNote = true
                   const noteToShow = R?.note ?? autoNote
                   return (
                     <React.Fragment key={pIdx}>
                       <tr>
-                        <td className={`w-[40px] px-2 text-right select-none text-[11px] border-r border-[var(--cs-border)] ${lGut}`}>
+                        <td className={`cs-diff-gutter w-[40px] min-w-[40px] border-r border-[var(--cs-border)] ${lGut}`}>
                           {L?.oldNum ?? ''}
                         </td>
-                        <td className={`w-1/2 px-2 whitespace-pre overflow-hidden text-ellipsis border-r border-[var(--cs-border)] ${lBg} text-[var(--cs-ink)]`}>
+                        <td className={`cs-diff-code w-1/2 border-r border-[var(--cs-border)] ${lBg} text-[var(--cs-ink)]`}>
                           {L ? (
                             <>
                               <span className={`mr-1 select-none ${L.type === 'del' ? 'text-[var(--cs-danger)]' : ''}`}>
@@ -733,10 +733,10 @@ export function TriageInboxPage({
                             </>
                           ) : null}
                         </td>
-                        <td className={`w-[40px] px-2 text-right select-none text-[11px] border-r border-[var(--cs-border)] ${rGut}`}>
+                        <td className={`cs-diff-gutter w-[40px] min-w-[40px] border-r border-[var(--cs-border)] ${rGut}`}>
                           {R?.newNum ?? ''}
                         </td>
-                        <td className={`w-1/2 px-2 whitespace-pre overflow-hidden text-ellipsis ${rBg} text-[var(--cs-ink)]`}>
+                        <td className={`cs-diff-code w-1/2 ${rBg} text-[var(--cs-ink)]`}>
                           {R ? (
                             <>
                               <span className={`mr-1 select-none ${R.type === 'add' ? 'text-[var(--cs-ok)]' : ''}`}>
@@ -750,7 +750,7 @@ export function TriageInboxPage({
                       {noteToShow && !dismissed.includes(noteToShow.id) && (
                         <tr className="bg-[var(--cs-canvas)]">
                           <td colSpan={4} className="p-0 border-y border-[var(--cs-border)]">
-                            {renderInlineNote(noteToShow)}
+                            <div className="sticky left-0 max-w-[min(calc(100vw-48px),760px)]">{renderInlineNote(noteToShow)}</div>
                           </td>
                         </tr>
                       )}
@@ -894,7 +894,7 @@ export function TriageInboxPage({
             placeholder="Filter PRs, files, SHA..."
             aria-label="Filter pull requests, files, or SHA"
             autoComplete="off"
-            className="w-full h-[30px] pl-8 pr-7 text-[12px] bg-[var(--cs-search-bg)] border border-[var(--cs-border)] rounded-[12px] text-[var(--cs-ink)] placeholder:text-[var(--cs-ink-muted)] focus:outline-none focus:border-[var(--cs-accent-border)] transition-colors"
+            className="w-full h-[30px] pl-8 pr-7 text-[12px] bg-[var(--cs-search-bg)] border border-[var(--cs-border)] rounded-[6px] text-[var(--cs-ink)] placeholder:text-[var(--cs-ink-muted)] focus:outline-none focus:border-[var(--cs-ink)] transition-colors"
           />
           {globalQuery ? (
             <button

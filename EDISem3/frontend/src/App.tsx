@@ -484,7 +484,7 @@ export default function App() {
       {session.method !== 'passkey' && selectedChangeset.analysis && ['code-comparison','test-selection','ai-risk','reports','test-results'].includes(activePage) ?
         <RepositoryReview key={selectedChangeset.id} project={selectedChangeset} page={activePage} chosen={selectedTests}
           query={globalQuery} threshold={threshold} setThreshold={updateThreshold} toggle={handleToggleManualOverride}
-          reset={()=>setManualOverrides({})} navigate={setActivePage}/> : needsData ? <section className="p-6 border border-line rounded-xl">
+          reset={()=>setManualOverrides({})} navigate={setActivePage}/> : needsData ? <section className="p-6 border border-line rounded-[6px] bg-paper">
         <h1 className="text-xl font-semibold">No results for this view</h1>
         <p className="my-4 text-muted">This project has no saved {activePage === 'test-results' ? 'test run' : 'analysis'} for this view. Choose another project or review your import.</p>
         <button onClick={()=>setActivePage('projects')} className="text-sage">View projects →</button>

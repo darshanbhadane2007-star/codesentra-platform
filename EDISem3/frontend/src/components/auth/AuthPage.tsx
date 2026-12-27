@@ -181,7 +181,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           theme: 'outline',
           size: 'large',
           type: 'standard',
-          shape: 'pill',
+          shape: 'rectangular',
           text: 'signin',
           logo_alignment: 'left',
           locale: 'en',
@@ -223,7 +223,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex h-[36px] items-center gap-2 rounded-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] px-4 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+            className="inline-flex h-[34px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to home
@@ -242,7 +242,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
       {/* Square Hairline Auth Card (DESIGN.md) */}
       <main className="w-full max-w-[460px] mx-auto px-5 py-12 my-auto">
-        <div className="border border-[var(--cs-border)] bg-[var(--cs-surface)] p-8 space-y-6">
+        <div className="rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] p-7 space-y-5">
           <div className="space-y-2 text-center">
             <img src="/mark.svg" alt="" width="44" height="44" className="cs-logo-img mx-auto mb-3" />
             <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--cs-ink)]">
@@ -290,7 +290,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                     setIsLoading(false)
                   }
                 }}
-                className="flex items-center gap-2 justify-center h-[40px] w-full rounded-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] transition-colors text-[13px] font-medium text-[var(--cs-ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 justify-center h-[38px] w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] transition-colors text-[13px] font-medium text-[var(--cs-ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3" />
@@ -298,7 +298,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 <span>GitHub{githubReady === false ? ' · Off' : ''}</span>
               </button>
               <div
-                className="w-full h-[40px] flex items-center justify-center overflow-hidden rounded-full text-xs text-[var(--cs-ink-muted)]"
+                className="w-full h-[38px] flex items-center justify-center overflow-hidden rounded-[6px] text-xs text-[var(--cs-ink-muted)]"
                 ref={googleButton}
               />
             </div>
@@ -338,7 +338,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                 </label>
                 <button
                   disabled={isLoading}
-                  className="h-[38px] rounded-full bg-[var(--cs-btn-primary-bg)] text-[var(--cs-btn-primary-fg)] font-medium cursor-pointer"
+                  className="h-[36px] rounded-[6px] bg-[var(--cs-btn-primary-bg)] text-[var(--cs-btn-primary-fg)] font-medium cursor-pointer"
                 >
                   Link Google and sign in
                 </button>
@@ -499,7 +499,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full inline-flex h-[42px] items-center justify-center gap-2 rounded-full bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] text-[14px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer disabled:opacity-60"
+              className="w-full inline-flex h-[38px] items-center justify-center gap-2 rounded-[6px] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer disabled:opacity-60"
             >
               {isLoading ? (
                 <>

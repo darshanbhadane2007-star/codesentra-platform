@@ -643,7 +643,7 @@ export function PeakChart({
   loop = 0,
   backdrop = false,
   formatValue,
-  font = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  font = "'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
   className,
   style,
 }: PeakChartProps) {

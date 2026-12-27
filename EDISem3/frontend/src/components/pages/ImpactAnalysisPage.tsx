@@ -130,7 +130,7 @@ export function ImpactAnalysisPage({
               type="button"
               onClick={() => setHopFilter(tab.value)}
               className={`rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${hopFilter === tab.value
-                  ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
+                  ? 'bg-sage text-white'
                   : 'bg-mist border border-line text-muted hover:text-ink'
                 }`}
             >
@@ -144,7 +144,7 @@ export function ImpactAnalysisPage({
             aria-label="Filter by severity"
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value as 'all' | RiskLevel)}
-            className="rounded-[12px] border border-line bg-paper px-3.5 py-2 text-[13px] text-ink focus:border-sage focus:outline-none"
+            className="rounded-[6px] border border-line bg-paper px-3.5 py-2 text-[13px] text-ink focus:border-sage focus:outline-none"
           >
             <option value="all">All Severities</option>
             <option value="critical">Critical</option>
@@ -160,7 +160,7 @@ export function ImpactAnalysisPage({
               value={localQuery}
               onChange={(e) => setLocalQuery(e.target.value)}
               placeholder="Search symbol or file..."
-              className="w-full rounded-[12px] border border-line bg-paper py-2 pl-9 pr-3 text-[13px] text-ink placeholder-muted focus:border-sage focus:outline-none"
+              className="w-full rounded-[6px] border border-line bg-paper py-2 pl-9 pr-3 text-[13px] text-ink placeholder-muted focus:border-sage focus:outline-none"
             />
           </div>
         </div>
@@ -270,7 +270,7 @@ export function ImpactAnalysisPage({
                   <GitMerge className="h-3.5 w-3.5 text-sage-deep" />
                   Call &amp; Contract Trace
                 </div>
-                <div className="rounded-[14px] border border-line bg-mist p-3.5 space-y-2">
+                <div className="rounded-[6px] border border-line bg-mist p-3.5 space-y-2">
                   {activeEntity.callPath.map((step, i) => (
                     <div key={i} className="flex items-center gap-2 text-[12.5px]">
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sage/25 text-[10px] font-bold text-sage-ink">
@@ -301,7 +301,7 @@ export function ImpactAnalysisPage({
                     return (
                       <div
                         key={tid}
-                        className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-mist px-3.5 py-2.5"
+                        className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-mist px-3.5 py-2.5"
                       >
                         <div className="min-w-0">
                           <div className="font-mono text-[12px] font-medium text-ink">

@@ -149,7 +149,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
         )
       case 'local_upload':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(245,166,35,0.3)] bg-[rgba(245,166,35,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[#F5A623]">
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(217,119,6,0.3)] bg-[var(--cs-warn-bg)] px-2 py-0.5 text-label-12-mono font-medium text-[var(--cs-warn)]">
             <Archive className="h-3 w-3" />
             ZIP Archive
           </span>
@@ -218,7 +218,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
         {/* Source Filter Tabs */}
-        <div className="inline-flex rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-0.5 text-button-12 font-medium">
+        <div className="inline-flex max-w-full overflow-x-auto rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-0.5 text-button-12 font-medium">
           {(
             [
               { id: 'all', label: 'All projects' },
@@ -250,7 +250,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search repositories or branches..."
-            className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] pl-8 pr-2.5 py-1 text-copy-13 text-[var(--cs-ink)] placeholder-[#666666] focus:border-[var(--cs-accent-border)] focus:outline-none transition-colors"
+            className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] pl-8 pr-2.5 py-1 text-copy-13 text-[var(--cs-ink)] placeholder:text-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none transition-colors"
           />
         </div>
       </div>

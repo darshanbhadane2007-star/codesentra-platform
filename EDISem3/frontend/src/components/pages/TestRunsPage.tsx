@@ -299,7 +299,7 @@ jobs:
               {c.repo}
             </h2>
             <p className="mt-1 text-xs text-[var(--cs-ink-muted)]">
-              Branch <code className="text-amber-300">{c.branch || 'main'}</code> · Commit{' '}
+              Branch <code className="text-[var(--cs-warn)]">{c.branch || 'main'}</code> · Commit{' '}
               <code className="text-[var(--cs-ink-secondary)]">{planTarget.slice(0, 10)}</code> · {chosen.length} selected test{' '}
               {chosen.length === 1 ? 'file' : 'files'}
             </p>
@@ -328,7 +328,7 @@ jobs:
                   value={workflowFile}
                   onChange={(e) => setWorkflowFile(e.target.value)}
                   aria-label="Select workflow"
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-[var(--cs-ink)]"
+                  className="rounded-lg border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-3 py-2 text-xs text-[var(--cs-ink)]"
                 >
                   {workflows.map((w) => (
                     <option key={w.path} value={w.filename}>
@@ -412,7 +412,7 @@ jobs:
         <div className="cs-panel cs-panel-hover p-4">
           <div className="text-xs text-[var(--cs-ink-muted)]">Latest run status</div>
           <div className="mt-2">
-            {activeRun ? statusPill(activeRun.status, activeRun.conclusion) : receipt ? statusPill('completed', receipt.status) : <span className="text-sm text-zinc-500">Not run yet</span>}
+            {activeRun ? statusPill(activeRun.status, activeRun.conclusion) : receipt ? statusPill('completed', receipt.status) : <span className="text-sm text-[var(--cs-ink-muted)]">Not run yet</span>}
           </div>
         </div>
         <div className="cs-panel cs-panel-hover p-4">
@@ -453,12 +453,12 @@ jobs:
           </div>
 
           {activeRun && (
-            <div className="border-b border-zinc-800/80 px-5 py-3">
+            <div className="border-b border-[var(--cs-border)] px-5 py-3">
               <div className="flex items-center justify-between text-xs text-[var(--cs-ink-muted)] mb-1.5">
                 <span>Execution progress</span>
-                <span className="font-mono text-amber-300">{progressPct}%</span>
+                <span className="font-mono text-[var(--cs-ink)]">{progressPct}%</span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-900">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--cs-surface-subtle)]">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
@@ -468,7 +468,7 @@ jobs:
                         ? 'var(--cs-danger-dot)'
                         : activeRun.conclusion === 'success'
                           ? 'var(--cs-ok-dot)'
-                          : 'linear-gradient(90deg, #f59e0b, #fbbf24)',
+                          : 'var(--cs-accent)',
                   }}
                 />
               </div>
@@ -481,7 +481,7 @@ jobs:
               <span>Loading live job steps…</span>
             </div>
           ) : jobs.length ? (
-            <div className="divide-y divide-zinc-800/80">
+            <div className="divide-y divide-[var(--cs-border-subtle)]">
               {jobs.map((job) => (
                 <div key={job.id ?? job.name} className="p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -489,7 +489,7 @@ jobs:
                       <span className="text-sm font-semibold text-[var(--cs-ink)]">{job.name}</span>
                       {statusPill(job.status, job.conclusion)}
                     </div>
-                    <span className="font-mono text-xs text-zinc-500">
+                    <span className="font-mono text-xs text-[var(--cs-ink-muted)]">
                       {durationText(job.startedAt, job.completedAt)}
                     </span>
                   </div>
@@ -502,21 +502,21 @@ jobs:
                         return (
                           <div
                             key={`${job.id}-${step.number}-${step.name}`}
-                            className="flex items-center justify-between gap-2 text-xs py-1 px-1.5 rounded hover:bg-zinc-900/60"
+                            className="flex items-center justify-between gap-2 text-xs py-1 px-1.5 rounded hover:bg-[var(--cs-hover)]"
                           >
                             <span className="flex items-center gap-2 text-[var(--cs-ink)] min-w-0">
                               {ok ? (
-                                <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
+                                <CheckCircle2 size={13} className="text-[var(--cs-ok-dot)] shrink-0" />
                               ) : fail ? (
-                                <XCircle size={13} className="text-red-400 shrink-0" />
+                                <XCircle size={13} className="text-[var(--cs-danger-dot)] shrink-0" />
                               ) : running ? (
-                                <Loader2 size={13} className="animate-spin text-amber-400 shrink-0" />
+                                <Loader2 size={13} className="animate-spin text-[var(--cs-accent)] shrink-0" />
                               ) : (
-                                <Clock size={13} className="text-zinc-500 shrink-0" />
+                                <Clock size={13} className="text-[var(--cs-ink-muted)] shrink-0" />
                               )}
                               <span className="truncate">{step.name}</span>
                             </span>
-                            <span className="text-[11px] text-zinc-500 capitalize shrink-0">
+                            <span className="text-[11px] text-[var(--cs-ink-muted)] capitalize shrink-0">
                               {(step.conclusion || step.status).replace(/_/g, ' ')}
                             </span>
                           </div>
@@ -545,17 +545,17 @@ jobs:
             <div className="cs-panel-header">
               <strong>Selected Test Queue ({chosen.length})</strong>
             </div>
-            <div className="divide-y divide-zinc-800/80 max-h-64 overflow-auto">
+            <div className="divide-y divide-[var(--cs-border-subtle)] max-h-64 overflow-auto">
               {chosen.length ? (
                 chosen.map((t) => (
                   <div key={t.id} className="px-4 py-2.5 text-xs space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <code className="text-[var(--cs-ink)] break-all">{t.filePath}</code>
-                      <span className="font-mono text-amber-400 shrink-0">
+                      <span className="font-mono text-[var(--cs-warn)] shrink-0">
                         {Math.round(t.confidence * 100)}%
                       </span>
                     </div>
-                    <div className="text-[11px] text-zinc-500">
+                    <div className="text-[11px] text-[var(--cs-ink-muted)]">
                       {activeRun
                         ? (activeRun.conclusion || activeRun.status || 'queued').replace(/_/g, ' ')
                         : 'Pending run'}
@@ -563,7 +563,7 @@ jobs:
                   </div>
                 ))
               ) : (
-                <div className="p-4 text-xs text-zinc-500">No tests selected in Test Plan.</div>
+                <div className="p-4 text-xs text-[var(--cs-ink-muted)]">No tests selected in Test Plan.</div>
               )}
             </div>
           </section>
@@ -573,13 +573,14 @@ jobs:
               <div className="cs-panel-header">
                 <strong>Recent Runs</strong>
               </div>
-              <div className="divide-y divide-zinc-800/80 max-h-64 overflow-auto">
+              <div className="divide-y divide-[var(--cs-border-subtle)] max-h-64 overflow-auto">
                 {runs.map((r) => (
                   <button
                     key={r.id ?? r.number}
+                    type="button"
                     onClick={() => r.id && setSelectedRunId(r.id)}
-                    className={`w-full text-left px-4 py-2.5 text-xs transition hover:bg-zinc-900/70 ${
-                      selectedRunId === r.id ? 'bg-amber-500/10 border-l-2 border-amber-400' : ''
+                    className={`w-full text-left px-4 py-2.5 text-xs transition hover:bg-[var(--cs-hover)] cursor-pointer ${
+                      selectedRunId === r.id ? 'bg-[var(--cs-active)] border-l-2 border-[var(--cs-accent)]' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -588,7 +589,7 @@ jobs:
                       </span>
                     </div>
                     <div className="mt-1 flex items-center justify-between">
-                      <span className="text-[11px] text-zinc-500">{r.branch}</span>
+                      <span className="text-[11px] text-[var(--cs-ink-muted)]">{r.branch}</span>
                       {statusPill(r.status, r.conclusion)}
                     </div>
                   </button>

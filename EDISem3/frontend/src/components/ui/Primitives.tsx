@@ -19,7 +19,7 @@ export function Chip({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-medium leading-4 ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-[4px] px-2 py-0.5 text-[11.5px] font-medium leading-4 tabular-nums ${styles[variant]} ${className}`}
     >
       {children}
     </span>
@@ -44,9 +44,9 @@ export function Card({
     lg: 'p-6',
   }
   const surfaceMap = {
-    primary: 'bg-[var(--cs-surface)] rounded-none border border-[var(--cs-border)]',
-    nested: 'bg-[var(--cs-canvas)] rounded-none border border-[var(--cs-border)]',
-    elevated: 'bg-[var(--cs-surface-subtle)] rounded-none border border-[var(--cs-border)]',
+    primary: 'bg-[var(--cs-surface)] rounded-[6px] border border-[var(--cs-border)]',
+    nested: 'bg-[var(--cs-canvas)] rounded-[6px] border border-[var(--cs-border)]',
+    elevated: 'bg-[var(--cs-surface-subtle)] rounded-[6px] border border-[var(--cs-border)]',
   }
   return <div className={`${surfaceMap[surface]} ${paddingMap[padded]} ${className}`}>{children}</div>
 }
@@ -80,7 +80,7 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium text-[var(--cs-btn-primary-fg)] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] border border-[var(--cs-btn-primary-bg)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[var(--cs-btn-primary-fg)] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] border border-[var(--cs-btn-primary-bg)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -105,7 +105,7 @@ export function SecondaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium text-[var(--cs-ink)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] border border-[var(--cs-border)] hover:border-[var(--cs-accent-border)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[var(--cs-ink)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] border border-[var(--cs-border)] hover:border-[var(--cs-border-strong)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -130,7 +130,7 @@ export function GhostButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:bg-[var(--cs-hover)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[6px] font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:bg-[var(--cs-hover)] transition-colors disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none ${sizeClasses[size]} ${className}`}
     >
       {children}
     </button>
@@ -150,8 +150,8 @@ const RISK_CONFIG: Record<RiskLevel, { label: string; cls: string; dot: string }
   },
   medium: {
     label: 'Medium',
-    cls: 'bg-[var(--cs-accent-tint)] text-[var(--cs-ink)] border-[var(--cs-accent-border)]',
-    dot: 'bg-[var(--cs-accent)]',
+    cls: 'bg-[var(--cs-warn-bg)] text-[var(--cs-warn)] border-[var(--cs-warn-border)]',
+    dot: 'bg-[var(--cs-warn-dot)]',
   },
   low: {
     label: 'Low',
@@ -164,7 +164,7 @@ export function RiskBadge({ level, score }: { level: RiskLevel; score?: number }
   const item = RISK_CONFIG[level]
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${item.cls}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-[11.5px] font-medium tabular-nums ${item.cls}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
       {item.label}
@@ -201,7 +201,7 @@ export function TestStatusBadge({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${map[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-[11.5px] font-medium ${map[status]}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${dot[status]}`} />
       {labels[status]}

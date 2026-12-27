@@ -181,7 +181,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
           <div
             role="tablist"
             aria-label="Telemetry metric"
-            className="flex items-center gap-1 rounded-[12px] border border-line bg-mist p-1"
+            className="flex items-center gap-1 rounded-[6px] border border-line bg-mist p-1"
           >
             {(Object.keys(REPORT_METRIC_META) as ReportMetric[]).map((m) => (
               <button
@@ -190,9 +190,9 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                 role="tab"
                 aria-selected={metric === m}
                 onClick={() => setMetric(m)}
-                className={`rounded-[9px] px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                className={`rounded-[4px] px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
                   metric === m
-                    ? 'bg-paper text-ink border border-line shadow-[0_1px_2px_rgba(36,51,42,0.08)]'
+                    ? 'bg-paper text-ink border border-line'
                     : 'border border-transparent text-muted hover:text-ink'
                 }`}
               >
@@ -221,7 +221,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
               <span>Weekly Ledger · Full Suite vs. AI-Selected</span>
               <span className="font-mono normal-case tracking-normal text-[12px]">runtime in mins</span>
             </div>
-            <div className="overflow-x-auto rounded-[16px] border border-line">
+            <div className="overflow-x-auto rounded-[6px] border border-line">
               <table className="w-full min-w-[520px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-line bg-mist text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
@@ -292,7 +292,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                 { label: 'Mins saved / wk', value: (latest.fullSuiteMins - latest.selectedSuiteMins).toFixed(1) },
                 { label: 'PRs / wk', value: String(latest.prsAnalyzed) },
               ].map((item) => (
-                <div key={item.label} className="rounded-[14px] border border-line bg-mist px-4 py-3">
+                <div key={item.label} className="rounded-[6px] border border-line bg-mist px-4 py-3">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     {item.label}
                   </div>
@@ -329,7 +329,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
                   onClick={() => setExportFormat(fmt)}
                   className={`rounded-[10px] px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors cursor-pointer ${
                     exportFormat === fmt
-                      ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
+                      ? 'bg-sage text-white'
                       : 'border border-line bg-mist text-muted hover:text-ink'
                   }`}
                 >
@@ -344,7 +344,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
           </SecondaryButton>
         </div>
 
-        <pre className="h-64 overflow-auto rounded-[14px] border border-line bg-mist p-4 font-mono text-[12px] leading-[18px] text-ink-soft">
+        <pre className="h-64 overflow-auto rounded-[6px] border border-line bg-mist p-4 font-mono text-[12px] leading-[18px] text-ink-soft">
           {buildReportPayload()}
         </pre>
       </Card>

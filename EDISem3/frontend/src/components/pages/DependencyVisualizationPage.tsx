@@ -112,7 +112,7 @@ export function DependencyVisualizationPage({
                 onClick={() => toggleLayer(layer)}
                 className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'border-line bg-paper text-ink shadow-[0_1px_2px_rgba(36,51,42,0.06)]'
+                    ? 'border-line bg-paper text-ink'
                     : 'border-dashed border-line bg-transparent text-muted opacity-70 hover:opacity-100'
                 }`}
               >
@@ -374,7 +374,7 @@ export function DependencyVisualizationPage({
               </p>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-[12px] border border-line bg-mist p-3.5">
+                <div className="rounded-[6px] border border-line bg-mist p-3.5">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     30d Churn
                   </div>
@@ -382,7 +382,7 @@ export function DependencyVisualizationPage({
                     {selectedNode.churn} commits
                   </div>
                 </div>
-                <div className="rounded-[12px] border border-line bg-mist p-3.5">
+                <div className="rounded-[6px] border border-line bg-mist p-3.5">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     Branch Cov.
                   </div>

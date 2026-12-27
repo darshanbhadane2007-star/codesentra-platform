@@ -111,7 +111,7 @@ export function AiRiskAssessmentPage({
             </div>
           </div>
 
-          <div className="w-full rounded-[14px] border border-line bg-mist p-4 text-left space-y-1.5">
+          <div className="w-full rounded-[6px] border border-line bg-mist p-4 text-left space-y-1.5">
             <div className="flex items-center justify-between text-[12px]">
               <span className="text-muted font-normal">Mitigation Readiness</span>
               <span className="font-medium text-ink">
@@ -153,7 +153,7 @@ export function AiRiskAssessmentPage({
             {changeset.riskFactors.map((factor) => (
               <div
                 key={factor.id}
-                className="rounded-[14px] border border-line bg-mist p-4 space-y-2.5"
+                className="rounded-[6px] border border-line bg-mist p-4 space-y-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
@@ -211,10 +211,10 @@ export function AiRiskAssessmentPage({
                   key={item.id}
                   type="button"
                   onClick={() => onToggleMitigation(item.id)}
-                  className={`flex w-full items-start gap-3.5 rounded-[14px] border p-4 text-left transition-colors cursor-pointer ${
+                  className={`flex w-full items-start gap-3.5 rounded-[6px] border p-4 text-left transition-colors cursor-pointer ${
                     checked
                       ? 'border-line bg-mist/60 opacity-75'
-                      : 'border-line bg-paper hover:border-sage/60 shadow-[0_1px_2px_rgba(36,51,42,0.05)]'
+                      : 'border-line bg-paper hover:border-sage/60'
                   }`}
                 >
                   {checked ? (
@@ -293,7 +293,7 @@ export function AiRiskAssessmentPage({
             {changeset.diffFiles.map((file) => (
               <div
                 key={file.id}
-                className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-mist px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-mist px-4 py-3"
               >
                 <div className="min-w-0">
                   <div className="font-mono text-[12.5px] font-medium text-ink truncate">

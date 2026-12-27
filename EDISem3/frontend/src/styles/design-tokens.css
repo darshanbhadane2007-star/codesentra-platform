@@ -1,94 +1,95 @@
 /* ==========================================================================
-   CodeSentra Global Design System — Warm Cream Editorial Palette
-   Derived from DESIGN.md ("Cloudflare: Build for the agent era") tuned to
-   warm cream surfaces (#f6f2ed / #fbf9f6 / #efeae3) instead of stark white,
-   restrained orange accent (#ff5e1f alpha tints & 2px active underlines only),
-   1px warm hairline dividers, square 0px cards, pill utility controls,
-   flat 12px search trigger, zero drop shadows, event-driven motion only.
+   CodeSentra Global Design System — Light Engineering Workspace
+   Graphite PR inbox / Linear light mode / GitHub Desktop aesthetic.
+   Flat hairline borders (#E4E4E7), 4px–6px radii, zero gradients/glows/shadows,
+   Geist UI + Geist Mono code (ligatures disabled on diffs/code), tabular-nums.
    ========================================================================== */
 
 :root {
-  /* Typography — Roboto + Roboto Mono with standard engineering line-height scale */
-  --cs-font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --cs-font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Typography — Geist + Geist Mono */
+  --cs-font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --cs-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Predefined line-height & tracking scale (Material / WCAG / Tailwind standard) */
-  --cs-leading-tight: 1.15;    /* Display & H1 headings */
+  /* Line-height & tracking scale */
+  --cs-leading-tight: 1.18;    /* Display & H1 headings */
   --cs-leading-heading: 1.25;  /* H2 section headings */
   --cs-leading-snug: 1.35;     /* H3 / card titles */
   --cs-leading-ui: 1.4;        /* Buttons, nav links, compact labels */
   --cs-leading-meta: 1.45;     /* Captions & metadata */
-  --cs-leading-body: 1.6;      /* Body copy & paragraphs (WCAG >= 1.5) */
+  --cs-leading-body: 1.55;     /* Body copy & paragraphs */
   --cs-leading-code: 1.6;      /* Diffs, logs, monospace blocks */
 
-  --cs-tracking-display: -0.02em;
-  --cs-tracking-heading: -0.015em;
-  --cs-tracking-snug: -0.01em;
-  --cs-tracking-body: 0em;
+  --cs-tracking-display: -0.025em;
+  --cs-tracking-heading: -0.02em;
+  --cs-tracking-snug: -0.015em;
+  --cs-tracking-body: -0.005em;
 
-  /* Restrained orange accent (alpha tints & 2px underlines ONLY) */
-  --cs-accent: #ff5e1f;
-  --cs-accent-tint: #ff5e1f33;
-  --cs-accent-tint-soft: rgba(255, 94, 31, 0.12);
-  --cs-accent-border: #ff5e1f80;
+  /* Neutral Engineering Palette (exact spec tokens) */
+  --cs-canvas: #FAFAFA;
+  --cs-surface: #FFFFFF;
+  --cs-surface-subtle: #F4F4F5;
+  --cs-hover: #F4F4F5;
+  --cs-active: #F4F4F5;
+  --cs-ink: #18181B;
+  --cs-ink-secondary: #52525B;
+  --cs-ink-muted: #71717A;
+  --cs-border: #E4E4E7;
+  --cs-border-subtle: #E4E4E7;
+  --cs-border-strong: #D4D4D8;
+  --cs-search-bg: #FFFFFF;
+  --cs-header-bg: #FFFFFF;
 
-  /* Shape & Geometry tokens */
-  --cs-radius-card: 0px;
+  /* Neutral primary focus/active accent (no loud orange/purple/cyan) */
+  --cs-accent: #18181B;
+  --cs-accent-tint: #F4F4F5;
+  --cs-accent-tint-soft: #F4F4F5;
+  --cs-accent-border: #18181B;
+
+  /* Shape & Geometry tokens (4px–6px max radii) */
+  --cs-radius-card: 6px;
   --cs-radius-sm: 4px;
   --cs-radius-md: 6px;
-  --cs-radius-search: 12px;
-  --cs-radius-pill: 9999px;
-  --layout-header-height: 72px;
-  --layout-card-padding: 32px;
+  --cs-radius-search: 6px;
+  --cs-radius-pill: 6px;
+  --layout-header-height: 56px;
+  --layout-card-padding: 20px;
 
-  /* Warm Cream Palette (single cohesive light theme — no stark white glare) */
-  --cs-canvas: #f5f0e8;
-  --cs-surface: #fbf8f3;
-  --cs-surface-subtle: #eee8de;
-  --cs-hover: #e8e1d5;
-  --cs-active: #faeee6;
-  --cs-ink: #262320;
-  --cs-ink-secondary: rgba(38, 35, 32, 0.84);
-  --cs-ink-muted: rgba(38, 35, 32, 0.68);
-  --cs-border: #ddd6ca;
-  --cs-border-subtle: #e6dfd3;
-  --cs-border-strong: #c4bbb0;
-  --cs-search-bg: #fbf8f3;
-  --cs-header-bg: rgba(245, 240, 232, 0.94);
+  /* Brand SVG filter (wordmark.svg & mark.svg are #f4f6f8 -> #18181B ink) */
+  --cs-logo-filter: invert(1) brightness(0.11);
 
-  /* Brand SVG filter (wordmark.svg & mark.svg are #f4f6f8 -> warm espresso) */
-  --cs-logo-filter: invert(1) sepia(0.12) brightness(0.18);
+  /* Semantic Status Colors ONLY (exact spec tokens) */
+  --cs-ok: #15803D;
+  --cs-ok-dot: #15803D;
+  --cs-ok-bg: #EDF8F1;
+  --cs-ok-border: #BBF7D0;
 
-  /* Semantic Status Colors */
-  --cs-danger: #b42318;
-  --cs-danger-dot: #dc2626;
-  --cs-danger-bg: rgba(180, 35, 24, 0.08);
-  --cs-danger-border: rgba(180, 35, 24, 0.28);
-  --cs-warn: #92400e;
-  --cs-warn-dot: #d97706;
-  --cs-warn-bg: rgba(217, 119, 6, 0.1);
-  --cs-warn-border: rgba(217, 119, 6, 0.28);
-  --cs-ok: #166534;
-  --cs-ok-dot: #16a34a;
-  --cs-ok-bg: rgba(22, 163, 74, 0.09);
-  --cs-ok-border: rgba(22, 163, 74, 0.28);
-  --cs-info: #1d4ed8;
-  --cs-info-bg: rgba(29, 78, 216, 0.08);
+  --cs-danger: #B91C1C;
+  --cs-danger-dot: #B91C1C;
+  --cs-danger-bg: #FDEEEE;
+  --cs-danger-border: #FECACA;
+
+  --cs-warn: #B45309;
+  --cs-warn-dot: #B45309;
+  --cs-warn-bg: #FEF9C3;
+  --cs-warn-border: #FDE68A;
+
+  --cs-info: #52525B;
+  --cs-info-bg: #F4F4F5;
 
   /* Code Syntax & Diff Tokens */
-  --cs-tok-kw: #b8420c;
-  --cs-tok-str: #166534;
-  --cs-tok-cmt: #736b62;
-  --cs-tok-num: #9a5204;
-  --cs-diff-add-bg: rgba(22, 163, 74, 0.09);
-  --cs-diff-del-bg: rgba(180, 35, 24, 0.08);
-  --cs-diff-add-gutter: rgba(22, 163, 74, 0.16);
-  --cs-diff-del-gutter: rgba(180, 35, 24, 0.14);
+  --cs-tok-kw: #18181B;
+  --cs-tok-str: #15803D;
+  --cs-tok-cmt: #71717A;
+  --cs-tok-num: #B45309;
+  --cs-diff-add-bg: #EDF8F1;
+  --cs-diff-del-bg: #FDEEEE;
+  --cs-diff-add-gutter: #DCFCE7;
+  --cs-diff-del-gutter: #FEE2E2;
 
-  /* Primary Button (high-contrast espresso pill) */
-  --cs-btn-primary-bg: #262320;
-  --cs-btn-primary-fg: #fbf8f3;
-  --cs-btn-primary-hover: #171513;
+  /* Primary Button (crisp #18181B zinc-900) */
+  --cs-btn-primary-bg: #18181B;
+  --cs-btn-primary-fg: #FFFFFF;
+  --cs-btn-primary-hover: #27272A;
 
   /* Legacy alias mappings */
   --bg-canvas: var(--cs-canvas);
@@ -113,21 +114,19 @@
   filter: var(--cs-logo-filter);
 }
 
-/* Visible 2px focus ring using DESIGN.md accent border token */
+/* Crisp keyboard focus ring */
 :is(button, a, select, input, textarea):focus-visible {
-  outline: 2px solid var(--cs-accent-border);
+  outline: 2px solid var(--cs-ink);
   outline-offset: 2px;
 }
 
-/* Smooth, purposeful UI motion & reusable table styling (respects reduced motion) */
+/* Minimal, functional motion & loading track */
 @keyframes cs-fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -141,7 +140,7 @@
 }
 
 .cs-fade-in {
-  animation: cs-fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cs-fade-in 150ms ease both;
 }
 
 .cs-loading-track {
@@ -156,18 +155,20 @@
   position: absolute;
   inset: 0;
   width: 34%;
-  background: var(--cs-accent);
+  background: var(--cs-ink);
   animation: cs-progress 1.1s ease-in-out infinite;
 }
 
 .cs-bar-fill {
-  transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 260ms ease;
 }
 
+/* Structured engineering data tables */
 .cs-table-wrap {
   width: 100%;
   overflow-x: auto;
   border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
   background: var(--cs-surface);
 }
 
@@ -178,24 +179,25 @@
   font-size: 13px;
   line-height: 1.45;
   color: var(--cs-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .cs-table thead th {
   background: var(--cs-surface-subtle);
   color: var(--cs-ink-muted);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   text-align: left;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--cs-border);
   white-space: nowrap;
 }
 
 .cs-table tbody td {
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--cs-border-subtle);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--cs-border);
   vertical-align: middle;
 }
 
@@ -203,12 +205,35 @@
   border-bottom: 0;
 }
 
-.cs-table tbody tr {
-  transition: background-color 140ms ease;
+.cs-table tbody tr:hover {
+  background: var(--cs-surface-subtle);
 }
 
-.cs-table tbody tr:hover {
-  background: var(--cs-hover);
+/* Code & diff guarantees: pre, no ligatures, tabular numbers, full-width highlight */
+.cs-diff-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-family: var(--cs-font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-diff-table td.cs-diff-code {
+  white-space: pre;
+  font-variant-ligatures: none;
+  padding: 0 12px;
+}
+
+.cs-diff-table td.cs-diff-gutter {
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: right;
+  font-size: 11px;
+  padding: 0 8px;
+  white-space: nowrap;
 }
 
 /* Reduced motion compliance */
@@ -241,7 +266,7 @@
 }
 
 /* Syntax & Diff utility mappings */
-.cs-triage .tok-kw { color: var(--cs-tok-kw); }
+.cs-triage .tok-kw { color: var(--cs-tok-kw); font-weight: 500; }
 .cs-triage .tok-str { color: var(--cs-tok-str); }
 .cs-triage .tok-cmt { color: var(--cs-tok-cmt); font-style: italic; }
 .cs-triage .tok-num { color: var(--cs-tok-num); }
@@ -255,12 +280,15 @@
 .cs-triage .font-mono,
 .workspace .font-mono {
   font-family: var(--cs-font-mono);
+  font-variant-ligatures: none;
 }
 
-.cs-triage .tabular-nums {
+.cs-triage .tabular-nums,
+.workspace .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Neutral hairline scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -274,7 +302,7 @@
   background: var(--cs-border-strong);
   border: 2px solid transparent;
   background-clip: content-box;
-  border-radius: 9999px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

@@ -17,7 +17,6 @@ import {
   Lock,
   RefreshCw,
   Search,
-  Sparkles,
   UploadCloud,
   X,
 } from 'lucide-react'
@@ -693,7 +692,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                   aria-pressed={active}
                   type="button"
                   onClick={() => setActiveTab(tab.id as ImportTab)}
-                  className={`cs-source flex w-full h-full flex-col text-left rounded-xl p-4 border transition-colors cursor-pointer select-none ${
+                  className={`cs-source flex w-full h-full flex-col text-left rounded-[6px] p-4 border transition-colors cursor-pointer select-none ${
                     active
                       ? 'border-[var(--cs-border-strong)] bg-[var(--cs-hover)]'
                       : 'border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:border-[var(--cs-border-strong)] hover:bg-[var(--cs-surface-subtle)]'
@@ -1017,8 +1016,8 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                             onClick={() => handleSelectConnectRepo(repo)}
                             className={`flex items-center justify-between p-3 rounded-[6px] border transition-all cursor-pointer ${
                               isSelected
-                                ? 'border-[var(--cs-warn-border)] bg-[#18181d]'
-                                : 'border-transparent bg-[var(--cs-surface-subtle)] hover:border-[#3F3F46]'
+                                ? 'border-[var(--cs-accent-border)] bg-[var(--cs-active)]'
+                                : 'border-transparent bg-[var(--cs-surface-subtle)] hover:border-[var(--cs-border-strong)]'
                             }`}
                           >
                             <div className="min-w-0 pr-4">
@@ -1027,7 +1026,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                                   {repo.fullName}
                                 </span>
                                 {repo.private ? (
-                                  <span className="flex items-center gap-1 rounded bg-[#27272A] px-1.5 py-0.5 text-[10px] text-[var(--cs-ink-muted)]">
+                                  <span className="flex items-center gap-1 rounded border border-[var(--cs-border)] bg-[var(--cs-surface)] px-1.5 py-0.5 text-[10px] text-[var(--cs-ink-muted)]">
                                     <Lock className="h-2.5 w-2.5" /> Private
                                   </span>
                                 ) : (
@@ -1229,7 +1228,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     <button
                       type="button"
                       onClick={() => { setUploadError(null); setActiveTab('github_url') }}
-                      className="rounded-md border border-amber-500/40 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/25 shrink-0"
+                      className="rounded-md border border-[var(--cs-warn-border)] bg-[var(--cs-warn-bg)] px-3 py-1 text-xs font-semibold text-[var(--cs-warn)] hover:bg-[var(--cs-hover)] shrink-0 cursor-pointer"
                     >
                       Use GitHub URL →
                     </button>

@@ -14,7 +14,7 @@ const TONES: Record<ChartTone, { palette: PeakChartPalette; accent?: string }> =
   clay: { palette: PEAK_PALETTE_CLAY },
 }
 
-const CHART_FONT = "'Geist', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif"
+const CHART_FONT = "'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif"
 
 const CARD_RATIO = 696 / 540
 const CARD_RADIUS = 56 / 540

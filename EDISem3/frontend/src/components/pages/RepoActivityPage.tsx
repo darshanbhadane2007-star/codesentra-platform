@@ -194,15 +194,16 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex items-center gap-1 rounded-full border border-zinc-800 bg-zinc-950 p-1">
+            <div className="flex items-center gap-1 rounded-full border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-1">
               {tabs.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
+                  type="button"
                   onClick={() => onNavigate(id)}
                   aria-current={kind === id ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition cursor-pointer ${
                     kind === id
-                      ? 'bg-amber-500/15 text-amber-400 border border-amber-500/40'
+                      ? 'bg-[var(--cs-accent-tint)] text-[var(--cs-ink)] border border-[var(--cs-accent-border)]'
                       : 'text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] border border-transparent'
                   }`}
                 >
@@ -233,21 +234,22 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
         </div>
 
         {kind !== 'actions' && (
-          <div className="flex items-center gap-2 border-b border-zinc-800/80 px-5 py-2.5">
+          <div className="flex items-center gap-2 border-b border-[var(--cs-border)] px-5 py-2.5">
             {(['all', 'open', 'closed'] as const).map((s) => (
               <button
                 key={s}
+                type="button"
                 onClick={() => setStateFilter(s)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition cursor-pointer ${
                   stateFilter === s
-                    ? 'bg-amber-500/15 text-amber-400'
+                    ? 'bg-[var(--cs-accent-tint)] text-[var(--cs-ink)]'
                     : 'text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)]'
                 }`}
               >
                 {s}
               </button>
             ))}
-            <span className="ml-auto text-xs text-zinc-500">
+            <span className="ml-auto text-xs text-[var(--cs-ink-muted)]">
               {filtered.length} {filtered.length === 1 ? 'item' : 'items'}
             </span>
           </div>
@@ -277,11 +279,11 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
             <span>{query ? 'No matching entries.' : meta.empty}</span>
           </div>
         ) : (
-          <div className="divide-y divide-zinc-800/80">
+          <div className="divide-y divide-[var(--cs-border-subtle)]">
             {filtered.map((item, idx) => (
               <div
                 key={item.id ?? item.number ?? idx}
-                className="flex flex-col gap-2 px-5 py-3.5 transition hover:bg-zinc-900/60 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 px-5 py-3.5 transition hover:bg-[var(--cs-hover)] sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -290,7 +292,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                       {item.title}
                     </span>
                     {item.number != null && (
-                      <span className="text-xs font-mono text-zinc-500">#{item.number}</span>
+                      <span className="text-xs font-mono text-[var(--cs-ink-muted)]">#{item.number}</span>
                     )}
                   </div>
                   <div className="flex items-center gap-3 flex-wrap text-xs text-[var(--cs-ink-muted)]">
@@ -312,7 +314,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                     {kind === 'issues' && item.labels?.map((lbl) => (
                       <span
                         key={lbl}
-                        className="rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[11px] text-[var(--cs-ink-secondary)]"
+                        className="rounded-full border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-2 py-0.5 text-[11px] text-[var(--cs-ink-secondary)]"
                       >
                         {lbl}
                       </span>
@@ -373,7 +375,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                           ? 'rgba(34,197,94,0.12)'
                           : 'rgba(245,158,11,0.12)',
                     color: mergeStatus.merged
-                      ? '#d8b4fe'
+                      ? '#6b21a8'
                       : mergeStatus.mergeableState === 'dirty'
                         ? 'var(--cs-danger)'
                         : mergeStatus.mergeableState === 'clean'
@@ -411,10 +413,10 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
               <span>{diffError}</span>
             </div>
           ) : patches && patches.length ? (
-            <div className="divide-y divide-zinc-800/80">
+            <div className="divide-y divide-[var(--cs-border-subtle)]">
               {patches.map((row) => (
                 <details key={row.path} className="group">
-                  <summary className="cursor-pointer px-5 py-3 text-xs font-mono text-[var(--cs-ink)] hover:bg-zinc-900/60">
+                  <summary className="cursor-pointer px-5 py-3 text-xs font-mono text-[var(--cs-ink)] hover:bg-[var(--cs-hover)]">
                     {row.path}
                   </summary>
                   <pre className="cs-code-preview">

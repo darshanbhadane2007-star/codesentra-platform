@@ -6,7 +6,7 @@ import {
   Play,
   RotateCcw,
   SlidersHorizontal,
-  Sparkles,
+  Target,
   Square,
 } from 'lucide-react'
 import type { ChangesetAnalysis, RegressionTestCase, TestSuiteType } from '../../types/analysis'
@@ -109,7 +109,7 @@ export function RegressionTestSelectionPage({
               </span>
             </div>
             <Chip>
-              <Sparkles className="h-3 w-3" />
+              <Target className="h-3 w-3" />
               Threshold: {Math.round(threshold * 100)}%
             </Chip>
           </div>
@@ -122,7 +122,7 @@ export function RegressionTestSelectionPage({
                   key={p.label}
                   type="button"
                   onClick={() => onThresholdChange(p.threshold)}
-                  className={`rounded-[14px] border p-3.5 text-left transition-all cursor-pointer ${
+                  className={`rounded-[6px] border p-3.5 text-left transition-all cursor-pointer ${
                     active
                       ? 'border-sage bg-sage/10'
                       : 'border-line bg-mist hover:border-faint'
@@ -138,7 +138,7 @@ export function RegressionTestSelectionPage({
             })}
           </div>
 
-          <div className="rounded-[14px] border border-line bg-mist p-4 space-y-2.5">
+          <div className="rounded-[6px] border border-line bg-mist p-4 space-y-2.5">
             <div className="flex items-center justify-between text-[13px]">
               <span className="text-ink-soft font-medium">
                 Minimum Impact Confidence Score
@@ -181,7 +181,7 @@ export function RegressionTestSelectionPage({
                 { label: 'Est. runtime', value: `${totalMin.toFixed(1)}m`, tone: 'text-ink', icon: true },
                 { label: 'CI time saved', value: `${timeSavedPct}%`, tone: 'text-ink' },
               ].map((tile) => (
-                <div key={tile.label} className="rounded-[14px] border border-line bg-mist px-4 py-3">
+                <div key={tile.label} className="rounded-[6px] border border-line bg-mist px-4 py-3">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
                     {tile.label}
                   </div>
@@ -233,7 +233,7 @@ export function RegressionTestSelectionPage({
                 onClick={() => setSuiteFilter(suite)}
                 className={`rounded-[10px] px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
                   suiteFilter === suite
-                    ? 'bg-sage text-white shadow-[0_4px_12px_-6px_rgba(47,69,53,0.6)]'
+                    ? 'bg-sage text-white'
                     : 'border border-line bg-paper text-muted hover:text-ink'
                 }`}
               >

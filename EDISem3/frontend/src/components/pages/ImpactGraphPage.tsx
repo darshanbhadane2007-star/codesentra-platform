@@ -9,7 +9,7 @@ import {
   Pause,
   Play,
   ShieldAlert,
-  Sparkles,
+  Activity,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react'
@@ -267,19 +267,19 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
   return (
     <div className="space-y-5 cs-fade-up">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--cs-border)] pb-4">
         <div>
           <span className="cs-micro inline-flex items-center gap-1.5">
             <span
-              className={`h-1.5 w-1.5 rounded-full ${playing ? 'bg-amber-400 animate-ping' : 'bg-zinc-500'}`}
+              className={`h-1.5 w-1.5 rounded-full ${playing ? 'bg-[var(--cs-ink)]' : 'bg-[var(--cs-ink-muted)]'}`}
             />
             {autoTrace ? 'Auto-Tracing Blast Radius' : playing ? 'Live Signal Flow' : 'Paused'}
           </span>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[var(--cs-ink)]">
+          <h1 className="mt-2 text-[24px] font-semibold tracking-tight text-[var(--cs-ink)]">
             Change Impact &amp; Dependency Map
           </h1>
           <p className="mt-1 text-sm text-[var(--cs-ink-muted)]">
-            Tracing <code className="text-amber-300">{changeset.repo}</code> ·{' '}
+            Tracing <code className="text-[var(--cs-warn)]">{changeset.repo}</code> ·{' '}
             <code className="text-[var(--cs-ink-secondary)]">{changeset.baseBranch}</code> →{' '}
             <code className="text-[var(--cs-ink-secondary)]">{changeset.branch}</code>
           </p>
@@ -288,11 +288,12 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
           {(['all', 'above', 'selected'] as const).map((f) => (
             <button
               key={f}
+              type="button"
               onClick={() => setFilter(f)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                 filter === f
-                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.18)]'
-                  : 'border-zinc-800 bg-zinc-950 text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:border-zinc-700'
+                  ? 'border-[var(--cs-accent-border)] bg-[var(--cs-accent-tint)] text-[var(--cs-ink)]'
+                  : 'border-[var(--cs-border)] bg-[var(--cs-surface)] text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:border-[var(--cs-border-strong)]'
               }`}
             >
               {f === 'all' ? 'All tests' : f === 'above' ? `Score ≥ ${Math.round(threshold * 100)}%` : 'Selected only'}
@@ -321,7 +322,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-semibold text-[var(--cs-ink)]">{value}</span>
-              {sub && <span className="text-xs text-zinc-500 uppercase">{sub}</span>}
+              {sub && <span className="text-xs text-[var(--cs-ink-muted)] uppercase">{sub}</span>}
             </div>
           </div>
         ))}
@@ -333,15 +334,15 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
           <div className="cs-panel-header flex-wrap gap-2">
             <div className="flex items-center gap-2 text-xs text-[var(--cs-ink-secondary)]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" /> Changed files
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--cs-accent)]" /> Changed files
               </span>
-              <span className="text-zinc-600">→</span>
+              <span className="text-[var(--cs-ink-muted)]">→</span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-400" /> Modules
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--cs-border-strong)]" /> Modules
               </span>
-              <span className="text-zinc-600">→</span>
+              <span className="text-[var(--cs-ink-muted)]">→</span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e]" /> Tests
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--cs-ok-dot)]" /> Tests
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -354,7 +355,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
                   else setActiveId(null)
                 }}
               >
-                <Sparkles size={13} /> {autoTrace ? 'Stop trace' : 'Auto-trace'}
+                <Activity size={13} /> {autoTrace ? 'Stop trace' : 'Auto-trace'}
               </button>
               <button
                 className="cs-button"
@@ -399,7 +400,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
                   minWidth: 760,
                   display: 'block',
                   backgroundImage:
-                    'radial-gradient(rgba(245,158,11,0.08) 1px, transparent 1px)',
+                    'none',
                   backgroundSize: '24px 24px',
                 }}
                 role="img"
@@ -591,7 +592,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
               </div>
               <div className="text-[var(--cs-ink-muted)]">{activeNode.meta}</div>
               {activeNode.reason && (
-                <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[var(--cs-ink-secondary)] leading-relaxed">
+                <div className="rounded-lg border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-3 text-[var(--cs-ink-secondary)] leading-relaxed">
                   {activeNode.reason}
                 </div>
               )}
@@ -607,10 +608,10 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
             </div>
           ) : (
             <p className="text-xs leading-relaxed text-[var(--cs-ink-muted)]">
-              Hover or click any node to spotlight its live propagation path. Hit <strong className="text-amber-300">Auto-trace</strong> to cycle through every changed file automatically.
+              Hover or click any node to spotlight its live propagation path. Hit <strong className="text-[var(--cs-ink)]">Auto-trace</strong> to cycle through every changed file automatically.
             </p>
           )}
-          <div className="border-t border-zinc-800 pt-4 space-y-2">
+          <div className="border-t border-[var(--cs-border)] pt-4 space-y-2">
             <button className="cs-button w-full justify-between" onClick={() => onNavigate('test-selection')}>
               Open Test Plan <ArrowRight size={13} />
             </button>

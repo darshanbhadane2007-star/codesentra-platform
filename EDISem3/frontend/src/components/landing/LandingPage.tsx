@@ -125,7 +125,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
       className="min-h-screen w-full bg-[var(--cs-canvas)] text-[var(--cs-ink)] font-sans antialiased"
     >
       {/* 72px DESIGN.md Header: Logo left, centered nav, pill utilities right */}
-      <header className="sticky top-0 z-40 h-[72px] w-full bg-[var(--cs-header-bg)] backdrop-blur-md border-b border-[var(--cs-border-subtle)]">
+      <header className="sticky top-0 z-40 h-[64px] w-full bg-[var(--cs-header-bg)] border-b border-[var(--cs-border)]">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <a
             href="#overview"
@@ -156,7 +156,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="rounded-full px-3.5 py-2 text-[14px] font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:bg-[var(--cs-hover)] transition-colors cursor-pointer"
+                className="rounded-[6px] px-3 py-1.5 text-[13px] font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:bg-[var(--cs-hover)] transition-colors cursor-pointer"
               >
                 {item.label}
               </button>
@@ -167,7 +167,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
             <button
               type="button"
               onClick={() => onAuth('sign-in')}
-              className="inline-flex h-[38px] items-center gap-1.5 rounded-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] px-4 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
             >
               <LogIn className="hidden sm:block h-3.5 w-3.5 text-[var(--cs-ink-muted)]" />
               Sign in
@@ -175,7 +175,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
             <button
               type="button"
               onClick={() => onAuth('sign-up')}
-              className="inline-flex h-[38px] items-center gap-1.5 rounded-full bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-4 text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
             >
               <UserPlus className="hidden sm:block h-3.5 w-3.5" />
               Start building
@@ -188,7 +188,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         {/* HERO: Unobstructed, crisp TRUE 4K (3840x2160) video filling the band */}
         <section
           id="overview"
-          className="relative w-full h-[calc(100svh-72px)] min-h-[540px] max-h-[860px] overflow-hidden bg-[#0a0c10] border-b border-[var(--cs-border)]"
+          className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#18181B] border-b border-[var(--cs-border)]"
         >
           <div className="absolute inset-0 z-0">
             <CinematicHero
@@ -200,7 +200,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           {/* Compact bottom-left warm cream panel — razor-sharp text, keeps 4K video wide open */}
           <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-lg bg-[var(--cs-surface)]/95 border border-[var(--cs-border)] p-6 sm:p-7">
+              <div className="max-w-lg rounded-[6px] bg-[var(--cs-surface)]/95 border border-[var(--cs-border)] p-6">
                 <div className="inline-flex items-center gap-2 text-[12px] font-mono text-[var(--cs-ink-muted)] mb-2.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-accent)]" />
                   CodeSentra AI · Change impact & regression selection
@@ -215,7 +215,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={() => onAuth('sign-up')}
-                    className="inline-flex h-[40px] items-center gap-2 rounded-full bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-5 text-[14px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
+                    className="inline-flex h-[38px] items-center gap-2 rounded-[6px] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-4 text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
                   >
                     Open workspace
                     <ArrowRight className="h-4 w-4" />
@@ -224,7 +224,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                     <button
                       type="button"
                       onClick={onExploreDemo}
-                      className="inline-flex h-[40px] items-center gap-2 rounded-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] px-5 text-[14px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                      className="inline-flex h-[38px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-4 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
                     >
                       Explore demo
                     </button>
@@ -235,7 +235,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               <button
                 type="button"
                 onClick={() => scrollToSection('capabilities')}
-                className="self-start sm:self-end inline-flex h-[40px] items-center gap-2 rounded-full border border-[var(--cs-border)] bg-[var(--cs-surface)]/95 hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] px-4 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                className="self-start sm:self-end inline-flex h-[36px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)]/95 hover:bg-[var(--cs-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
               >
                 <span>Capabilities</span>
                 <ArrowDown className="h-3.5 w-3.5" />
@@ -344,9 +344,11 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   return (
                     <button
                       key={t.key}
+                      id={`showcase-tab-${t.key}`}
                       type="button"
                       role="tab"
                       aria-selected={active}
+                      aria-controls={`showcase-panel-${t.key}`}
                       onClick={() => setActiveTab(t.key)}
                       className={`pb-3 text-[14px] font-medium border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
                         active
@@ -361,7 +363,12 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               </div>
             </div>
 
-            <div className="mt-8 border border-[var(--cs-border)] bg-[var(--cs-canvas)]">
+            <div
+              role="tabpanel"
+              id={`showcase-panel-${activeTab}`}
+              aria-labelledby={`showcase-tab-${activeTab}`}
+              className="mt-8 border border-[var(--cs-border)] bg-[var(--cs-canvas)]"
+            >
               {activeTab === 'diff' && (
                 <div>
                   <div className="flex items-center justify-between border-b border-[var(--cs-border)] bg-[var(--cs-surface)] px-5 py-3 text-[12px] font-mono text-[var(--cs-ink-muted)]">
@@ -476,7 +483,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={() => onAuth('sign-in')}
-                    className="self-start inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] px-4 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                    className="self-start inline-flex h-[34px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
                   >
                     {cta}
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -502,7 +509,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               <button
                 type="button"
                 onClick={() => onAuth('sign-in')}
-                className="inline-flex h-[42px] items-center gap-2 rounded-full bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-6 text-[14px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
+                className="inline-flex h-[38px] items-center gap-2 rounded-[6px] bg-[var(--cs-btn-primary-bg)] hover:bg-[var(--cs-btn-primary-hover)] px-5 text-[13px] font-medium text-[var(--cs-btn-primary-fg)] transition-colors cursor-pointer"
               >
                 Open CodeSentra AI
                 <ArrowRight className="h-4 w-4" />
@@ -510,7 +517,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
               <button
                 type="button"
                 onClick={() => onAuth('sign-up')}
-                className="inline-flex h-[42px] items-center gap-2 rounded-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:bg-[var(--cs-hover)] hover:border-[var(--cs-accent-border)] px-6 text-[14px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                className="inline-flex h-[38px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
               >
                 Create account
               </button>

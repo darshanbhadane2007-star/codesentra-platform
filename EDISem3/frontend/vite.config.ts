@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => {
   }
 })
 
-// The public font files can be Git LFS pointers in a clean checkout.
+// Emit self-hosted Geist & Geist Mono variable fonts straight from node_modules/geist
 function geistFonts(): Plugin {
   const fonts = new Map<string, Buffer>()
   for (const [family, name] of [['geist-sans', 'Geist'], ['geist-mono', 'GeistMono']]) {
@@ -68,6 +68,7 @@ function geistFonts(): Plugin {
         const font = fonts.get((req.url ?? '').split('?')[0])
         if (!font) return next()
         res.setHeader('Content-Type', 'font/woff2')
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
         res.end(font)
       })
     },

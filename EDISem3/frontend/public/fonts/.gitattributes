@@ -1,3 +1,0 @@
-# The submitted OFL-licensed font is small and must be usable in every clone.
-# Override the higher-level Git LFS rule only for this 39 KiB brand font.
-MonaSans-Variable.woff2 -filter -diff -merge -text

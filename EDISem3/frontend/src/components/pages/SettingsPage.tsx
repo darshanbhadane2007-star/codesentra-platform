@@ -65,6 +65,10 @@ export function SettingsPage({
   }
 
   const refreshGitHub = useCallback(async () => {
+    if (user.method === 'passkey') {
+      setGhStatus({ connected: false, login: null, authorizationAvailable: null, loading: false, error: null })
+      return
+    }
     setGhStatus((s) => ({ ...s, loading: true, error: null }))
     try {
       const res = await getGitHubOAuthStatus()
@@ -84,7 +88,7 @@ export function SettingsPage({
         error: e instanceof Error ? e.message : 'Unable to check GitHub status.',
       })
     }
-  }, [])
+  }, [user.method])
 
   const refreshHealth = useCallback(async () => {
     const start = performance.now()
@@ -103,6 +107,10 @@ export function SettingsPage({
   }, [])
 
   const refreshAutomation = useCallback(async () => {
+    if (user.method === 'passkey') {
+      setAutomationError(null)
+      return
+    }
     setAutomationError(null)
     try {
       const data = await fetchAutomationStatus()
@@ -110,7 +118,7 @@ export function SettingsPage({
     } catch (e) {
       setAutomationError(e instanceof Error ? e.message : 'Unable to load automation status.')
     }
-  }, [])
+  }, [user.method])
 
   useEffect(() => {
     void refreshGitHub()
@@ -136,6 +144,10 @@ export function SettingsPage({
   }
 
   const handleVerifySession = async () => {
+    if (user.method === 'passkey') {
+      showSaved('Demo session active (local sample workspace).')
+      return
+    }
     try {
       const me = await apiRequest<{ email: string }>('/auth/me')
       showSaved(`Session valid for ${me.email}.`)
@@ -156,9 +168,9 @@ export function SettingsPage({
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--cs-border)] pb-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[var(--cs-ink)]">Settings</h1>
+          <h1 className="text-[24px] font-semibold tracking-tight text-[var(--cs-ink)]">Settings</h1>
           <p className="mt-1 text-sm text-[var(--cs-ink-muted)]">
             Manage your account, GitHub integration, regression test threshold, and CI automation.
           </p>
@@ -166,7 +178,7 @@ export function SettingsPage({
         {savedToast && (
           <div
             role="status"
-            className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 text-xs font-medium text-amber-300"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--cs-warn-border)] bg-[var(--cs-warn-bg)] px-3.5 py-1.5 text-xs font-medium text-[var(--cs-warn)]"
           >
             <CheckCircle2 size={14} />
             {savedToast}
@@ -198,7 +210,7 @@ export function SettingsPage({
               <div className="mt-1 font-medium text-[var(--cs-ink)]">{user.organization || 'Personal'}</div>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-zinc-800/80 pt-4">
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--cs-border)] pt-4">
             <button className="cs-button" onClick={() => void handleVerifySession()}>
               <Shield size={14} />
               Verify session
@@ -228,7 +240,7 @@ export function SettingsPage({
         </div>
         <div className="p-5 space-y-4">
           {ghStatus.error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+            <div className="rounded-lg border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] px-3.5 py-2.5 text-xs text-[var(--cs-danger)]">
               {ghStatus.error}
             </div>
           )}
@@ -242,8 +254,12 @@ export function SettingsPage({
                   </>
                 ) : (
                   <>
-                    <XCircle size={16} className="text-zinc-500" />
-                    {ghStatus.loading ? 'Checking connection…' : 'Not connected'}
+                    <XCircle size={16} className="text-[var(--cs-ink-muted)]" />
+                    {ghStatus.loading
+                      ? 'Checking connection…'
+                      : user.method === 'passkey'
+                        ? 'Sign in to connect GitHub'
+                        : 'Not connected'}
                   </>
                 )}
               </div>
@@ -266,13 +282,13 @@ export function SettingsPage({
             </div>
           </div>
           {confirmDisconnect && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] px-4 py-3 text-xs text-[var(--cs-danger)]">
               <span>Remove your saved GitHub token from CodeSentra?</span>
               <div className="flex items-center gap-2">
                 <button
                   className="cs-button"
                   disabled={disconnecting}
-                  style={{ borderColor: 'rgba(239,68,68,0.5)', color: '#fca5a5' }}
+                  style={{ borderColor: 'var(--cs-danger-border)', color: 'var(--cs-danger)' }}
                   onClick={() => void handleDisconnect()}
                 >
                   {disconnecting ? 'Disconnecting…' : 'Confirm disconnect'}
@@ -316,14 +332,14 @@ export function SettingsPage({
                 onThresholdChange(Number(e.target.value) / 100)
                 showSaved(`Default threshold set to ${e.target.value}%.`)
               }}
-              className="w-full accent-zinc-200 cursor-pointer"
+              className="w-full accent-[var(--cs-accent)] cursor-pointer"
             />
             <p className="text-xs text-[var(--cs-ink-muted)]">
               Tests scored at or above this Random Forest threshold are selected automatically in your Test Plan.
               Stored locally in your browser so it persists across reloads.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-zinc-800/80 pt-4">
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--cs-border)] pt-4">
             <button
               className="cs-button"
               onClick={() => {
@@ -368,25 +384,25 @@ export function SettingsPage({
         </div>
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-            <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
+            <div className="rounded-lg border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-3.5">
               <div className="text-xs text-[var(--cs-ink-muted)]">Backend API</div>
               <div className="mt-1 flex items-center gap-2 font-medium text-[var(--cs-ink)]">
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    health.ok === true ? 'bg-emerald-400' : health.ok === false ? 'bg-red-400' : 'bg-amber-400'
+                    health.ok === true ? 'bg-[var(--cs-ok-dot)]' : health.ok === false ? 'bg-[var(--cs-danger-dot)]' : 'bg-[var(--cs-warn-dot)]'
                   }`}
                 />
                 {health.detail}
                 {health.ms != null && <span className="text-xs text-[var(--cs-ink-muted)]">{health.ms}ms</span>}
               </div>
             </div>
-            <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
+            <div className="rounded-lg border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-3.5">
               <div className="text-xs text-[var(--cs-ink-muted)]">Webhook Outbox</div>
               <div className="mt-1 font-medium text-[var(--cs-ink)]">
                 {automationError ? 'Unavailable' : automation ? (automation.enabled ? 'Enabled' : 'Paused') : 'Checking…'}
               </div>
             </div>
-            <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5">
+            <div className="rounded-lg border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-3.5">
               <div className="text-xs text-[var(--cs-ink-muted)]">CI Deliveries / Results</div>
               <div className="mt-1 font-mono font-medium text-[var(--cs-ink)]">
                 {automation ? `${automation.recentDeliveries.length} / ${automation.recentCiResults.length}` : '—'}
@@ -394,10 +410,10 @@ export function SettingsPage({
             </div>
           </div>
 
-          <div className="space-y-1.5 border-t border-zinc-800/80 pt-4">
+          <div className="space-y-1.5 border-t border-[var(--cs-border)] pt-4">
             <div className="text-xs font-medium text-[var(--cs-ink-muted)]">GitHub Webhook Endpoint</div>
             <div className="flex flex-wrap items-center gap-2">
-              <code className="flex-1 min-w-[200px] truncate rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-amber-300">
+              <code className="flex-1 min-w-[200px] truncate rounded-lg border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-3 py-2 text-xs text-[var(--cs-ink)]">
                 {webhookUrl}
               </code>
               <button className="cs-button" onClick={() => void handleCopyWebhook()}>
