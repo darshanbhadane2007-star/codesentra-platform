@@ -32,13 +32,11 @@ jobs:
           docker exec cs-api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/api/health').read())"
           docker run --rm -e JWT_SECRET -v "$PWD/EDISem3/backend/tests:/app/tests:ro" cs-audit sh -ec 'pip install --target=/tmp/deps pytest httpx && PYTHONPATH=/tmp/deps:/app:/app/ml python -m pytest -q -p no:cacheprovider tests'
   visual:
-    # The theme toggle is on main. This job has only read access.
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           lfs: true
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -57,7 +55,7 @@ jobs:
           from playwright.sync_api import sync_playwright
           with sync_playwright() as p:
               browser=p.chromium.launch()
-              for mode in ['dark','light']:
+              for mode in ['light','dark']:
                   for width in [390,1440]:
                       page=browser.new_page(color_scheme=mode,viewport={'width':width,'height':860})
                       for path in ['','login']:
@@ -83,14 +81,17 @@ jobs:
               page.route('**/api/**',route_api)
               page.goto(BASE+'/workspace',wait_until='networkidle')
               colors=set()
-              for mode in ['dark','light']:
-                  if mode=='light':
-                      page.get_by_role('button',name='Switch workspace to light theme').first.click()
+              for mode in ['light','dark']:
+                  if mode=='dark':
+                      page.get_by_role('button',name='Switch workspace to dark theme').first.click()
                   panel=page.locator('.cs-triage[data-cs-theme="'+mode+'"]')
                   panel.wait_for(timeout=8000)
                   colors.add(panel.evaluate('el=>getComputedStyle(el).backgroundColor'))
                   for width in [1440,390]:
                       page.set_viewport_size(dict(width=width,height=860))
+                      page.wait_for_timeout(350)
+                      review=panel.locator('main > section').first.bounding_box()
+                      assert review['width'] >= width * 0.6, review
                       page.screenshot(path=f'screenshots/inbox-{mode}-{width}.png')
                       print(mode,width,page.evaluate('document.documentElement.scrollWidth'))
                       assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
