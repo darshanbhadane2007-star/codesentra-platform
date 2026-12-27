@@ -230,7 +230,7 @@ jobs:
     )}
     {page==='code-comparison'  && <>
       <div className="cs-panel" style={{padding:'14px 16px',marginBottom:'14px',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:'10px'}}>
-        <span style={{fontSize:'13px',color:'#d4d4d8',fontFamily:'Geist Mono, monospace'}}>{a.changedFilesCount} files · +{a.linesAdded} −{a.linesDeleted}</span>
+        <span style={{fontSize:'13px',color:'var(--cs-ink-secondary)',fontFamily:'var(--cs-font-mono)'}}>{a.changedFilesCount} files · +{a.linesAdded} −{a.linesDeleted}</span>
         <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
           <a className="cs-button" target="_blank" rel="noopener noreferrer" href={'https://github.com/'+c.repo+'/'+diff}>Open diff on GitHub ↗</a>
           {c.repositoryUrl && <button className="cs-button" onClick={()=>loadDiff()}>Load inline diff</button>}
@@ -243,7 +243,7 @@ jobs:
         <p>The saved test plan and risk still refer to {c.commitSha}.</p>
         {Array.from(patches).map(([path,patch])=><details key={path}><summary>{path}</summary><pre className="cs-code-preview">{patch||'Patch unavailable'}</pre></details>)}</section>}
       {!revision && files.map(f=><details key={f.id}><summary className="entry" style={{cursor:'pointer'}}><code>{f.path}</code><span>{f.status} · +{f.additions} −{f.deletions}</span></summary>
-        <pre className="cs-code-preview">{patches?.get(f.path)?.split('\n').map((line,i)=><div key={i} style={{color:line.startsWith('+')?'#22c55e':line.startsWith('-')?'#f87171':line.startsWith('@@')?'#fbbf24':'inherit'}}>{line}</div>)??(patches?'No patch returned. Check the upstream diff for binary or omitted content.':'Load the inline diff above.')}</pre></details>)}
+        <pre className="cs-code-preview">{patches?.get(f.path)?.split('\n').map((line,i)=><div key={i} style={{color:line.startsWith('+')?'var(--cs-ok)':line.startsWith('-')?'var(--cs-danger)':line.startsWith('@@')?'var(--cs-warn)':'inherit'}}>{line}</div>)??(patches?'No patch returned. Check the upstream diff for binary or omitted content.':'Load the inline diff above.')}</pre></details>)}
       {!files.length && <p>{query?'No matching paths.':'No file changes.'}</p>}
     </>}
     {(page==='ai-risk'||page==='reports') && <>
@@ -269,8 +269,19 @@ jobs:
         <span>Model: <strong>{a.defectRisk?.modelUsed || 'heuristic'}</strong> · {a.hunks??'Unknown'} diff hunks · {new Set(c.diffFiles.map(f=>f.module)).size} modules</span>
         <span className="text-[var(--cs-ink-muted)]">{summary}</span>
       </div>
+      {a.changedFilesCount === 0 && (
+        <div role="status" className="cs-panel p-4 mb-5 flex flex-wrap items-center justify-between gap-3" style={{borderColor:'var(--cs-warn-border)',background:'var(--cs-warn-bg)'}}>
+          <div className="text-[13px] text-[var(--cs-ink)] space-y-0.5">
+            <strong>Empty diff selected (0 files, +0 / −0).</strong>
+            <div className="text-[12.5px] text-[var(--cs-ink-secondary)]">
+              Commit <code>{c.commitSha}</code> has no line changes, so <code>{a.defectRisk?.modelUsed || 'random_forest_jit'}</code> returns the baseline ({c.overallRiskScore}/100, 0.00 pp SHAP). Compare two revisions with code changes (e.g. a feature branch against <code>main</code> or an earlier commit SHA) to get a non-zero ML risk breakdown.
+            </div>
+          </div>
+          <button className="cs-button cs-primary" onClick={()=>navigate('import-project')}>Change comparison</button>
+        </div>
+      )}
       {a.defectRisk?.attribution?.contributions && <section className="cs-panel p-5 mb-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--cs-border)]">
           <h2 style={{margin:0}}>Risk contributions</h2>
           <span className="text-xs text-[var(--cs-ink-muted)]">Grouped SHAP values vs baseline ({(100*a.defectRisk.attribution.baseline).toFixed(1)}%)</span>
         </div>
@@ -281,7 +292,7 @@ jobs:
         {c.diffFiles.some(f=>/auth|session|password|permission/i.test(f.path))?'Authentication paths changed. Review session and permission tests.':'Review changed paths and uncovered modules.'} {chosen.length<c.tests.length?'Run the full suite before merging critical changes.':''}
       </div>
       {page==='ai-risk' && <section className="cs-panel p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--cs-border)]">
           <div>
             <h2 style={{margin:0}}>Python import impact</h2>
             <p style={{margin:'4px 0 0'}}>Run <code>python codesentra-impact.py plan.json &gt; impact.json</code> locally, then upload <code>impact.json</code>.</p>
@@ -315,12 +326,12 @@ jobs:
     {page==='test-selection' && (() => {
       const latestRun = recentRuns[0]
       const runLabel = latestRun ? (latestRun.conclusion || latestRun.status || 'queued').replace(/_/g, ' ') : null
-      const runColor = latestRun?.conclusion === 'success' ? '#22c55e' : latestRun?.conclusion === 'failure' ? '#f87171' : '#fbbf24'
+      const runColor = latestRun?.conclusion === 'success' ? 'var(--cs-ok)' : latestRun?.conclusion === 'failure' ? 'var(--cs-danger)' : 'var(--cs-warn)'
       return <>
         <div className="cs-panel" style={{padding:'16px 18px',marginBottom:'14px',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:'12px'}}>
           <div>
             <h2 style={{margin:0,fontSize:'18px'}}>{chosen.length} selected · {a.totalTestsDiscovered} found</h2>
-            <p style={{margin:'4px 0 0',fontSize:'12.5px',color:'#a1a1aa'}}>
+            <p style={{margin:'4px 0 0',fontSize:'12.5px',color:'var(--cs-ink-muted)'}}>
               {latestRun
                 ? <>Latest CI run <strong>#{latestRun.number ?? '?'}</strong> on <code>{latestRun.branch}</code>: <strong style={{color:runColor,textTransform:'capitalize'}}>{runLabel}</strong></>
                 : <>No live test result recorded yet for this repository. Run tests to verify real outcomes.</>}
@@ -334,7 +345,7 @@ jobs:
         {c.tests.length>0 && !c.tests.some(t=>t.confidence>=threshold) && <p role="status">No scores met the threshold. All ranked files are selected automatically.</p>}
         {c.tests.length<a.totalTestsDiscovered && <p role="status">Only {c.tests.length} of {a.totalTestsDiscovered} discovered files have saved rankings.</p>}
         <details style={{marginBottom:'12px'}}>
-          <summary style={{cursor:'pointer',fontSize:'12px',color:'#8e8e98'}}>Advanced threshold ({Math.round(threshold*100)}%) · {a.mlSummary?.model_used}</summary>
+          <summary style={{cursor:'pointer',fontSize:'12px',color:'var(--cs-ink-muted)'}}>Advanced threshold ({Math.round(threshold*100)}%) · {a.mlSummary?.model_used}</summary>
           <div style={{display:'flex',flexWrap:'wrap',gap:'12px',alignItems:'center',padding:'10px 0'}}>
             <label style={{fontSize:'13px'}}>Minimum score {Math.round(threshold*100)}% <input type="range" min={0} max={1} step={0.01} value={threshold} onChange={e=>setThreshold(Number(e.target.value))}/></label>
             <button className="cs-button" onClick={reset}>Clear overrides</button>
