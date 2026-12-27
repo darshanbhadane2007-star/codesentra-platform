@@ -135,14 +135,14 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
     switch (source) {
       case 'github_oauth':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#30363D] bg-[#161B22] px-2 py-0.5 text-label-12-mono font-medium text-[#EDEDED]">
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-2 py-0.5 text-label-12-mono font-medium text-[var(--cs-ink)]">
             <GithubIcon className="h-3 w-3" />
             GitHub App
           </span>
         )
       case 'github_url':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#2E2E2E] bg-[#111111] px-2 py-0.5 text-label-12-mono font-medium text-[#EDEDED]">
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-2 py-0.5 text-label-12-mono font-medium text-[var(--cs-ink)]">
             <GithubIcon className="h-3 w-3" />
             Public URL
           </span>
@@ -156,7 +156,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
         )
       case 'local_git':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(34,160,107,0.3)] bg-[rgba(34,160,107,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[#22A06B]">
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(34,160,107,0.3)] bg-[rgba(34,160,107,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[var(--cs-ok)]">
             <FolderGit2 className="h-3 w-3" />
             Local Git
           </span>
@@ -169,8 +169,8 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
       case 'ready':
       case 'analyzed':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(34,160,107,0.3)] bg-[rgba(34,160,107,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[#22A06B]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#22A06B]" />
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(34,160,107,0.3)] bg-[rgba(34,160,107,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[var(--cs-ok)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-ok-dot)]" />
             Ready
           </span>
         )
@@ -178,15 +178,15 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
       case 'parsing':
       case 'pending':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#30363D] bg-[#161B22] px-2 py-0.5 text-label-12-mono font-medium text-[#EDEDED]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#EDEDED]" />
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-2 py-0.5 text-label-12-mono font-medium text-[var(--cs-ink)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-btn-primary-bg)]" />
             Processing
           </span>
         )
       case 'failed':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(229,72,77,0.3)] bg-[rgba(229,72,77,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[#E5484D]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#E5484D]" />
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[rgba(229,72,77,0.3)] bg-[rgba(229,72,77,0.1)] px-2 py-0.5 text-label-12-mono font-medium text-[var(--cs-danger)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-danger-dot)]" />
             Failed
           </span>
         )
@@ -196,10 +196,10 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col gap-3 border-b border-[#27272A] pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[var(--cs-border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-tight text-[#FAFAFA]">Repositories</h1>
-          <p className="mt-0.5 text-[14px] text-[#A1A1AA]">
+          <h1 className="text-[24px] font-semibold tracking-tight text-[var(--cs-ink)]">Repositories</h1>
+          <p className="mt-0.5 text-[14px] text-[var(--cs-ink-muted)]">
             Connected GitHub repositories and local archives ({projects.length} total).
           </p>
         </div>
@@ -218,7 +218,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
         {/* Source Filter Tabs */}
-        <div className="inline-flex rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] p-0.5 text-button-12 font-medium">
+        <div className="inline-flex rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-0.5 text-button-12 font-medium">
           {(
             [
               { id: 'all', label: 'All projects' },
@@ -233,8 +233,8 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
               onClick={() => setSourceFilter(tab.id)}
               className={`rounded-[4px] px-3 py-1 transition-colors cursor-pointer ${
                 sourceFilter === tab.id
-                  ? 'bg-[#1F1F1F] text-[#EDEDED]'
-                  : 'text-[#878787] hover:text-[#EDEDED]'
+                  ? 'bg-[var(--cs-hover)] text-[var(--cs-ink)]'
+                  : 'text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)]'
               }`}
             >
               {tab.label}
@@ -244,20 +244,20 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
 
         {/* Search Input */}
         <div className="relative min-w-[240px] sm:w-64">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#878787]" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--cs-ink-muted)]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search repositories or branches..."
-            className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] pl-8 pr-2.5 py-1 text-copy-13 text-[#EDEDED] placeholder-[#666666] focus:border-[#EDEDED] focus:outline-none transition-colors"
+            className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] pl-8 pr-2.5 py-1 text-copy-13 text-[var(--cs-ink)] placeholder-[#666666] focus:border-[var(--cs-accent-border)] focus:outline-none transition-colors"
           />
         </div>
       </div>
 
       {/* Error state */}
       {errorMessage && (
-        <div className="flex items-center gap-2.5 rounded-[6px] border border-[#E5484D]/30 bg-[rgba(229,72,77,0.1)] p-3 text-copy-13 text-[#E5484D]">
+        <div className="flex items-center gap-2.5 rounded-[6px] border border-[var(--cs-danger-border)]/30 bg-[rgba(229,72,77,0.1)] p-3 text-copy-13 text-[var(--cs-danger)]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>
@@ -266,20 +266,20 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
       {/* Loading state */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 space-y-3">
-          <Loader2 className="h-6 w-6 animate-spin text-[#EDEDED]" />
-          <div className="text-copy-14 text-[#878787]">Loading imported projects...</div>
+          <Loader2 className="h-6 w-6 animate-spin text-[var(--cs-ink)]" />
+          <div className="text-copy-14 text-[var(--cs-ink-muted)]">Loading imported projects...</div>
         </div>
       ) : filteredProjects.length === 0 ? (
         /* Empty State */
-        <Card padded="lg" className="border-dashed border-[#2E2E2E] text-center space-y-5 py-14">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#111111] text-[#878787] border border-[#2E2E2E]">
-            <FolderGit2 className="h-6 w-6 text-[#EDEDED]" />
+        <Card padded="lg" className="border-dashed border-[var(--cs-border)] text-center space-y-5 py-14">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--cs-surface)] text-[var(--cs-ink-muted)] border border-[var(--cs-border)]">
+            <FolderGit2 className="h-6 w-6 text-[var(--cs-ink)]" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
-            <h3 className="text-heading-16 text-[#EDEDED]">
+            <h3 className="text-heading-16 text-[var(--cs-ink)]">
               {searchQuery || sourceFilter !== 'all' ? 'No matching projects found' : 'No projects imported yet'}
             </h3>
-            <p className="text-copy-14 text-[#878787]">
+            <p className="text-copy-14 text-[var(--cs-ink-muted)]">
               {searchQuery || sourceFilter !== 'all'
                 ? 'Try adjusting your search query or switching the source filter.'
                 : 'Import a GitHub repository via public URL, connect your GitHub account, or upload local ZIP archives to begin regression testing.'}
@@ -307,16 +307,16 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
         </Card>
       ) : (
         /* 21st.dev Obsidian Dark Repository List */
-        <div className="rounded-[8px] border border-[#27272A] bg-[#111113] divide-y divide-[#1E1E22] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+        <div className="rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-surface)] divide-y divide-[var(--cs-border-subtle)] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
           {filteredProjects.map((project) => (
             <div
               key={project.id}
               onClick={(event) => project.sourceType === 'local_git' ? handleAnalyzeLocal(event, project.id) : onSelectProject(project)}
-              className="group flex flex-col gap-3 px-4 py-4 hover:bg-[#18181B] transition-colors cursor-pointer sm:flex-row sm:items-center sm:justify-between"
+              className="group flex flex-col gap-3 px-4 py-4 hover:bg-[var(--cs-hover)] transition-colors cursor-pointer sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[15px] font-semibold text-[#EDEDED] group-hover:text-white group-hover:underline truncate max-w-full">
+                  <span className="text-[15px] font-semibold text-[var(--cs-ink)] group-hover:text-[var(--cs-ink)] group-hover:underline truncate max-w-full">
                     {project.name}
                   </span>
                   {formatSourceBadge(project.sourceType)}
@@ -324,22 +324,22 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
                 </div>
 
                 {project.description ? (
-                  <p className="text-[13px] text-[#9CA3AF] line-clamp-1 max-w-2xl">
+                  <p className="text-[13px] text-[var(--cs-ink-muted)] line-clamp-1 max-w-2xl">
                     {project.description}
                   </p>
                 ) : null}
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-mono text-[#9CA3AF]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-mono text-[var(--cs-ink-muted)]">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#A1A1AA]" />
+                    <span className="h-2 w-2 rounded-full bg-[var(--cs-ink-muted)]" />
                     {project.language || 'Codebase'}
                     {project.filesCount > 0 ? ` · ${project.filesCount} files` : ''}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <GitBranch className="h-3 w-3" />
-                    <span className="text-[#EDEDED]">{project.baseRef || 'main'}</span>
+                    <span className="text-[var(--cs-ink)]">{project.baseRef || 'main'}</span>
                     <span>→</span>
-                    <span className="text-[#22A06B]">{project.targetRef || 'HEAD'}</span>
+                    <span className="text-[var(--cs-ok)]">{project.targetRef || 'HEAD'}</span>
                   </span>
                   {project.repoUrl && (
                     <a
@@ -347,7 +347,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 text-[#9CA3AF] hover:text-[#EDEDED] hover:underline"
+                      className="inline-flex items-center gap-1 text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] hover:underline"
                     >
                       <ExternalLink className="h-3 w-3" />
                       {project.repoUrl.replace(/^https?:\/\/github\.com\//, '')}
@@ -361,24 +361,24 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
                       type="button"
                       onClick={(event) => handleAnalyzeLocal(event, project.id)}
                       disabled={analyzingProjectId === project.id}
-                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#141418] px-2.5 py-1 text-[12px] text-[#EDEDED] hover:border-[#454545] disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-2.5 py-1 text-[12px] text-[var(--cs-ink)] hover:border-[var(--cs-border-strong)] disabled:opacity-60"
                     >
                       {analyzingProjectId === project.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
                       Refresh local analysis
                     </button>
                     {localAnalysisError[project.id] && (
-                      <p className="text-[12px] text-[#E5484D]">{localAnalysisError[project.id]}</p>
+                      <p className="text-[12px] text-[var(--cs-danger)]">{localAnalysisError[project.id]}</p>
                     )}
                     {localAnalysis[project.id] && (
-                      <div className="rounded-[6px] border border-[#23232A] bg-[#09090B] p-2.5 text-[12px] text-[#9CA3AF]">
-                        <div className="font-mono text-[#EDEDED]">
+                      <div className="rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-2.5 text-[12px] text-[var(--cs-ink-muted)]">
+                        <div className="font-mono text-[var(--cs-ink)]">
                           {localAnalysis[project.id].summary.changedFiles} changed files · {localAnalysis[project.id].summary.impactedTestFiles} test-file matches
                         </div>
                         <div className="mt-1 max-h-24 space-y-1 overflow-y-auto">
                           {localAnalysis[project.id].testCandidates.slice(0, 4).map((candidate) => (
                             <div key={candidate.testId} className="truncate">
                               <code>{candidate.testId}</code>
-                              <span className="ml-2 text-[#A1A1AA]">{candidate.impactType === 'direct_import' ? 'direct import' : 'path match'}</span>
+                              <span className="ml-2 text-[var(--cs-ink-muted)]">{candidate.impactType === 'direct_import' ? 'direct import' : 'path match'}</span>
                             </div>
                           ))}
                           {localAnalysis[project.id].testCandidates.length === 0 && <div>No static test matches found.</div>}
@@ -390,7 +390,7 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#141418] px-3 py-1.5 text-[12px] font-medium text-[#EDEDED] group-hover:border-[#454545]">
+                <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-3 py-1.5 text-[12px] font-medium text-[var(--cs-ink)] group-hover:border-[var(--cs-border-strong)]">
                   <span>{project.sourceType === 'local_git' ? 'Analyze' : 'Open'}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>
@@ -399,11 +399,11 @@ export function ProjectsPage({ user, onNavigate, onSelectProject, onDeleted }: P
                   onClick={(e) => handleDelete(e, project.id)}
                   disabled={deletingId === project.id}
                   aria-label={`Delete ${project.name}`}
-                  className="p-1.5 rounded-[6px] border border-transparent text-[#878787] hover:text-[#E5484D] hover:border-[#E5484D]/30 hover:bg-[rgba(229,72,77,0.08)] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-[6px] border border-transparent text-[var(--cs-ink-muted)] hover:text-[var(--cs-danger)] hover:border-[var(--cs-danger-border)]/30 hover:bg-[rgba(229,72,77,0.08)] transition-colors cursor-pointer"
                   title="Delete project"
                 >
                   {deletingId === project.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[#E5484D]" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[var(--cs-danger)]" />
                   ) : (
                     <Trash2 className="h-4 w-4" />
                   )}

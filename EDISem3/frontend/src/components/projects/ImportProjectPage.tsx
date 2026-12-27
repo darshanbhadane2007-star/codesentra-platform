@@ -537,13 +537,13 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
         }
       />
 
-      <div className="flex items-center gap-2 text-[13px] text-[#a5afbe]">
-        <Lock size={14} className="shrink-0 text-[#fbbf24]" aria-hidden />
+      <div className="flex items-center gap-2 text-[13px] text-[var(--cs-ink-muted)]">
+        <Lock size={14} className="shrink-0 text-[var(--cs-warn)]" aria-hidden />
         {user.accessToken ? 'Saved projects are private to your account.' : 'Sign in to save projects to your account.'}
       </div>
 
       {generalError && (
-        <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-4 text-[13px] text-[#DC5555] flex items-start gap-2.5">
+        <div className="rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] p-4 text-[13px] text-[var(--cs-danger)] flex items-start gap-2.5">
           <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
           <span>{generalError}</span>
         </div>
@@ -551,51 +551,51 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
       {/* SUCCESS CONFIRMATION MODAL / PANEL */}
       {successProject ? (
-        <Card padded="lg" className="border-[#22A06B]/30! bg-[#000000]! space-y-5">
+        <Card padded="lg" className="border-[var(--cs-ok-border)]! bg-[var(--cs-canvas)]! space-y-5">
           <div className="flex items-start gap-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(34,160,107,0.1)] text-[#22A06B] border border-[#22A06B]/30">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(34,160,107,0.1)] text-[var(--cs-ok)] border border-[var(--cs-ok-border)]">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2.5">
-                <h2 className="text-heading-20 font-semibold text-[#EDEDED]">{successProject.name}</h2>
+                <h2 className="text-heading-20 font-semibold text-[var(--cs-ink)]">{successProject.name}</h2>
                 <Chip variant="success">{successProject.sourceType === 'local_git' ? 'Local tracking ready' : 'Import Ready'}</Chip>
               </div>
-              <p className="text-copy-14 text-[#878787]">
+              <p className="text-copy-14 text-[var(--cs-ink-muted)]">
                 {successProject.description || 'Project successfully imported and indexed for AST regression analysis.'}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-[6px] border border-[#1F1F1F] bg-[#0A0A0A] p-3 text-label-12-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-[6px] border border-[var(--cs-border-subtle)] bg-[var(--cs-surface-subtle)] p-3 text-label-12-mono">
             <div>
-              <div className="text-[#878787]">SOURCE</div>
-              <div className="mt-1 font-medium text-[#EDEDED] uppercase">{successProject.sourceType.replace('_', ' ')}</div>
+              <div className="text-[var(--cs-ink-muted)]">SOURCE</div>
+              <div className="mt-1 font-medium text-[var(--cs-ink)] uppercase">{successProject.sourceType.replace('_', ' ')}</div>
             </div>
             <div>
-              <div className="text-[#878787]">BASELINE REF</div>
-              <div className="mt-1 font-medium text-[#EDEDED] truncate">{successProject.baseRef}</div>
+              <div className="text-[var(--cs-ink-muted)]">BASELINE REF</div>
+              <div className="mt-1 font-medium text-[var(--cs-ink)] truncate">{successProject.baseRef}</div>
             </div>
             <div>
-              <div className="text-[#878787]">COMPARISON TARGET</div>
-              <div className="mt-1 font-medium text-[#22A06B] truncate">{successProject.targetRef}</div>
+              <div className="text-[var(--cs-ink-muted)]">COMPARISON TARGET</div>
+              <div className="mt-1 font-medium text-[var(--cs-ok)] truncate">{successProject.targetRef}</div>
             </div>
             <div>
-              <div className="text-[#878787]">ESTIMATED FILES</div>
-              <div className="mt-1 font-medium text-[#EDEDED]">{successProject.filesCount} modules</div>
+              <div className="text-[var(--cs-ink-muted)]">ESTIMATED FILES</div>
+              <div className="mt-1 font-medium text-[var(--cs-ink)]">{successProject.filesCount} modules</div>
             </div>
           </div>
 
           {successProject.sourceType === 'local_git' && (
-            <div className="space-y-4 rounded-[6px] border border-[#1F1F1F] bg-[#080808] p-4">
+            <div className="space-y-4 rounded-[6px] border border-[var(--cs-border-subtle)] bg-[var(--cs-canvas)] p-4">
               <div>
-                <h3 className="text-[14px] font-semibold text-[#EDEDED]">Local change analysis</h3>
-                <p className="mt-1 text-[12px] text-[#878787]">
+                <h3 className="text-[14px] font-semibold text-[var(--cs-ink)]">Local change analysis</h3>
+                <p className="mt-1 text-[12px] text-[var(--cs-ink-muted)]">
                   Read-only Git diff and static test-file matching. Repository tests are not executed.
                 </p>
               </div>
               {localGitError && (
-                <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3 text-[12px] text-[#DC5555]">
+                <div className="rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] p-3 text-[12px] text-[var(--cs-danger)]">
                   {localGitError}
                 </div>
               )}
@@ -609,28 +609,28 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                       ['Lines removed', localGitAnalysis.summary.linesDeleted],
                       ['Test matches', localGitAnalysis.summary.impactedTestFiles],
                     ].map(([label, value]) => (
-                      <div key={label} className="rounded-[5px] border border-[#222] bg-[#050505] p-3">
-                        <div className="text-[10px] uppercase text-[#777]">{label}</div>
-                        <div className="mt-1 font-mono text-[16px] text-[#EDEDED]">{value}</div>
+                      <div key={label} className="rounded-[5px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-3">
+                        <div className="text-[10px] uppercase text-[var(--cs-ink-muted)]">{label}</div>
+                        <div className="mt-1 font-mono text-[16px] text-[var(--cs-ink)]">{value}</div>
                       </div>
                     ))}
                   </div>
                   <div className="max-h-56 space-y-2 overflow-y-auto">
                     {localGitAnalysis.testCandidates.length ? localGitAnalysis.testCandidates.map((candidate) => (
-                      <div key={candidate.testId} className="rounded-[5px] border border-[#222] bg-[#050505] p-3">
+                      <div key={candidate.testId} className="rounded-[5px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-3">
                         <div className="flex items-center justify-between gap-3">
-                          <code className="truncate text-[12px] text-[#EDEDED]">{candidate.testId}</code>
-                          <span className="shrink-0 font-mono text-[11px] text-[#60A5FA]">
+                          <code className="truncate text-[12px] text-[var(--cs-ink)]">{candidate.testId}</code>
+                          <span className="shrink-0 font-mono text-[11px] text-[var(--cs-info)]">
                             {candidate.impactType === 'direct_import' ? 'Direct import' : 'Path match'}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-[#878787]">{candidate.evidence.join(' ')}</p>
+                        <p className="mt-1 text-[11px] text-[var(--cs-ink-muted)]">{candidate.evidence.join(' ')}</p>
                       </div>
                     )) : (
-                      <p className="text-[12px] text-[#878787]">No direct import or test-path matches were found.</p>
+                      <p className="text-[12px] text-[var(--cs-ink-muted)]">No direct import or test-path matches were found.</p>
                     )}
                   </div>
-                  <div className="text-[11px] leading-relaxed text-[#777]">
+                  <div className="text-[11px] leading-relaxed text-[var(--cs-ink-muted)]">
                     {localGitAnalysis.limitations.join(' ')}
                   </div>
                 </>
@@ -695,22 +695,22 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                   onClick={() => setActiveTab(tab.id as ImportTab)}
                   className={`cs-source flex w-full h-full flex-col text-left rounded-xl p-4 border transition-colors cursor-pointer select-none ${
                     active
-                      ? 'border-[#454545] bg-[#161616]'
-                      : 'border-[#2E2E2E] bg-[#000000] hover:border-[#454545] hover:bg-[#0A0A0A]'
+                      ? 'border-[var(--cs-border-strong)] bg-[var(--cs-hover)]'
+                      : 'border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:border-[var(--cs-border-strong)] hover:bg-[var(--cs-surface-subtle)]'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div
                       className={`flex h-9 w-9 items-center justify-center rounded-[6px] ${
-                        active ? 'bg-[#EDEDED] text-black' : 'bg-[#111111] text-[#878787]'
+                        active ? 'bg-[var(--cs-btn-primary-bg)] text-[var(--cs-btn-primary-fg)]' : 'bg-[var(--cs-surface)] text-[var(--cs-ink-muted)]'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
                     </div>
-                    {active && <span className="h-1.5 w-1.5 rounded-full bg-[#EDEDED]" />}
+                    {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-btn-primary-bg)]" />}
                   </div>
-                  <div className="mt-3 text-label-14 font-semibold text-[#EDEDED]">{tab.title}</div>
-                  <div className="mt-1 text-copy-13 text-[#878787] leading-relaxed">{tab.desc}</div>
+                  <div className="mt-3 text-label-14 font-semibold text-[var(--cs-ink)]">{tab.title}</div>
+                  <div className="mt-1 text-copy-13 text-[var(--cs-ink-muted)] leading-relaxed">{tab.desc}</div>
                 </button>
                 </BorderBeam>
               )
@@ -723,14 +723,14 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
           {activeTab === 'github_url' && (
             <Card padded="lg" className="cs-import-panel space-y-6">
               <div className="space-y-1">
-                <h3 className="text-[17px] font-bold text-[#EDEDED]">Import by Public GitHub URL</h3>
-                <p className="text-[13.5px] text-[#878787]">
+                <h3 className="text-[17px] font-bold text-[var(--cs-ink)]">Import by Public GitHub URL</h3>
+                <p className="text-[13.5px] text-[var(--cs-ink-muted)]">
                   Paste a link to any public repository on GitHub. No separate GitHub authorization is required.
                 </p>
               </div>
 
               {urlError && (
-                <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3.5 text-[13px] text-[#DC5555] flex items-center gap-2.5">
+                <div className="rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] p-3.5 text-[13px] text-[var(--cs-danger)] flex items-center gap-2.5">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{urlError}</span>
                 </div>
@@ -738,19 +738,19 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
               {/* URL Input Box */}
               <div className="space-y-2">
-                <label className="block text-[13px] font-medium text-[#A0A0A0]">
+                <label className="block text-[13px] font-medium text-[var(--cs-ink-muted)]">
                   Repository URL or owner/repository
                 </label>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <div className="relative min-w-0 flex-1">
-                    <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#878787]" />
+                    <Globe className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
                     <input
                       type="text"
                       value={publicUrlInput}
                       onChange={(e) => setPublicUrlInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleInspectPublicUrl()}
                       aria-label="Repository URL or owner/repository" placeholder="https://github.com/owner/repository"
-                      className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2.5 pl-10 pr-3 text-[14px] font-mono text-[#EDEDED] placeholder-[#64748B] focus:border-[#EDEDED] focus:outline-none"
+                      className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2.5 pl-10 pr-3 text-[14px] font-mono text-[var(--cs-ink)] placeholder-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                     />
                   </div>
                   <PrimaryButton
@@ -766,14 +766,14 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     Inspect
                   </PrimaryButton>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#9198a1]">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--cs-ink-muted)]">
                   <span>Examples:</span>
                   <button
                     type="button"
                     onClick={() => {
                       setPublicUrlInput('https://github.com/facebook/react')
                     }}
-                    className="text-[#EDEDED] hover:underline cursor-pointer"
+                    className="text-[var(--cs-ink)] hover:underline cursor-pointer"
                   >
                     facebook/react
                   </button>
@@ -783,7 +783,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     onClick={() => {
                       setPublicUrlInput('https://github.com/vercel/next.js')
                     }}
-                    className="text-[#EDEDED] hover:underline cursor-pointer"
+                    className="text-[var(--cs-ink)] hover:underline cursor-pointer"
                   >
                     vercel/next.js
                   </button>
@@ -792,37 +792,37 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
               {/* Inspected Repository Card */}
               {urlRepoData && (
-                <div className="rounded-[8px] border border-[#2E2E2E] bg-[#000000] p-5 space-y-5 animate-in fade-in duration-200">
+                <div className="rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-5 space-y-5 animate-in fade-in duration-200">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
                       {urlRepoData.owner.avatarUrl ? (
                         <img
                           src={urlRepoData.owner.avatarUrl}
                           alt={urlRepoData.owner.login}
-                          className="h-10 w-10 rounded-full border border-[#2E2E2E]"
+                          className="h-10 w-10 rounded-full border border-[var(--cs-border)]"
                         />
                       ) : (
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111111] border border-[#2E2E2E]">
-                          <GithubIcon className="h-5 w-5 text-[#878787]" />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--cs-surface)] border border-[var(--cs-border)]">
+                          <GithubIcon className="h-5 w-5 text-[var(--cs-ink-muted)]" />
                         </div>
                       )}
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-[16px] font-bold text-white">{urlRepoData.fullName}</h4>
-                          <span className="rounded-full border border-[#2E2E2E] bg-[#111111] px-2 py-0.5 text-[10px] font-mono text-[#878787]">
+                          <h4 className="text-[16px] font-bold text-[var(--cs-ink)]">{urlRepoData.fullName}</h4>
+                          <span className="rounded-full border border-[var(--cs-border)] bg-[var(--cs-surface)] px-2 py-0.5 text-[10px] font-mono text-[var(--cs-ink-muted)]">
                             {urlRepoData.private ? 'Private' : 'Public'}
                           </span>
                         </div>
-                        <p className="text-[13px] text-[#878787] line-clamp-1 mt-0.5">
+                        <p className="text-[13px] text-[var(--cs-ink-muted)] line-clamp-1 mt-0.5">
                           {urlRepoData.description || 'No description provided.'}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 text-[12px] font-mono text-[#878787]">
+                    <div className="flex items-center gap-4 text-[12px] font-mono text-[var(--cs-ink-muted)]">
                       {urlRepoData.language && (
-                        <span className="flex items-center gap-1.5 text-[#60A5FA]">
-                          <span className="h-2 w-2 rounded-full bg-[#EDEDED]" />
+                        <span className="flex items-center gap-1.5 text-[var(--cs-info)]">
+                          <span className="h-2 w-2 rounded-full bg-[var(--cs-btn-primary-bg)]" />
                           {urlRepoData.language}
                         </span>
                       )}
@@ -832,17 +832,17 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                   </div>
 
                   {/* Branch and Comparison Selection */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[#2E2E2E] pt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[var(--cs-border)] pt-4">
                     <div className="space-y-1.5">
-                      <label className="block text-[12.5px] font-medium text-[#A0A0A0]">
+                      <label className="block text-[12.5px] font-medium text-[var(--cs-ink-muted)]">
                         Baseline Reference (Base Branch)
                       </label>
                       <div className="relative">
-                        <GitBranch className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#878787]" />
+                        <GitBranch className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
                         <select
                           value={urlBaseRef}
                           onChange={(e) => setUrlBaseRef(e.target.value)}
-                          className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-3 text-[13px] font-mono text-[#EDEDED] focus:border-[#EDEDED] focus:outline-none"
+                          className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 pl-9 pr-3 text-[13px] font-mono text-[var(--cs-ink)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                         >
                           {urlBranches.length > 0 ? (
                             urlBranches.map((b) => (
@@ -855,24 +855,24 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                           )}
                         </select>
                       </div>
-                      <span className="text-[11px] text-[#64748B]">
+                      <span className="text-[11px] text-[var(--cs-ink-muted)]">
                         The production or main baseline branch to compare changes against.
                       </span>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-[12.5px] font-medium text-[#A0A0A0]">
+                      <label className="block text-[12.5px] font-medium text-[var(--cs-ink-muted)]">
                         Comparison Target (Branch or Commit SHA)
                       </label>
                       <div className="relative">
-                        <GitCommitHorizontal className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#878787]" />
+                        <GitCommitHorizontal className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
                         <input
                           type="text"
                           value={urlTargetRef}
                           onChange={(e) => setUrlTargetRef(e.target.value)}
                           placeholder="e.g. feature-branch, PR head, or commit SHA"
                           list="branch-suggestions"
-                          className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-3 text-[13px] font-mono text-[#EDEDED] focus:border-[#EDEDED] focus:outline-none"
+                          className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 pl-9 pr-3 text-[13px] font-mono text-[var(--cs-ink)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                         />
                         <datalist id="branch-suggestions">
                           {urlBranches.map((b) => (
@@ -880,7 +880,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                           ))}
                         </datalist>
                       </div>
-                      <span className="text-[11px] text-[#64748B]">
+                      <span className="text-[11px] text-[var(--cs-ink-muted)]">
                         The branch or commit containing your modified code changes.
                       </span>
                     </div>
@@ -916,14 +916,14 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
           {activeTab === 'github_connect' && (
             <Card padded="lg" className="cs-import-panel space-y-6">
               <div className="space-y-1">
-                <h3 className="text-[17px] font-bold text-[#EDEDED]">Connect GitHub Account</h3>
-                <p className="text-[13.5px] text-[#878787]">
+                <h3 className="text-[17px] font-bold text-[var(--cs-ink)]">Connect GitHub Account</h3>
+                <p className="text-[13.5px] text-[var(--cs-ink-muted)]">
                   Connect once to browse repositories allowed by your GitHub permissions. Your connection is saved to your CodeSentra account.
                 </p>
               </div>
 
               {connectError && (
-                <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3.5 text-[13px] text-[#DC5555] flex items-center gap-2.5">
+                <div className="rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] p-3.5 text-[13px] text-[var(--cs-danger)] flex items-center gap-2.5">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{connectError}</span>
                 </div>
@@ -931,14 +931,14 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
               {/* Connection Status & Token Authentication Box */}
               {!isConnected ? (
-                <div className="rounded-[8px] border border-[#2E2E2E] bg-[#000000] p-6 space-y-5">
+                <div className="rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-6 space-y-5">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] bg-[#111111] border border-[#2E2E2E] text-white">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] bg-[var(--cs-surface)] border border-[var(--cs-border)] text-[var(--cs-ink)]">
                       <GithubIcon className="h-6 w-6" />
                     </div>
                     <div className="space-y-1">
-                      <h4 className="text-[15px] font-bold text-[#EDEDED]">Authorize GitHub Integration</h4>
-                      <p className="text-[13px] text-[#878787] leading-[20px]">
+                      <h4 className="text-[15px] font-bold text-[var(--cs-ink)]">Authorize GitHub Integration</h4>
+                      <p className="text-[13px] text-[var(--cs-ink-muted)] leading-[20px]">
                         Sign in with GitHub once. When authorization is available, your saved connection will be restored after each CodeSentra login.
                       </p>
                     </div>
@@ -946,7 +946,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
                   {authorizationAvailable === false ? (
                     <div className="space-y-3">
-                      <p className="text-[13px] text-[#878787]">GitHub account linking is not configured on this host. You can still import any public repository without authorizing GitHub.</p>
+                      <p className="text-[13px] text-[var(--cs-ink-muted)]">GitHub account linking is not configured on this host. You can still import any public repository without authorizing GitHub.</p>
                       <SecondaryButton size="md" onClick={() => setActiveTab('github_url')}>Import public repository</SecondaryButton>
                     </div>
                   ) : (
@@ -959,18 +959,18 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               ) : (
                 /* Authenticated State & Repository Browser */
                 <div className="space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[#22A06B]/30 bg-[#22A06B]/10 p-3.5 text-[13px]">
-                    <div className="flex items-center gap-2 text-[#22A06B]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--cs-ok-border)] bg-[var(--cs-ok-bg)] p-3.5 text-[13px]">
+                    <div className="flex items-center gap-2 text-[var(--cs-ok)]">
                       <Check className="h-4 w-4" />
                       <span className="font-semibold">GitHub Connected{oauthLogin ? ` · ${oauthLogin}` : ''}</span>
-                      <span className="text-[#878787]">({userRepos.length} repositories accessible)</span>
+                      <span className="text-[var(--cs-ink-muted)]">({userRepos.length} repositories accessible)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={loadUserRepositories}
                         disabled={isLoadingRepos}
-                        className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] px-2.5 py-1 text-[11.5px] text-[#A0A0A0] hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] px-2.5 py-1 text-[11.5px] text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] cursor-pointer"
                       >
                         <RefreshCw className={`h-3 w-3 ${isLoadingRepos ? 'animate-spin' : ''}`} />
                         Refresh
@@ -978,7 +978,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                       <button
                         type="button"
                         onClick={handleDisconnectGitHub}
-                        className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 px-2.5 py-1 text-[11.5px] text-[#DC5555] hover:bg-[#DC5555]/20 cursor-pointer"
+                        className="rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] px-2.5 py-1 text-[11.5px] text-[var(--cs-danger)] hover:bg-[#DC5555]/20 cursor-pointer"
                       >
                         Disconnect
                       </button>
@@ -987,25 +987,25 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
                   {/* Repository Search Filter */}
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#878787]" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
                     <input
                       type="text"
                       value={repoSearchQuery}
                       onChange={(e) => setRepoSearchQuery(e.target.value)}
                       placeholder="Search accessible repositories by name or language..."
-                      className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 pl-9 pr-3 text-[13px] text-[#EDEDED] placeholder-[#64748B] focus:border-[#EDEDED] focus:outline-none"
+                      className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 pl-9 pr-3 text-[13px] text-[var(--cs-ink)] placeholder-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                     />
                   </div>
 
                   {/* Repository List */}
-                  <div className="max-h-[340px] overflow-y-auto space-y-2 rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-2">
+                  <div className="max-h-[340px] overflow-y-auto space-y-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-2">
                     {isLoadingRepos ? (
-                      <div className="py-12 text-center text-[#878787] text-[13px] flex items-center justify-center gap-2">
-                        <Loader2 className="h-4 w-4 animate-spin text-[#EDEDED]" />
+                      <div className="py-12 text-center text-[var(--cs-ink-muted)] text-[13px] flex items-center justify-center gap-2">
+                        <Loader2 className="h-4 w-4 animate-spin text-[var(--cs-ink)]" />
                         <span>Loading repositories from GitHub...</span>
                       </div>
                     ) : filteredUserRepos.length === 0 ? (
-                      <div className="py-10 text-center text-[#878787] text-[13px]">
+                      <div className="py-10 text-center text-[var(--cs-ink-muted)] text-[13px]">
                         No repositories found matching "{repoSearchQuery}".
                       </div>
                     ) : (
@@ -1017,39 +1017,39 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                             onClick={() => handleSelectConnectRepo(repo)}
                             className={`flex items-center justify-between p-3 rounded-[6px] border transition-all cursor-pointer ${
                               isSelected
-                                ? 'border-[#f59e0b] bg-[#18181d]'
-                                : 'border-transparent bg-[#0A0A0A] hover:border-[#3F3F46]'
+                                ? 'border-[var(--cs-warn-border)] bg-[#18181d]'
+                                : 'border-transparent bg-[var(--cs-surface-subtle)] hover:border-[#3F3F46]'
                             }`}
                           >
                             <div className="min-w-0 pr-4">
                               <div className="flex items-center gap-2">
-                                <span className="font-semibold text-[13.5px] text-[#EDEDED] truncate">
+                                <span className="font-semibold text-[13.5px] text-[var(--cs-ink)] truncate">
                                   {repo.fullName}
                                 </span>
                                 {repo.private ? (
-                                  <span className="flex items-center gap-1 rounded bg-[#27272A] px-1.5 py-0.5 text-[10px] text-[#878787]">
+                                  <span className="flex items-center gap-1 rounded bg-[#27272A] px-1.5 py-0.5 text-[10px] text-[var(--cs-ink-muted)]">
                                     <Lock className="h-2.5 w-2.5" /> Private
                                   </span>
                                 ) : (
-                                  <span className="rounded bg-[#111111] border border-[#2E2E2E] px-1.5 py-0.5 text-[10px] text-[#878787]">
+                                  <span className="rounded bg-[var(--cs-surface)] border border-[var(--cs-border)] px-1.5 py-0.5 text-[10px] text-[var(--cs-ink-muted)]">
                                     Public
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[12px] text-[#878787] truncate mt-0.5">
+                              <p className="text-[12px] text-[var(--cs-ink-muted)] truncate mt-0.5">
                                 {repo.description || 'No description.'}
                               </p>
                             </div>
 
-                            <div className="flex items-center gap-3 shrink-0 font-mono text-[11px] text-[#878787]">
+                            <div className="flex items-center gap-3 shrink-0 font-mono text-[11px] text-[var(--cs-ink-muted)]">
                               {repo.language && (
-                                <span className="text-[#60A5FA]">{repo.language}</span>
+                                <span className="text-[var(--cs-info)]">{repo.language}</span>
                               )}
                               <span>★ {repo.stargazersCount}</span>
                               <div
                                 className={`h-4 w-4 rounded-full border flex items-center justify-center ${
                                   isSelected
-                                    ? 'border-[#EDEDED] bg-[#EDEDED] text-white'
+                                    ? 'border-[var(--cs-accent-border)] bg-[var(--cs-btn-primary-bg)] text-[var(--cs-ink)]'
                                     : 'border-[#3F3F46]'
                                 }`}
                               >
@@ -1064,25 +1064,25 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
                   {/* Selected Repository Configuration & Submission */}
                   {selectedRepo && (
-                    <div className="rounded-[6px] border border-[#2E2E2E] bg-[#000000] p-4 space-y-4">
-                      <div className="flex items-center justify-between border-b border-[#2E2E2E] pb-3">
-                        <span className="font-semibold text-[13.5px] text-white">
+                    <div className="rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-4 space-y-4">
+                      <div className="flex items-center justify-between border-b border-[var(--cs-border)] pb-3">
+                        <span className="font-semibold text-[13.5px] text-[var(--cs-ink)]">
                           Configure {selectedRepo.fullName}
                         </span>
-                        <span className="font-mono text-[11px] text-[#878787]">
+                        <span className="font-mono text-[11px] text-[var(--cs-ink-muted)]">
                           Default: {selectedRepo.defaultBranch}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1">
-                          <label className="block text-[12px] font-medium text-[#A0A0A0]">
+                          <label className="block text-[12px] font-medium text-[var(--cs-ink-muted)]">
                             Base Reference (Production/Baseline)
                           </label>
                           <select
                             value={connectBaseBranch}
                             onChange={(e) => setConnectBaseBranch(e.target.value)}
-                            className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 px-3 text-[13px] font-mono text-[#EDEDED] focus:border-[#EDEDED] focus:outline-none"
+                            className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 px-3 text-[13px] font-mono text-[var(--cs-ink)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                           >
                             {connectBranches.map((b) => (
                               <option key={b.name} value={b.name}>
@@ -1093,7 +1093,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                         </div>
 
                         <div className="space-y-1">
-                          <label className="block text-[12px] font-medium text-[#A0A0A0]">
+                          <label className="block text-[12px] font-medium text-[var(--cs-ink-muted)]">
                             Comparison Target (Branch to Test)
                           </label>
                           <input
@@ -1102,7 +1102,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                             onChange={(e) => setConnectTargetBranch(e.target.value)}
                             placeholder="e.g. feature-auth or commit SHA"
                             list="connect-branch-suggestions"
-                            className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 px-3 text-[13px] font-mono text-[#EDEDED] focus:border-[#EDEDED] focus:outline-none"
+                            className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 px-3 text-[13px] font-mono text-[var(--cs-ink)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                           />
                           <datalist id="connect-branch-suggestions">
                             {connectBranches.map((b) => (
@@ -1141,58 +1141,58 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
           {activeTab === 'local_git' && (
             <Card padded="lg" className="cs-import-panel space-y-6">
               <div className="space-y-1">
-                <h3 className="text-[17px] font-bold text-[#EDEDED]">Track a Local Git Repository</h3>
-                <p className="text-[13.5px] text-[#878787]">
+                <h3 className="text-[17px] font-bold text-[var(--cs-ink)]">Track a Local Git Repository</h3>
+                <p className="text-[13.5px] text-[var(--cs-ink-muted)]">
                   Compare local commits or your current working tree. Analysis stays on this machine and does not contact GitHub.
                 </p>
               </div>
 
               {localGitError && (
-                <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3.5 text-[13px] text-[#DC5555] flex items-center gap-2.5">
+                <div className="rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] p-3.5 text-[13px] text-[var(--cs-danger)] flex items-center gap-2.5">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{localGitError}</span>
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <label className="block text-[12.5px] font-medium text-[#A0A0A0]">Repository folder path</label>
+                <label className="block text-[12.5px] font-medium text-[var(--cs-ink-muted)]">Repository folder path</label>
                 <input
                   type="text"
                   value={localRepositoryPath}
                   onChange={(event) => setLocalRepositoryPath(event.target.value)}
                   placeholder="/home/you/projects/my-repository"
-                  className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2.5 px-3 text-[13px] font-mono text-[#EDEDED] placeholder-[#64748B] focus:border-[#EDEDED] focus:outline-none"
+                  className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2.5 px-3 text-[13px] font-mono text-[var(--cs-ink)] placeholder-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                 />
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[11px] text-[var(--cs-ink-muted)]">
                   The folder must be inside a path listed in <code>LOCAL_REPOSITORY_ROOTS</code> in backend/.env.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label className="block text-[12.5px] font-medium text-[#A0A0A0]">Base reference</label>
+                  <label className="block text-[12.5px] font-medium text-[var(--cs-ink-muted)]">Base reference</label>
                   <input
                     type="text"
                     value={localBaseRef}
                     onChange={(event) => setLocalBaseRef(event.target.value)}
                     placeholder="main, HEAD~1, or commit SHA"
-                    className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 px-3 text-[13px] font-mono text-[#EDEDED] placeholder-[#64748B] focus:border-[#EDEDED] focus:outline-none"
+                    className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 px-3 text-[13px] font-mono text-[var(--cs-ink)] placeholder-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="block text-[12.5px] font-medium text-[#A0A0A0]">Comparison target</label>
+                  <label className="block text-[12.5px] font-medium text-[var(--cs-ink-muted)]">Comparison target</label>
                   <input
                     type="text"
                     value={localTargetRef}
                     onChange={(event) => setLocalTargetRef(event.target.value)}
                     placeholder="WORKTREE, branch, or commit SHA"
-                    className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 px-3 text-[13px] font-mono text-[#EDEDED] placeholder-[#64748B] focus:border-[#EDEDED] focus:outline-none"
+                    className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 px-3 text-[13px] font-mono text-[var(--cs-ink)] placeholder-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#2E2E2E] pt-4">
-                <p className="max-w-2xl text-[11.5px] leading-relaxed text-[#777]">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--cs-border)] pt-4">
+                <p className="max-w-2xl text-[11.5px] leading-relaxed text-[var(--cs-ink-muted)]">
                   CodeSentra reads Git diffs and test-file imports only. It does not run tests, switch branches, modify files, or push changes.
                 </p>
                 <PrimaryButton size="md" onClick={handleLocalGitSubmit} disabled={isSubmitting || !localRepositoryPath.trim()}>
@@ -1212,15 +1212,15 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
           {activeTab === 'local_upload' && (
             <Card padded="lg" className="cs-import-panel space-y-6">
               <div className="space-y-1">
-                <h3 className="text-[17px] font-bold text-[#EDEDED]">Upload Local Project Archive</h3>
-                <p className="text-[13.5px] text-[#878787]">
+                <h3 className="text-[17px] font-bold text-[var(--cs-ink)]">Upload Local Project Archive</h3>
+                <p className="text-[13.5px] text-[var(--cs-ink-muted)]">
                   Upload a ZIP or TAR archive of your repository. For direct code comparison, you can
                   provide both a baseline version and an updated version.
                 </p>
               </div>
 
               {uploadError && (
-                <div className="rounded-[6px] border border-[#DC5555]/30 bg-[#DC5555]/10 p-3.5 text-[13px] text-[#DC5555] flex flex-wrap items-center justify-between gap-2.5">
+                <div className="rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] p-3.5 text-[13px] text-[var(--cs-danger)] flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <AlertCircle className="h-4 w-4 shrink-0" />
                     <span>{uploadError}</span>
@@ -1240,7 +1240,7 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               {/* Project Meta Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="block text-[12.5px] font-medium text-[#A0A0A0]">
+                  <label className="block text-[12.5px] font-medium text-[var(--cs-ink-muted)]">
                     Project Name
                   </label>
                   <input
@@ -1248,17 +1248,17 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     value={localProjectName}
                     onChange={(e) => setLocalProjectName(e.target.value)}
                     placeholder="e.g. payments-microservice"
-                    className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 px-3 text-[13.5px] text-[#EDEDED] placeholder-[#64748B] focus:border-[#EDEDED] focus:outline-none"
+                    className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 px-3 text-[13.5px] text-[var(--cs-ink)] placeholder-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="block text-[12.5px] font-medium text-[#A0A0A0]">
+                  <label className="block text-[12.5px] font-medium text-[var(--cs-ink-muted)]">
                     Primary Language / Runtime
                   </label>
                   <select
                     value={localProjectLang}
                     onChange={(e) => setLocalProjectLang(e.target.value)}
-                    className="w-full rounded-[6px] border border-[#2E2E2E] bg-[#0A0A0A] py-2 px-3 text-[13.5px] text-[#EDEDED] focus:border-[#EDEDED] focus:outline-none"
+                    className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 px-3 text-[13.5px] text-[var(--cs-ink)] focus:border-[var(--cs-accent-border)] focus:outline-none"
                   >
                     <option value="TypeScript">TypeScript / JavaScript</option>
                     <option value="Python">Python (pytest)</option>
@@ -1274,8 +1274,8 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                 {/* Zone 1: Baseline Project Archive */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="font-semibold text-white">1. Baseline Project Version (Required)</span>
-                    <span className="text-[#878787] text-[11px]">e.g. v1.0.0 or main.zip</span>
+                    <span className="font-semibold text-[var(--cs-ink)]">1. Baseline Project Version (Required)</span>
+                    <span className="text-[var(--cs-ink-muted)] text-[11px]">e.g. v1.0.0 or main.zip</span>
                   </div>
 
                   <div
@@ -1283,8 +1283,8 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     onDrop={(e) => handleFileDrop(e, 'baseline')}
                     className={`relative rounded-[8px] border-2 border-dashed p-6 text-center transition-all ${
                       uploadState.baselineFile
-                        ? 'border-[#22A06B]/50 bg-[#22A06B]/5'
-                        : 'border-[#2E2E2E] bg-[#000000] hover:border-[#EDEDED]/50'
+                        ? 'border-[var(--cs-ok-border)]/50 bg-[#22A06B]/5'
+                        : 'border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:border-[var(--cs-accent-border)]/50'
                     }`}
                   >
                     <input
@@ -1294,24 +1294,24 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                       className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                     />
                     <div className="flex flex-col items-center justify-center space-y-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111111] border border-[#2E2E2E] text-[#878787]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--cs-surface)] border border-[var(--cs-border)] text-[var(--cs-ink-muted)]">
                         <UploadCloud className="h-5 w-5" />
                       </div>
                       {uploadState.baselineFile ? (
                         <div className="space-y-1">
-                          <span className="font-mono text-[13px] font-semibold text-[#22A06B]">
+                          <span className="font-mono text-[13px] font-semibold text-[var(--cs-ok)]">
                             {uploadState.baselineFile.name}
                           </span>
-                          <div className="text-[11px] text-[#878787]">
+                          <div className="text-[11px] text-[var(--cs-ink-muted)]">
                             {(uploadState.baselineFile.size / (1024 * 1024)).toFixed(2)} MB · Ready
                           </div>
                         </div>
                       ) : (
                         <div className="space-y-1">
-                          <span className="text-[13px] font-medium text-[#A0A0A0]">
+                          <span className="text-[13px] font-medium text-[var(--cs-ink-muted)]">
                             Drag &amp; drop baseline ZIP archive
                           </span>
-                          <div className="text-[11px] text-[#878787]">or click to browse (.zip, .tar.gz)</div>
+                          <div className="text-[11px] text-[var(--cs-ink-muted)]">or click to browse (.zip, .tar.gz)</div>
                         </div>
                       )}
                     </div>
@@ -1321,8 +1321,8 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                 {/* Zone 2: Comparison Target Project Archive */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-[12.5px]">
-                    <span className="font-semibold text-white">2. Updated Version (Optional for Diff)</span>
-                    <span className="text-[#878787] text-[11px]">e.g. feature-v2.zip</span>
+                    <span className="font-semibold text-[var(--cs-ink)]">2. Updated Version (Optional for Diff)</span>
+                    <span className="text-[var(--cs-ink-muted)] text-[11px]">e.g. feature-v2.zip</span>
                   </div>
 
                   <div
@@ -1330,8 +1330,8 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     onDrop={(e) => handleFileDrop(e, 'target')}
                     className={`relative rounded-[8px] border-2 border-dashed p-6 text-center transition-all ${
                       uploadState.targetFile
-                        ? 'border-[#EDEDED]/50 bg-[#EDEDED]/5'
-                        : 'border-[#2E2E2E] bg-[#000000] hover:border-[#EDEDED]/50'
+                        ? 'border-[var(--cs-accent-border)]/50 bg-[var(--cs-btn-primary-bg)]/5'
+                        : 'border-[var(--cs-border)] bg-[var(--cs-canvas)] hover:border-[var(--cs-accent-border)]/50'
                     }`}
                   >
                     <input
@@ -1341,24 +1341,24 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                       className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                     />
                     <div className="flex flex-col items-center justify-center space-y-2">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111111] border border-[#2E2E2E] text-[#878787]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--cs-surface)] border border-[var(--cs-border)] text-[var(--cs-ink-muted)]">
                         <UploadCloud className="h-5 w-5" />
                       </div>
                       {uploadState.targetFile ? (
                         <div className="space-y-1">
-                          <span className="font-mono text-[13px] font-semibold text-[#60A5FA]">
+                          <span className="font-mono text-[13px] font-semibold text-[var(--cs-info)]">
                             {uploadState.targetFile.name}
                           </span>
-                          <div className="text-[11px] text-[#878787]">
+                          <div className="text-[11px] text-[var(--cs-ink-muted)]">
                             {(uploadState.targetFile.size / (1024 * 1024)).toFixed(2)} MB · Ready
                           </div>
                         </div>
                       ) : (
                         <div className="space-y-1">
-                          <span className="text-[13px] font-medium text-[#A0A0A0]">
+                          <span className="text-[13px] font-medium text-[var(--cs-ink-muted)]">
                             Drag &amp; drop updated ZIP archive
                           </span>
-                          <div className="text-[11px] text-[#878787]">or leave empty to use current commit</div>
+                          <div className="text-[11px] text-[var(--cs-ink-muted)]">or leave empty to use current commit</div>
                         </div>
                       )}
                     </div>
@@ -1367,8 +1367,8 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
               </div>
 
               {/* Upload Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#2E2E2E] pt-4">
-                <div className="flex items-center gap-2 text-[12px] text-[#878787]">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--cs-border)] pt-4">
+                <div className="flex items-center gap-2 text-[12px] text-[var(--cs-ink-muted)]">
                   <Info className="h-4 w-4" />
                   <span>Archives are stored privately under your account and are not extracted (3 MB max on cloud).</span>
                 </div>

@@ -22,8 +22,16 @@
         rel="stylesheet"
       />
     </noscript>
+    <script>
+      try {
+        var t = localStorage.getItem('codesentra.workspace.theme');
+        document.documentElement.dataset.csTheme = t === 'dark' ? 'dark' : 'light';
+      } catch (e) {
+        document.documentElement.dataset.csTheme = 'light';
+      }
+    </script>
   </head>
-  <body class="bg-black text-[#EDEDED] antialiased">
+  <body class="antialiased" style="background:var(--cs-canvas);color:var(--cs-ink)">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -439,10 +439,10 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
              {content.text===null?<div className="cs-list-empty">{content.message}<button className="cs-button" onClick={()=>onNavigate('code-comparison')}>Review changes</button></div>:
                editing ? <div style={{padding:'14px',display:'grid',gap:'10px'}}>
                  <textarea value={draft} onChange={e=>setDraft(e.target.value)} rows={18} aria-label="Edit file content"
-                   style={{width:'100%',padding:'12px',borderRadius:'8px',border:'1px solid #24242b',background:'#0a0a0d',color:'#f4f4f5',font:'12px/1.6 ui-monospace,monospace',resize:'vertical'}}/>
+                   style={{width:'100%',padding:'12px',borderRadius:'8px',border:'1px solid var(--cs-border)',background:'var(--cs-canvas)',color:'var(--cs-ink)',font:'12px/1.6 ui-monospace,monospace',resize:'vertical'}}/>
                  <div style={{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}}>
                    <input value={commitMsg} onChange={e=>setCommitMsg(e.target.value)} placeholder="Commit message" aria-label="Commit message"
-                     style={{flex:'1 1 220px',padding:'8px 10px',borderRadius:'8px',border:'1px solid #24242b',background:'#0a0a0d',color:'#f4f4f5',fontSize:'13px'}}/>
+                     style={{flex:'1 1 220px',padding:'8px 10px',borderRadius:'8px',border:'1px solid var(--cs-border)',background:'var(--cs-canvas)',color:'var(--cs-ink)',fontSize:'13px'}}/>
                    <button className="cs-button cs-primary" disabled={pushing||!commitMsg.trim()} onClick={()=>void pushFile()}>
                      {pushing?'Pushing…':`Commit & Push to ${c.branch||'main'}`}
                    </button>
@@ -480,7 +480,7 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
           <div className="cs-branch-compare"><code>{c.baseBranch}</code><ArrowRight size={14}/><code>{c.branch}</code></div>
           {compareStatus&&<div style={{margin:'10px 0',padding:'8px 10px',borderRadius:'8px',fontSize:'12px',border:`1px solid ${compareStatus.conflictHint?'rgba(239,68,68,0.45)':'rgba(34,197,94,0.35)'}`,background:compareStatus.conflictHint?'rgba(239,68,68,0.1)':'rgba(34,197,94,0.08)',color:compareStatus.conflictHint?'#fca5a5':'#86efac'}}>
             <strong>{compareStatus.conflictHint?'Diverged · Check merge conflicts':compareStatus.status==='identical'?'Up to date':`Status: ${compareStatus.status}`}</strong>
-            <div style={{color:'#a1a1aa',marginTop:'2px'}}>{compareStatus.aheadBy} ahead · {compareStatus.behindBy} behind · {compareStatus.totalCommits} commits</div>
+            <div style={{color:'var(--cs-ink-muted)',marginTop:'2px'}}>{compareStatus.aheadBy} ahead · {compareStatus.behindBy} behind · {compareStatus.totalCommits} commits</div>
           </div>}
           <p><CheckCircle2 size={16}/> {selectedCount} selected test {selectedCount===1?'file':'files'}</p>
           <button className="cs-button" onClick={()=>onNavigate('test-selection')}>Open test plan <ArrowRight size={14}/></button>

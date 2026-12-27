@@ -88,7 +88,7 @@ function statusPill(status?: string, conclusion?: string | null) {
   const ok = val === 'success'
   const fail = val === 'failure' || val === 'timed_out'
   const running = status === 'in_progress' || status === 'queued'
-  const color = ok ? '#22c55e' : fail ? '#f87171' : '#fbbf24'
+  const color = ok ? 'var(--cs-ok-dot)' : fail ? 'var(--cs-danger)' : 'var(--cs-warn)'
   const Icon = ok ? CheckCircle2 : fail ? XCircle : running ? Loader2 : Clock
   return (
     <span
@@ -295,12 +295,12 @@ jobs:
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0">
             <span className="cs-micro">Live Test Runner</span>
-            <h2 className="mt-2 text-xl font-semibold text-zinc-100">
+            <h2 className="mt-2 text-xl font-semibold text-[var(--cs-ink)]">
               {c.repo}
             </h2>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1 text-xs text-[var(--cs-ink-muted)]">
               Branch <code className="text-amber-300">{c.branch || 'main'}</code> · Commit{' '}
-              <code className="text-zinc-300">{planTarget.slice(0, 10)}</code> · {chosen.length} selected test{' '}
+              <code className="text-[var(--cs-ink-secondary)]">{planTarget.slice(0, 10)}</code> · {chosen.length} selected test{' '}
               {chosen.length === 1 ? 'file' : 'files'}
             </p>
           </div>
@@ -310,7 +310,7 @@ jobs:
                 Connect GitHub Repo
               </button>
             ) : !workflowsLoaded ? (
-              <span className="inline-flex items-center gap-2 text-xs text-zinc-400">
+              <span className="inline-flex items-center gap-2 text-xs text-[var(--cs-ink-muted)]">
                 <Loader2 size={14} className="animate-spin text-amber-400" /> Checking workflows…
               </span>
             ) : workflows.length === 0 ? (
@@ -328,7 +328,7 @@ jobs:
                   value={workflowFile}
                   onChange={(e) => setWorkflowFile(e.target.value)}
                   aria-label="Select workflow"
-                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100"
+                  className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-[var(--cs-ink)]"
                 >
                   {workflows.map((w) => (
                     <option key={w.path} value={w.filename}>
@@ -377,7 +377,7 @@ jobs:
                     ? 'rgba(239,68,68,0.1)'
                     : 'rgba(245,158,11,0.1)',
               color:
-                notice.kind === 'ok' ? '#86efac' : notice.kind === 'err' ? '#fca5a5' : '#fcd34d',
+                notice.kind === 'ok' ? 'var(--cs-ok)' : notice.kind === 'err' ? 'var(--cs-danger)' : 'var(--cs-warn)',
             }}
           >
             <div className="flex items-center gap-2">
@@ -406,24 +406,24 @@ jobs:
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="cs-panel cs-panel-hover p-4">
-          <div className="text-xs text-zinc-400">Selected test files</div>
-          <div className="mt-2 text-2xl font-semibold text-zinc-100">{chosen.length}</div>
+          <div className="text-xs text-[var(--cs-ink-muted)]">Selected test files</div>
+          <div className="mt-2 text-2xl font-semibold text-[var(--cs-ink)]">{chosen.length}</div>
         </div>
         <div className="cs-panel cs-panel-hover p-4">
-          <div className="text-xs text-zinc-400">Latest run status</div>
+          <div className="text-xs text-[var(--cs-ink-muted)]">Latest run status</div>
           <div className="mt-2">
             {activeRun ? statusPill(activeRun.status, activeRun.conclusion) : receipt ? statusPill('completed', receipt.status) : <span className="text-sm text-zinc-500">Not run yet</span>}
           </div>
         </div>
         <div className="cs-panel cs-panel-hover p-4">
-          <div className="text-xs text-zinc-400">Jobs passed</div>
-          <div className="mt-2 text-2xl font-semibold text-zinc-100">
+          <div className="text-xs text-[var(--cs-ink-muted)]">Jobs passed</div>
+          <div className="mt-2 text-2xl font-semibold text-[var(--cs-ink)]">
             {jobs.length ? `${passedJobs}/${jobs.length}` : '—'}
           </div>
         </div>
         <div className="cs-panel cs-panel-hover p-4">
-          <div className="text-xs text-zinc-400">Run duration</div>
-          <div className="mt-2 text-2xl font-semibold text-zinc-100">
+          <div className="text-xs text-[var(--cs-ink-muted)]">Run duration</div>
+          <div className="mt-2 text-2xl font-semibold text-[var(--cs-ink)]">
             {jobs[0] ? durationText(jobs[0].startedAt, jobs[0].completedAt) : receipt ? `${receipt.seconds}s` : '—'}
           </div>
         </div>
@@ -437,7 +437,7 @@ jobs:
               <Terminal size={16} />
               <strong>Live Run Results &amp; Steps</strong>
               {activeRun?.number && (
-                <span className="font-mono text-xs text-zinc-400">#{activeRun.number}</span>
+                <span className="font-mono text-xs text-[var(--cs-ink-muted)]">#{activeRun.number}</span>
               )}
             </div>
             {activeRun?.htmlUrl && (
@@ -454,7 +454,7 @@ jobs:
 
           {activeRun && (
             <div className="border-b border-zinc-800/80 px-5 py-3">
-              <div className="flex items-center justify-between text-xs text-zinc-400 mb-1.5">
+              <div className="flex items-center justify-between text-xs text-[var(--cs-ink-muted)] mb-1.5">
                 <span>Execution progress</span>
                 <span className="font-mono text-amber-300">{progressPct}%</span>
               </div>
@@ -465,9 +465,9 @@ jobs:
                     width: `${progressPct}%`,
                     background:
                       activeRun.conclusion === 'failure'
-                        ? '#ef4444'
+                        ? 'var(--cs-danger-dot)'
                         : activeRun.conclusion === 'success'
-                          ? '#22c55e'
+                          ? 'var(--cs-ok-dot)'
                           : 'linear-gradient(90deg, #f59e0b, #fbbf24)',
                   }}
                 />
@@ -486,7 +486,7 @@ jobs:
                 <div key={job.id ?? job.name} className="p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="text-sm font-semibold text-zinc-100">{job.name}</span>
+                      <span className="text-sm font-semibold text-[var(--cs-ink)]">{job.name}</span>
                       {statusPill(job.status, job.conclusion)}
                     </div>
                     <span className="font-mono text-xs text-zinc-500">
@@ -494,7 +494,7 @@ jobs:
                     </span>
                   </div>
                   {job.steps.length > 0 && (
-                    <div className="grid gap-1.5 rounded-lg border border-zinc-800/80 bg-[#08080b] p-3">
+                    <div className="grid gap-1.5 rounded-lg border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-3">
                       {job.steps.map((step) => {
                         const ok = step.conclusion === 'success'
                         const fail = step.conclusion === 'failure'
@@ -504,7 +504,7 @@ jobs:
                             key={`${job.id}-${step.number}-${step.name}`}
                             className="flex items-center justify-between gap-2 text-xs py-1 px-1.5 rounded hover:bg-zinc-900/60"
                           >
-                            <span className="flex items-center gap-2 text-zinc-200 min-w-0">
+                            <span className="flex items-center gap-2 text-[var(--cs-ink)] min-w-0">
                               {ok ? (
                                 <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
                               ) : fail ? (
@@ -550,7 +550,7 @@ jobs:
                 chosen.map((t) => (
                   <div key={t.id} className="px-4 py-2.5 text-xs space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <code className="text-zinc-200 break-all">{t.filePath}</code>
+                      <code className="text-[var(--cs-ink)] break-all">{t.filePath}</code>
                       <span className="font-mono text-amber-400 shrink-0">
                         {Math.round(t.confidence * 100)}%
                       </span>
@@ -583,7 +583,7 @@ jobs:
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-zinc-100 truncate">
+                      <span className="font-medium text-[var(--cs-ink)] truncate">
                         #{r.number ?? '?'} · {r.title}
                       </span>
                     </div>
@@ -603,10 +603,10 @@ jobs:
       <section className="cs-panel p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-semibold text-zinc-100">
+            <h3 className="text-sm font-semibold text-[var(--cs-ink)]">
               Export Plan &amp; Local Docker Runner (Optional)
             </h3>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1 text-xs text-[var(--cs-ink-muted)]">
               Download the selected test plan for offline or isolated Docker execution, or import a completed receipt JSON.
             </p>
           </div>

@@ -249,35 +249,35 @@ jobs:
     {(page==='ai-risk'||page==='reports') && <>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
         <div className="cs-panel p-4">
-          <div className="text-[12px] font-medium text-[#A1A1AA]">Change risk</div>
-          <div className="mt-1 text-[18px] font-semibold text-[#FAFAFA]">{c.overallRiskScore}/100 <span className="text-[12px] font-normal text-[#A1A1AA]">· {c.overallRiskLevel}</span></div>
+          <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">Change risk</div>
+          <div className="mt-1 text-[18px] font-semibold text-[var(--cs-ink)]">{c.overallRiskScore}/100 <span className="text-[12px] font-normal text-[var(--cs-ink-muted)]">· {c.overallRiskLevel}</span></div>
         </div>
         <div className="cs-panel p-4">
-          <div className="text-[12px] font-medium text-[#A1A1AA]">Changed files</div>
-          <div className="mt-1 text-[18px] font-semibold text-[#FAFAFA]">{a.changedFilesCount}</div>
+          <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">Changed files</div>
+          <div className="mt-1 text-[18px] font-semibold text-[var(--cs-ink)]">{a.changedFilesCount}</div>
         </div>
         <div className="cs-panel p-4">
-          <div className="text-[12px] font-medium text-[#A1A1AA]">Line diff</div>
-          <div className="mt-1 text-[18px] font-semibold text-[#FAFAFA]">+{a.linesAdded} <span className="text-[#A1A1AA]">/ −{a.linesDeleted}</span></div>
+          <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">Line diff</div>
+          <div className="mt-1 text-[18px] font-semibold text-[var(--cs-ink)]">+{a.linesAdded} <span className="text-[var(--cs-ink-muted)]">/ −{a.linesDeleted}</span></div>
         </div>
         <div className="cs-panel p-4">
-          <div className="text-[12px] font-medium text-[#A1A1AA]">Tests selected</div>
-          <div className="mt-1 text-[18px] font-semibold text-[#FAFAFA]">{chosen.length} <span className="text-[12px] font-normal text-[#A1A1AA]">/ {a.totalTestsDiscovered} found</span></div>
+          <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">Tests selected</div>
+          <div className="mt-1 text-[18px] font-semibold text-[var(--cs-ink)]">{chosen.length} <span className="text-[12px] font-normal text-[var(--cs-ink-muted)]">/ {a.totalTestsDiscovered} found</span></div>
         </div>
       </div>
-      <div className="cs-panel p-4 mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-300">
+      <div className="cs-panel p-4 mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--cs-ink-secondary)]">
         <span>Model: <strong>{a.defectRisk?.modelUsed || 'heuristic'}</strong> · {a.hunks??'Unknown'} diff hunks · {new Set(c.diffFiles.map(f=>f.module)).size} modules</span>
-        <span className="text-zinc-400">{summary}</span>
+        <span className="text-[var(--cs-ink-muted)]">{summary}</span>
       </div>
       {a.defectRisk?.attribution?.contributions && <section className="cs-panel p-5 mb-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800">
           <h2 style={{margin:0}}>Risk contributions</h2>
-          <span className="text-xs text-zinc-400">Grouped SHAP values vs baseline ({(100*a.defectRisk.attribution.baseline).toFixed(1)}%)</span>
+          <span className="text-xs text-[var(--cs-ink-muted)]">Grouped SHAP values vs baseline ({(100*a.defectRisk.attribution.baseline).toFixed(1)}%)</span>
         </div>
         {Object.entries(a.defectRisk.attribution.contributions).map(([label,value])=>
           <div key={label} className="entry"><span>{label}</span><strong className="font-mono">{Number(value)>0?'+':''}{(100*Number(value)).toFixed(2)} pp</strong></div>)}
       </section>}
-      <div className="cs-panel p-4 mb-5 text-xs text-zinc-300">
+      <div className="cs-panel p-4 mb-5 text-xs text-[var(--cs-ink-secondary)]">
         {c.diffFiles.some(f=>/auth|session|password|permission/i.test(f.path))?'Authentication paths changed. Review session and permission tests.':'Review changed paths and uncovered modules.'} {chosen.length<c.tests.length?'Run the full suite before merging critical changes.':''}
       </div>
       {page==='ai-risk' && <section className="cs-panel p-5">
@@ -295,7 +295,7 @@ jobs:
           </div>
         </div>
         {impact && <div className="mt-4 space-y-2"><p>{impact.functions.length} changed function names · {impact.skipped.length} unparsed files. Static imports across both revisions.</p>
-        <label className="block text-xs text-zinc-300">Maximum depth {depth} <input type="range" min="0" max={Object.values(impact.depth).reduce((a,b)=>Math.max(a,b),1)} value={depth} onChange={e=>setDepth(+e.target.value)}/></label>
+        <label className="block text-xs text-[var(--cs-ink-secondary)]">Maximum depth {depth} <input type="range" min="0" max={Object.values(impact.depth).reduce((a,b)=>Math.max(a,b),1)} value={depth} onChange={e=>setDepth(+e.target.value)}/></label>
         {Object.entries(impact.depth).filter(([path,n])=>n<=depth&&match(path)).map(([path,n])=><details key={path}><summary className="entry">{path} · depth {n}</summary>
           {impact.functions.filter(f=>f.path===path).map(f=><p key={f.name}>{f.name} · branch count change {f.branchDelta}</p>)}
           {Object.hasOwnProperty.call(impact.imports,path)&&impact.imports[path].map(dest=><p key={dest}>→ {dest}</p>)}
@@ -304,8 +304,8 @@ jobs:
       {page==='reports' && <>
         <div className="cs-panel p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[14px] font-semibold text-[#FAFAFA]">Export regression report</div>
-            <div className="text-[13px] text-[#A1A1AA]">Download selected tests, risk scores, and run results.</div>
+            <div className="text-[14px] font-semibold text-[var(--cs-ink)]">Export regression report</div>
+            <div className="text-[13px] text-[var(--cs-ink-muted)]">Download selected tests, risk scores, and run results.</div>
           </div>
           <div className="flex flex-wrap gap-2">{['json','csv','html','pdf'].map(fmt=><button key={fmt} className={fmt==='pdf'?'cs-button cs-primary':'cs-button'} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print or save PDF':fmt.toUpperCase()}</button>)}</div>
         </div>

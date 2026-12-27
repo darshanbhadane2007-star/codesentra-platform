@@ -19,20 +19,20 @@ const LAYER_META: Record<GraphLayer, { label: string; ringColor: string; badge: 
   changed: { label: 'Modified Source', ringColor: '#4169E1', badge: '0-HOP EDIT' },
   hop1: { label: '1-Hop Callers', ringColor: '#38BDF8', badge: '1-HOP' },
   hop2: { label: '2-Hop Downstream', ringColor: '#818CF8', badge: '2-HOP' },
-  datastore: { label: 'State / Queue', ringColor: '#F59E0B', badge: 'DATASTORE' },
-  tests: { label: 'Selected Tests', ringColor: '#22A06B', badge: 'REGRESSION' },
+  datastore: { label: 'State / Queue', ringColor: 'var(--cs-warn)', badge: 'DATASTORE' },
+  tests: { label: 'Selected Tests', ringColor: 'var(--cs-ok)', badge: 'REGRESSION' },
 }
 
 const GRAPH = {
   grid: '#1A1A1A',
   guide: '#666666',
-  edge: '#2E2E2E',
+  edge: 'var(--cs-border)',
   edgeActive: '#4169E1',
-  node: '#111111',
+  node: 'var(--cs-surface)',
   nodeSelected: '#1A1A1E',
-  critical: '#DC5555',
-  ink: '#EDEDED',
-  muted: '#878787',
+  critical: 'var(--cs-danger)',
+  ink: 'var(--cs-ink)',
+  muted: 'var(--cs-ink-muted)',
   sageInk: '#60A5FA',
 }
 

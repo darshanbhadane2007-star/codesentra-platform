@@ -85,7 +85,7 @@ export function AppShell({
         <div className="cs-header-main">
           <button aria-label="Browse projects" className="cs-button cs-menu-icon" onClick={()=>navigate('projects')}><Menu size={16}/></button>
           <button className="cs-brand" onClick={() => navigate('dashboard')} aria-label="CodeSentra AI home">
-            <img src="/mark.svg" alt="" width="36" height="36" />
+            <img src="/mark.svg" alt="" width="36" height="36" className="cs-logo-img" />
             <span className="cs-owner">{user.name} / </span><span>CodeSentra <b>AI</b></span>
           </button>
           {demo && <span className='cs-micro'>Demo</span>}

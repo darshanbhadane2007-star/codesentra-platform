@@ -156,7 +156,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
       const isOk = item.conclusion === 'success'
       const isFail = item.conclusion === 'failure' || item.conclusion === 'timed_out'
       const Icon = isOk ? CheckCircle2 : isFail ? XCircle : Clock
-      const color = isOk ? '#22c55e' : isFail ? '#ef4444' : '#f59e0b'
+      const color = isOk ? 'var(--cs-ok)' : isFail ? 'var(--cs-danger)' : 'var(--cs-warn)'
       return (
         <span
           className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize"
@@ -168,7 +168,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
       )
     }
     const isOpen = item.state !== 'closed'
-    const color = item.draft ? '#a1a1aa' : isOpen ? '#22c55e' : '#f59e0b'
+    const color = item.draft ? 'var(--cs-ink-muted)' : isOpen ? 'var(--cs-ok)' : 'var(--cs-warn)'
     return (
       <span
         className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize"
@@ -184,11 +184,11 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
       <div className="cs-panel">
         <div className="cs-panel-header flex-wrap gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <h1 className="text-lg font-semibold tracking-tight text-zinc-100">
+            <h1 className="text-lg font-semibold tracking-tight text-[var(--cs-ink)]">
               {meta.title}
             </h1>
             {coords && (
-              <span className="text-xs text-zinc-400 truncate">
+              <span className="text-xs text-[var(--cs-ink-muted)] truncate">
                 {coords.owner}/{coords.repo}
               </span>
             )}
@@ -203,7 +203,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
                     kind === id
                       ? 'bg-amber-500/15 text-amber-400 border border-amber-500/40'
-                      : 'text-zinc-400 hover:text-zinc-100 border border-transparent'
+                      : 'text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] border border-transparent'
                   }`}
                 >
                   <Icon size={13} />
@@ -241,7 +241,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                 className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition ${
                   stateFilter === s
                     ? 'bg-amber-500/15 text-amber-400'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    : 'text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)]'
                 }`}
               >
                 {s}
@@ -286,24 +286,24 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     {statusBadge(item)}
-                    <span className="text-sm font-medium text-zinc-100 break-words">
+                    <span className="text-sm font-medium text-[var(--cs-ink)] break-words">
                       {item.title}
                     </span>
                     {item.number != null && (
                       <span className="text-xs font-mono text-zinc-500">#{item.number}</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 flex-wrap text-xs text-zinc-400">
+                  <div className="flex items-center gap-3 flex-wrap text-xs text-[var(--cs-ink-muted)]">
                     {item.author && <span>@{item.author}</span>}
                     {item.updatedAt && <span>{formatDate(item.updatedAt)}</span>}
                     {kind === 'pulls' && item.baseRef && item.headRef && (
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--cs-ink-muted)]">
                         <GitBranch size={11} className="text-amber-400" />
                         {item.headRef} → {item.baseRef}
                       </span>
                     )}
                     {kind === 'actions' && item.branch && (
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--cs-ink-muted)]">
                         <GitBranch size={11} className="text-amber-400" />
                         {item.branch}
                         {item.target ? ` · ${item.target.slice(0, 7)}` : ''}
@@ -312,7 +312,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                     {kind === 'issues' && item.labels?.map((lbl) => (
                       <span
                         key={lbl}
-                        className="rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-300"
+                        className="rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[11px] text-[var(--cs-ink-secondary)]"
                       >
                         {lbl}
                       </span>
@@ -375,10 +375,10 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                     color: mergeStatus.merged
                       ? '#d8b4fe'
                       : mergeStatus.mergeableState === 'dirty'
-                        ? '#fca5a5'
+                        ? 'var(--cs-danger)'
                         : mergeStatus.mergeableState === 'clean'
-                          ? '#86efac'
-                          : '#fcd34d',
+                          ? 'var(--cs-ok)'
+                          : 'var(--cs-warn)',
                   }}
                 >
                   {mergeStatus.merged
@@ -414,7 +414,7 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
             <div className="divide-y divide-zinc-800/80">
               {patches.map((row) => (
                 <details key={row.path} className="group">
-                  <summary className="cursor-pointer px-5 py-3 text-xs font-mono text-zinc-200 hover:bg-zinc-900/60">
+                  <summary className="cursor-pointer px-5 py-3 text-xs font-mono text-[var(--cs-ink)] hover:bg-zinc-900/60">
                     {row.path}
                   </summary>
                   <pre className="cs-code-preview">
@@ -424,11 +424,11 @@ export function RepoActivityPage({ changeset, kind, query, onNavigate }: Props) 
                             key={i}
                             style={{
                               color: line.startsWith('+')
-                                ? '#22c55e'
+                                ? 'var(--cs-ok)'
                                 : line.startsWith('-')
-                                  ? '#f87171'
+                                  ? 'var(--cs-danger)'
                                   : line.startsWith('@@')
-                                    ? '#fbbf24'
+                                    ? 'var(--cs-warn)'
                                     : 'inherit',
                             }}
                           >

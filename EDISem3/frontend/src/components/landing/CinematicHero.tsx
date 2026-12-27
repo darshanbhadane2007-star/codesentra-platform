@@ -589,16 +589,20 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
           </div>
         </>
       )}
-      {/* cinematic finish: vignette and film grain */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse at 52% 48%, rgba(0,0,0,0) 45%, rgba(2,5,9,0.42) 82%, rgba(2,5,9,0.7) 100%)',
-        }}
-      />
-      <div aria-hidden className="s7-grain pointer-events-none absolute -inset-[20%] opacity-[0.07]" />
+      {/* Cinematic finish only on canvas fallback; keep real 4K video bright & unobstructed */}
+      {!videoSrc && (
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at 52% 48%, rgba(0,0,0,0) 45%, rgba(2,5,9,0.42) 82%, rgba(2,5,9,0.7) 100%)',
+            }}
+          />
+          <div aria-hidden className="s7-grain pointer-events-none absolute -inset-[20%] opacity-[0.07]" />
+        </>
+      )}
     </div>
   )
 }

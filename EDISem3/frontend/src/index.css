@@ -89,40 +89,36 @@
   --font-sans: 'Geist', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Geist Pure Black & Neutral Charcoal Surfaces */
-  --color-canvas: #000000;
-  --color-elevated: #0a0a0a;
-  --color-card: #000000;
-  --color-card-hover: #111111;
-  --color-paper: #000000;
-  --color-mist: #0a0a0a;
-  --color-well: #111111;
-  --color-sidebar: #000000;
+  /* Map Tailwind theme tokens directly to DESIGN.md light/dark tokens */
+  --color-canvas: var(--cs-canvas);
+  --color-elevated: var(--cs-surface-subtle);
+  --color-card: var(--cs-surface);
+  --color-card-hover: var(--cs-hover);
+  --color-paper: var(--cs-surface);
+  --color-mist: var(--cs-surface-subtle);
+  --color-well: var(--cs-surface-subtle);
+  --color-sidebar: var(--cs-surface);
 
-  /* Subtle Gray Borders */
-  --color-line: #2e2e2e;
-  --color-faint: #454545;
+  --color-line: var(--cs-border);
+  --color-faint: var(--cs-border-strong);
 
-  /* High-Contrast Geist Ink */
-  --color-ink: #ededed;
-  --color-ink-soft: #a0a0a0;
-  --color-muted: #878787;
+  --color-ink: var(--cs-ink);
+  --color-ink-soft: var(--cs-ink-secondary);
+  --color-muted: var(--cs-ink-muted);
 
-  /* Meaningful Accents (Vercel Blue & Semantic Colors) */
-  --color-accent: #0071f6;
-  --color-accent-hover: #0060d6;
-  --color-sage: #0071f6;
-  --color-sage-deep: #0060d6;
-  --color-sage-ink: #0071f6;
-  --color-sage-mid: #3291ff;
-  --color-sage-pale: rgba(0, 113, 246, 0.15);
+  --color-accent: var(--cs-accent);
+  --color-accent-hover: var(--cs-accent);
+  --color-sage: var(--cs-ink);
+  --color-sage-deep: var(--cs-ink-secondary);
+  --color-sage-ink: var(--cs-ink);
+  --color-sage-mid: var(--cs-accent);
+  --color-sage-pale: var(--cs-accent-tint);
 
-  /* Semantic Status Indicators */
-  --color-success: #22a06b;
-  --color-ochre: #f5a623;
-  --color-ochre-ink: #f5a623;
-  --color-danger: #e5484d;
-  --color-danger-ink: #e5484d;
+  --color-success: var(--cs-ok);
+  --color-ochre: var(--cs-warn);
+  --color-ochre-ink: var(--cs-warn);
+  --color-danger: var(--cs-danger);
+  --color-danger-ink: var(--cs-danger);
 }
 
 * {
@@ -131,9 +127,9 @@
 
 html,
 body {
-  background-color: #000000;
-  color: #ededed;
-  font-family: var(--font-sans);
+  background-color: var(--cs-canvas);
+  color: var(--cs-ink);
+  font-family: var(--cs-font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
   font-weight: 400;
   font-size: 14px;
   line-height: 1.5;
@@ -146,12 +142,12 @@ body {
 }
 
 ::selection {
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: var(--cs-accent-tint);
+  color: var(--cs-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ds-blue-700);
+  outline: 2px solid var(--cs-accent-border);
   outline-offset: 2px;
 }
 
