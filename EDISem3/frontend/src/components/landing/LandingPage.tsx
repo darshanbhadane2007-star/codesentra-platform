@@ -1,10 +1,12 @@
 import React from 'react'
+import { motion, useScroll, useSpring } from 'motion/react'
 import {
   Activity,
   ArrowRight,
   ArrowUpRight,
   Check,
   FileDiff,
+  GitBranch,
   HardDriveUpload,
   Layers,
   Link as LinkIcon,
@@ -17,6 +19,7 @@ import {
 } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
 import { CinematicHero } from './CinematicHero'
+import { EngineInspector, SpotlightCard } from './LandingShowcase'
 import { GitHubLogo } from '../ui/BrandLogos'
 import { ShinyButton } from '../ui/shiny-button'
 
@@ -151,6 +154,9 @@ const STACK_LOGOS = [
 ] as const
 
 export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 30, restDelta: 0.001 })
+
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id)
     if (el) el.scrollIntoView({ behavior: 'smooth' })
@@ -160,8 +166,13 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
     <div
       className="min-h-screen w-full bg-[var(--cs-canvas)] text-[var(--cs-ink)] font-sans antialiased"
     >
-      {/* Crisp Slate-Blue Sticky Header */}
+      {/* Crisp Slate-Blue Sticky Header + Scroll Progress Beam */}
       <header className="sticky top-0 z-40 h-[64px] w-full bg-[var(--cs-header-bg)] backdrop-blur-md border-b border-[var(--cs-border)]">
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX, transformOrigin: '0% 50%' }}
+          className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[linear-gradient(90deg,#1D4ED8,#3B82F6,#60A5FA)] pointer-events-none"
+        />
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <a
             href="#overview"
@@ -307,52 +318,122 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           </div>
         </section>
 
-        {/* SECTION 2: Capabilities */}
+        {/* Interactive Dark-Navy Regression Engine Inspector */}
+        <EngineInspector />
+
+        {/* SECTION 2: Asymmetric Bento Capabilities Grid */}
         <section id="capabilities" className="w-full bg-[var(--cs-surface)] border-b border-[var(--cs-border-subtle)]">
           <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45 }}
+              className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+            >
               <div className="max-w-2xl">
                 <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--cs-accent-deep)]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-accent)]" />
                   Capabilities
                 </div>
-                <h2 className="mt-2.5 text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] leading-[1.18] text-[var(--cs-ink)]">
+                <h2 className="mt-2.5 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--cs-ink)]">
                   Source-level clarity before every test run.
                 </h2>
               </div>
               <p className="max-w-md text-[14.5px] leading-[1.58] text-[var(--cs-ink-muted)]">
                 CodeSentra maps what changed, what depends on it, and which regression tests matter most.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {CAPABILITIES.map(({ id, icon: Icon, title, body, sample }, idx) => (
-                <div
-                  key={id}
-                  style={{ animationDelay: `${idx * 45}ms` }}
-                  className="cs-fade-up cs-cap-card rounded-[10px] bg-white p-6 border border-[var(--cs-border)] flex flex-col justify-between gap-6 shadow-[var(--cs-shadow-sm)]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--cs-active)] border border-[var(--cs-accent-border)]/45 text-[var(--cs-accent-deep)]">
-                        <Icon className="h-5 w-5" strokeWidth={1.75} />
-                      </span>
-                      <span className="font-mono text-[11px] text-[var(--cs-ink-muted)] tabular-nums">{id}</span>
-                    </div>
-                    <h3 className="mt-5 text-[16px] font-semibold text-[var(--cs-ink)] leading-[1.35]">
-                      {title}
-                    </h3>
-                    <p className="mt-2 text-[14px] leading-[1.58] text-[var(--cs-ink-muted)]">
-                      {body}
-                    </p>
-                  </div>
-                  <div className="border-t border-[var(--cs-border-subtle)] pt-3.5">
-                    <code className="inline-flex items-center rounded-[5px] bg-[var(--cs-canvas)] border border-[var(--cs-border-subtle)] px-2.5 py-1 font-mono text-[12px] text-[var(--cs-accent-deep)]">
-                      {sample}
-                    </code>
-                  </div>
-                </div>
-              ))}
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+              {CAPABILITIES.map(({ id, icon: Icon, title, body, sample }, idx) => {
+                const span =
+                  idx === 0
+                    ? 'lg:col-span-7'
+                    : idx === 1
+                    ? 'lg:col-span-5'
+                    : idx === 5
+                    ? 'lg:col-span-12'
+                    : 'lg:col-span-4'
+                return (
+                  <motion.div
+                    key={id}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.25) }}
+                    className={span}
+                  >
+                    <SpotlightCard
+                      className={`h-full rounded-[12px] bg-white p-6 sm:p-7 border border-[var(--cs-border)] shadow-[var(--cs-shadow-sm)] flex ${
+                        idx === 5 ? 'flex-col lg:flex-row lg:items-center lg:justify-between gap-6' : 'flex-col justify-between gap-6'
+                      }`}
+                    >
+                      <div className={idx === 5 ? 'max-w-xl' : ''}>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[9px] bg-[linear-gradient(135deg,#E0ECFF,#EEF4FF)] border border-[var(--cs-accent-border)]/45 text-[var(--cs-accent-deep)]">
+                            <Icon className="h-5 w-5" strokeWidth={1.75} />
+                          </span>
+                          <span className="font-mono text-[11px] text-[var(--cs-ink-muted)] tabular-nums">{id}</span>
+                        </div>
+                        <h3 className="mt-5 text-[17px] font-semibold text-[var(--cs-ink)] leading-[1.32]">
+                          {title}
+                        </h3>
+                        <p className="mt-2 text-[14px] leading-[1.6] text-[var(--cs-ink-muted)]">
+                          {body}
+                        </p>
+                      </div>
+
+                      {idx === 0 && (
+                        <div className="grid grid-cols-3 gap-2 pt-2">
+                          <div className="h-2 rounded-full bg-emerald-200 overflow-hidden"><div className="h-full w-4/5 bg-emerald-500 rounded-full" /></div>
+                          <div className="h-2 rounded-full bg-rose-200 overflow-hidden"><div className="h-full w-2/5 bg-rose-500 rounded-full" /></div>
+                          <div className="h-2 rounded-full bg-blue-200 overflow-hidden"><div className="h-full w-3/4 bg-blue-500 rounded-full" /></div>
+                        </div>
+                      )}
+
+                      {idx === 1 && (
+                        <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--cs-accent-deep)]">
+                          <span className="rounded-full bg-[var(--cs-active)] border border-[var(--cs-accent-border)]/40 px-2.5 py-0.5">0-hop</span>
+                          <span className="h-px flex-1 bg-blue-200" />
+                          <span className="rounded-full bg-[var(--cs-active)] border border-[var(--cs-accent-border)]/40 px-2.5 py-0.5">1-hop</span>
+                          <span className="h-px flex-1 bg-blue-200" />
+                          <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-0.5">Tests</span>
+                        </div>
+                      )}
+
+                      {idx === 4 && (
+                        <div className="flex items-center gap-1.5 text-[11px] font-medium">
+                          <span className="rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 px-2 py-0.5">Low</span>
+                          <span className="rounded-full bg-amber-50 border border-amber-200 text-amber-700 px-2 py-0.5">Medium</span>
+                          <span className="rounded-full bg-rose-50 border border-rose-200 text-rose-700 px-2 py-0.5">High</span>
+                          <span className="rounded-full bg-rose-100 border border-rose-300 text-rose-800 px-2 py-0.5">Critical</span>
+                        </div>
+                      )}
+
+                      {idx === 5 ? (
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {['plan.json', 'CI Dispatch', 'Static Checks', 'Gemini Patch', 'Re-run'].map((chip, cIdx) => (
+                            <React.Fragment key={chip}>
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] px-3 py-1.5 font-mono text-[12px] text-[var(--cs-ink)]">
+                                <GitBranch className="h-3 w-3 text-[var(--cs-accent)]" />
+                                {chip}
+                              </span>
+                              {cIdx < 4 && <ArrowRight className="h-3.5 w-3.5 text-[var(--cs-border-strong)]" />}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="border-t border-[var(--cs-border-subtle)] pt-3.5">
+                          <code className="inline-flex items-center rounded-[6px] bg-[var(--cs-canvas)] border border-[var(--cs-border-subtle)] px-2.5 py-1 font-mono text-[12px] text-[var(--cs-accent-deep)]">
+                            {sample}
+                          </code>
+                        </div>
+                      )}
+                    </SpotlightCard>
+                  </motion.div>
+                )
+              })}
             </div>
 
             {/* Structured Comparison Table */}
@@ -499,8 +580,16 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           </div>
         </section>
 
-        {/* SECTION 5: High-Impact Deep Royal-Blue Closing CTA */}
+        {/* SECTION 5: High-Impact Deep Royal-Blue Closing CTA with subtle orbiting rings */}
         <section className="cs-cta-band w-full overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full border border-blue-400/25 cs-orbit-ring"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-8 top-1/2 -translate-y-1/2 h-[280px] w-[280px] rounded-full border border-blue-300/30 cs-orbit-ring-slow"
+          />
           <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/35 bg-blue-500/15 px-3 py-1 text-[12px] font-medium text-blue-200 mb-4">
