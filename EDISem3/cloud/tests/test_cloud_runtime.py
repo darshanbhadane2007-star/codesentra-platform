@@ -97,3 +97,55 @@ def test_device_flow_token_available_without_client_secret(monkeypatch):
         assert github_oauth._get_user_token(me["id"]) == "gho_test123"
         status = client.get("/api/github/status", headers={"Authorization": f"Bearer {token}"}).json()
         assert status["connected"] is True and status["login"] == "gh-device-user"
+
+
+def test_device_flow_poll_decrypts_v2_and_legacy_v1_ticket(monkeypatch):
+    import json
+    import time
+
+    from app.core.config import settings
+    from app.services import github_oauth
+    from cryptography.fernet import Fernet
+
+    # Simulate production Vercel where CODESENTRA_DATA_KEY sets token_encryption_key -> enc:v2: tickets
+    monkeypatch.setattr(settings, "token_encryption_key", Fernet.generate_key().decode("ascii"))
+    monkeypatch.setattr(settings, "github_client_id", "gh_test_id")
+    monkeypatch.setenv("GITHUB_CLIENT_ID", "gh_test_id")
+
+    def fake_http(url, method="GET", token=None, form_data=None):
+        if url == "https://github.com/login/device/code":
+            return {"device_code": "dev_code_123", "user_code": "ABCD-1234", "expires_in": 600, "interval": 5}
+        if url == github_oauth.GITHUB_TOKEN_URL:
+            return {"error": "authorization_pending"}
+        raise AssertionError(url)
+
+    monkeypatch.setattr(github_oauth, "_http_json", fake_http)
+    origin = "https://codesentra-darshan.vercel.app"
+    with TestClient(app, base_url=origin) as client:
+        start = client.post("/api/auth/github/device/start", headers={"Origin": origin})
+        assert start.status_code == 200, start.text
+        nonce = start.json()["nonce"]
+        cookie_val = start.cookies.get("__Host-cs-device")
+        assert cookie_val and cookie_val.strip('"').startswith("enc:v2:")
+
+        # Must decrypt enc:v2: ticket cleanly instead of failing with HTTP 400 "Restart GitHub sign-in."
+        poll = client.post(
+            "/api/auth/github/device/poll",
+            headers={"Origin": origin},
+            cookies={"__Host-cs-device": cookie_val},
+            json={"nonce": nonce},
+        )
+        assert poll.status_code == 200, poll.text
+        assert poll.json()["pending"] is True
+
+        # Legacy enc:v1: ticket must also still decrypt during rollout
+        legacy_raw = json.dumps(["auth", "legacy-nonce", "dev_code_old", time.time() + 300, 0]).encode("utf-8")
+        legacy_ticket = "enc:v1:" + github_oauth._legacy_token_cipher().encrypt(legacy_raw).decode("ascii")
+        legacy_poll = client.post(
+            "/api/auth/github/device/poll",
+            headers={"Origin": origin},
+            cookies={"__Host-cs-device": legacy_ticket},
+            json={"nonce": "legacy-nonce"},
+        )
+        assert legacy_poll.status_code == 200, legacy_poll.text
+        assert legacy_poll.json()["pending"] is True

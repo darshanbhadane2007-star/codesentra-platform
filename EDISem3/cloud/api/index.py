@@ -173,13 +173,27 @@ class DevicePollRequest(BaseModel):
     nonce: str = Field(..., min_length=1, max_length=128)
 
 
+def _unseal_device_ticket(ticket: str) -> str:
+    cleaned = ticket.strip().strip('"')
+    if cleaned.startswith("enc:v2:"):
+        raw = cleaned[7:].encode("ascii")
+        return provider._token_cipher().decrypt(raw, ttl=900).decode("utf-8")
+    if cleaned.startswith("enc:v1:"):
+        raw = cleaned[7:].encode("ascii")
+        try:
+            return provider._token_cipher().decrypt(raw, ttl=900).decode("utf-8")
+        except InvalidToken:
+            return provider._legacy_token_cipher().decrypt(raw, ttl=900).decode("utf-8")
+    raise InvalidToken("Unknown device ticket format")
+
+
 @app.post("/api/auth/github/device/poll")
 def poll(request:Request,response:Response,body:DevicePollRequest,credentials=Depends(bearer_scheme)):
     req_origin = same_origin(request)
     try:
         ticket=request.cookies.get("__Host-cs-device","")
-        subject,nonce,code,expiry,after=json.loads(provider._token_cipher().decrypt(ticket.removeprefix('enc:v1:').encode(),ttl=900))
-    except (ValueError,InvalidToken,TypeError):
+        subject,nonce,code,expiry,after=json.loads(_unseal_device_ticket(ticket))
+    except (ValueError,InvalidToken,TypeError,UnicodeError):
         raise HTTPException(400,"Restart GitHub sign-in.")
     if not secrets.compare_digest(nonce.encode(),body.nonce.encode()) or time.time()>expiry:
         raise HTTPException(400,"GitHub authorization expired. Try again.")
