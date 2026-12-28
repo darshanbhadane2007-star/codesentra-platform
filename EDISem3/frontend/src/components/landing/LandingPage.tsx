@@ -210,28 +210,34 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
       </header>
 
       <main>
-        {/* HERO: Animated royal-blue dependency graph video (no left code box) */}
+        {/* HERO: Animated royal-blue dependency graph video with left CodeSentra message box in Roboto */}
         <section
           id="overview"
           className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#070e1d] border-b border-[var(--cs-border)]"
         >
           <div className="absolute inset-0 z-0">
-            <CinematicHero videoSrc="/hero-cinematic-4k.mp4" />
+            <CinematicHero videoSrc="/hero-cinematic-4k.mp4?v=3" />
           </div>
 
-          <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12">
-            <div className="cs-fade-up max-w-lg rounded-[10px] bg-[rgba(244,248,253,0.92)] backdrop-blur-md border border-[rgba(147,181,242,0.75)] p-6 shadow-[0_14px_38px_-14px_rgba(15,23,42,0.42)]">
-              <div className="inline-flex items-center gap-2 text-[12px] font-mono text-[var(--cs-accent-deep)] mb-2.5">
+          <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-center px-5 py-10 sm:px-8 lg:px-12">
+            <div
+              className="cs-fade-up max-w-[448px] rounded-[12px] bg-[rgba(244,248,253,0.94)] backdrop-blur-md border border-[rgba(147,181,242,0.8)] p-7 shadow-[0_18px_46px_-14px_rgba(15,23,42,0.5)]"
+              style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
+            >
+              <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--cs-accent-deep)] mb-3">
                 <span className="h-2 w-2 rounded-full bg-[var(--cs-accent)] cs-pulse-dot" />
                 CodeSentra AI · Change impact and regression selection
               </div>
-              <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.08] text-[var(--cs-ink)]">
+              <h1
+                className="text-[32px] sm:text-[40px] font-bold tracking-[-0.02em] leading-[1.12] text-[var(--cs-ink)]"
+                style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
+              >
                 Understand every code change.
               </h1>
-              <p className="mt-2.5 text-[15px] leading-[1.58] text-[var(--cs-ink-secondary)]">
+              <p className="mt-3 text-[15px] font-normal leading-[1.6] text-[var(--cs-ink-secondary)]">
                 Compare revisions, trace module dependencies, select targeted regression tests, and resolve failures from one workspace.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <ShinyButton onClick={() => onAuth('sign-up')}>
                   Open workspace
                   <ArrowRight className="h-4 w-4" />
