@@ -14,6 +14,8 @@ import {
 } from 'lucide-react'
 import type { AuthMode, UserSession } from '../../types/auth'
 import { apiRequest, authenticate, type AuthResponse } from '../../services/backend'
+import AuthenticationHeroAnd from '../../sections/authentication-hero-and/App.jsx'
+import '../../sections/authentication-hero-and/style.css'
 
 interface AuthPageProps {
   initialMode?: AuthMode
@@ -550,6 +552,15 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           </div>
         </div>
       </main>
+
+      <section
+        aria-label="Authentication hero and interactive product demo"
+        className="w-full border-t border-[var(--cs-border-subtle)] bg-white"
+      >
+        <div className="authentication-hero-and-root">
+          <AuthenticationHeroAnd />
+        </div>
+      </section>
 
       <footer className="w-full border-t border-[var(--cs-border-subtle)] bg-[var(--cs-surface)] py-5 text-center text-[12px] text-[var(--cs-ink-muted)]">
         CodeSentra AI · Repository analysis and regression test selection
