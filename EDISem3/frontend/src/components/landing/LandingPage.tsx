@@ -14,6 +14,7 @@ import {
   UserPlus,
 } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
+import { CinematicHero } from './CinematicHero'
 import { ShinyButton } from '../ui/shiny-button'
 
 interface LandingPageProps {
@@ -209,25 +210,29 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
       </header>
 
       <main>
-        {/* HERO: Clean, unified cool-slate & royal-blue hero (no video) */}
+        {/* HERO: Animated royal-blue dependency graph video (no left code box) */}
         <section
           id="overview"
-          className="relative w-full overflow-hidden border-b border-[var(--cs-border)] bg-[linear-gradient(180deg,#E8F0FC_0%,#EEF3F9_60%,#F8FAFD_100%)]"
+          className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#070e1d] border-b border-[var(--cs-border)]"
         >
-          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-            <div className="cs-fade-up max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--cs-accent-border)]/50 bg-[var(--cs-active)] px-3 py-1 text-[12px] font-mono text-[var(--cs-accent-deep)] mb-6">
+          <div className="absolute inset-0 z-0">
+            <CinematicHero videoSrc="/hero-cinematic-4k.mp4" />
+          </div>
+
+          <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12">
+            <div className="cs-fade-up max-w-lg rounded-[10px] bg-[rgba(244,248,253,0.92)] backdrop-blur-md border border-[rgba(147,181,242,0.75)] p-6 shadow-[0_14px_38px_-14px_rgba(15,23,42,0.42)]">
+              <div className="inline-flex items-center gap-2 text-[12px] font-mono text-[var(--cs-accent-deep)] mb-2.5">
                 <span className="h-2 w-2 rounded-full bg-[var(--cs-accent)] cs-pulse-dot" />
                 CodeSentra AI · Change impact and regression selection
               </div>
-              <h1 className="text-[36px] sm:text-[48px] font-semibold tracking-[-0.025em] leading-[1.1] text-[var(--cs-ink)]">
+              <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.08] text-[var(--cs-ink)]">
                 Understand every code change.
               </h1>
-              <p className="mt-4 text-[16px] sm:text-[17px] leading-[1.6] text-[var(--cs-ink-secondary)] max-w-xl">
+              <p className="mt-2.5 text-[15px] leading-[1.58] text-[var(--cs-ink-secondary)]">
                 Compare revisions, trace module dependencies, select targeted regression tests, and resolve failures from one workspace.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <ShinyButton size="lg" onClick={() => onAuth('sign-up')}>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <ShinyButton onClick={() => onAuth('sign-up')}>
                   Open workspace
                   <ArrowRight className="h-4 w-4" />
                 </ShinyButton>
@@ -235,7 +240,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={onExploreDemo}
-                    className="inline-flex h-[46px] items-center gap-2 rounded-full border border-[var(--cs-border-strong)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-6 text-[14px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                    className="inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--cs-border-strong)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
                   >
                     Explore demo
                   </button>
