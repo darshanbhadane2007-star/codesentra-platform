@@ -1,5 +1,5 @@
 import { startGitHubSignUpOrLogin } from '../../services/githubService'
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,8 +14,8 @@ import {
 } from 'lucide-react'
 import type { AuthMode, UserSession } from '../../types/auth'
 import { apiRequest, authenticate, type AuthResponse } from '../../services/backend'
-import AuthenticationHeroAnd from '../../sections/authentication-hero-and/App.jsx'
-import '../../sections/authentication-hero-and/style.css'
+import { GitHubLogo } from '../ui/BrandLogos'
+import './auth-page.css'
 
 interface AuthPageProps {
   initialMode?: AuthMode
@@ -24,6 +24,80 @@ interface AuthPageProps {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+const MOSAIC_ITEMS = [
+  {
+    src: 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/user-profile_2x.05rljjdinsruf.webp',
+    style: { left: -240, top: -60, width: 620 },
+  },
+  {
+    src: 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/organization-list_2x.16lz1x64a1any.webp',
+    style: { left: -10, top: 430, width: 340 },
+  },
+  {
+    src: 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/waitlist_2x.1_n8sh2w6ynyu.webp',
+    style: { left: 450, top: -190, width: 340 },
+  },
+  {
+    src: 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/sign-in_2x.1gmw0wa141dem.webp',
+    style: { left: 820, top: 300, width: 340 },
+  },
+  {
+    src: 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/create-organization_2x.1zyw5onyavff7.webp',
+    style: { left: 840, top: -140, width: 340 },
+  },
+] as const
+
+function CardGlowBorder() {
+  const ref = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+
+    const draw = (t: number) => {
+      const w = canvas.clientWidth
+      const h = canvas.clientHeight
+      if (!w || !h) {
+        if (!reduce) raf = requestAnimationFrame(draw)
+        return
+      }
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+      }
+      ctx.clearRect(0, 0, w, h)
+      for (let y = 0; y < h; y += 3) {
+        for (let x = 0; x < w; x += 3) {
+          const edge = Math.min(x, y, w - x, h - y)
+          if (edge > 34) continue
+          const fade = Math.max(0, 1 - Math.abs(edge - 16) / 18)
+          const wave = 0.5 + 0.5 * Math.sin(x * 0.032 + y * 0.025 + t * 0.0016)
+          ctx.fillStyle = `rgba(${56 + wave * 64},${125 + wave * 52},255,${fade * (0.14 + wave * 0.28)})`
+          ctx.fillRect(x, y, 0.9, 0.9)
+        }
+      }
+      if (!reduce) raf = requestAnimationFrame(draw)
+    }
+
+    draw(0)
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  return (
+    <div className="cs-auth-glow" aria-hidden="true">
+      <i />
+      <canvas ref={ref} />
+    </div>
+  )
+}
 
 export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>(initialMode)
@@ -87,7 +161,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
   const [githubReady, setGithubReady] = useState<boolean | null>(null)
   const [reloadProviders, retryProviders] = useState(0)
   const [googleFailed, setGoogleFailed] = useState(false)
-  React.useEffect(() => {
+
+  useEffect(() => {
     const reason = new URLSearchParams(window.location.search).get('github_error')
     if (reason) {
       const messages: Record<string, string> = {
@@ -99,7 +174,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
       window.history.replaceState(null, '', '/login')
     }
   }, [])
-  React.useEffect(() => {
+
+  useEffect(() => {
     let active = true
     const check = () =>
       apiRequest<{ enabled: boolean }>('/auth/github/available', {
@@ -122,16 +198,16 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
   const [pendingGoogle, setPendingGoogle] = useState('')
   const [linkPassword, setLinkPassword] = useState('')
-  const googleButton = React.useRef<HTMLDivElement>(null)
-  const googleLogin = React.useRef(async (_credential: string, _password?: string) => {})
-  googleLogin.current = async (credential, password) => {
+  const googleButton = useRef<HTMLDivElement>(null)
+  const googleLogin = useRef(async (_credential: string, _password?: string) => {})
+  googleLogin.current = async (credential, linkPwd) => {
     if (isLoading) return
     setErrorMessage(null)
     setIsLoading(true)
     try {
       const result = await apiRequest<AuthResponse>('/auth/google', {
         method: 'POST',
-        body: JSON.stringify({ credential, password }),
+        body: JSON.stringify({ credential, password: linkPwd }),
       })
       onAuthenticated({ ...result.user, method: 'sso', accessToken: result.accessToken }, rememberMe)
     } catch (err) {
@@ -143,7 +219,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
     }
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
     const el = googleButton.current
     if (!el) return
     let timer = 0
@@ -180,10 +256,10 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           size: 'large',
           type: 'standard',
           shape: 'rectangular',
-          text: 'signin',
+          text: isSignUp ? 'signup_with' : 'continue_with',
           logo_alignment: 'left',
           locale: 'en',
-          width: Math.max(130, Math.min(200, el.clientWidth || 168)),
+          width: Math.max(240, Math.min(352, el.clientWidth || 350)),
         })
       } catch {
         failed()
@@ -209,19 +285,17 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
     }
     load()
     return detach
-  }, [reloadProviders])
+  }, [reloadProviders, isSignUp])
 
   return (
-    <div
-      className="min-h-screen w-full bg-[var(--cs-canvas)] text-[var(--cs-ink)] font-sans flex flex-col justify-between"
-    >
-      {/* 72px Top Bar */}
-      <header className="h-[72px] w-full bg-[var(--cs-surface)] border-b border-[var(--cs-border-subtle)]">
+    <div className="cs-auth-shell font-sans antialiased">
+      {/* Minimal Crisp Top Bar */}
+      <header className="relative z-10 h-[64px] w-full border-b border-[#e8e8ee] bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex h-[34px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+            className="inline-flex h-[34px] items-center gap-2 rounded-[7px] border border-[#dcdce2] bg-white hover:bg-[#f4f5f8] px-3.5 text-[13px] font-medium text-[#18181b] transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to home
@@ -238,331 +312,316 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
         </div>
       </header>
 
-      {/* Square Hairline Auth Card (DESIGN.md) */}
-      <main className="w-full max-w-[460px] mx-auto px-5 py-12 my-auto">
-        <div className="rounded-[10px] border border-[var(--cs-border)] bg-[var(--cs-surface)] p-7 space-y-5 shadow-[var(--cs-shadow-card)]">
-          <div className="space-y-2 text-center">
-            <img src="/mark.svg" alt="" width="44" height="44" className="cs-logo-img mx-auto mb-3" />
-            <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--cs-ink)]">
-              {isSignUp ? 'Create your workspace' : 'Sign in to CodeSentra AI'}
-            </h1>
-            <p className="text-[14px] text-[var(--cs-ink-muted)]">
-              {isSignUp
-                ? 'Import a repository and select tests for your next change.'
-                : 'Open your projects and review changes.'}
-            </p>
+      {/* Unified 21st.dev Login Stage with Mosaic Backdrop + Animated Glow Border */}
+      <main className="cs-auth-stage">
+        <div className="cs-auth-mosaic-mask" aria-hidden="true">
+          <div className="cs-auth-mosaic">
+            {MOSAIC_ITEMS.map((item, idx) => (
+              <img key={idx} src={item.src} style={item.style} alt="" loading="lazy" />
+            ))}
           </div>
+        </div>
 
-          {errorMessage && (
-            <div
-              role="alert"
-              className="border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] p-3 text-[13px] text-[var(--cs-danger)] flex items-start gap-2"
-            >
-              <CircleAlert className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+        <div className="cs-auth-panel-wrap">
+          <CardGlowBorder />
 
-          {/* Horizontal GitHub + Google Row */}
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3 w-full items-center">
-              <button
-                type="button"
-                disabled={!githubReady || isLoading}
-                onClick={async () => {
-                  setIsLoading(true)
-                  setErrorMessage(null)
-                  try {
-                    sessionStorage.setItem('codesentra.github.remember', String(rememberMe))
-                    await startGitHubSignUpOrLogin()
-                  } catch (err) {
-                    setErrorMessage(
-                      err instanceof Error
-                        ? err.message
-                        : 'GitHub could not connect. Try Google or email.'
-                    )
-                    setIsLoading(false)
-                  }
-                }}
-                className="flex items-center gap-2 justify-center h-[38px] w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] transition-colors text-[13px] font-medium text-[var(--cs-ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3" />
-                </svg>
-                <span>GitHub{githubReady === false ? ' · Off' : ''}</span>
-              </button>
-              <div
-                className="w-full h-[38px] flex items-center justify-center overflow-hidden rounded-[6px] text-xs text-[var(--cs-ink-muted)]"
-                ref={googleButton}
-              />
-            </div>
-
-            {isSignUp && (
-              <p className="text-[11.5px] text-center text-[var(--cs-ink-muted)]">
-                By continuing with GitHub or Google, you agree to the{' '}
-                <span className="text-[var(--cs-ink)] underline">Terms of Service</span> and{' '}
-                <span className="text-[var(--cs-ink)] underline">Privacy Policy</span>.
-              </p>
-            )}
-
-            {googleFailed && (
-              <div role="status" className="text-[13px] text-center text-[var(--cs-ink-muted)]">
-                Google could not load.{' '}
-                <button
-                  type="button"
-                  className="underline text-[var(--cs-ink)] cursor-pointer"
-                  onClick={() => retryProviders((v) => v + 1)}
-                >
-                  Retry Google
-                </button>
+          <div className="cs-auth-card">
+            <div className="cs-auth-inner space-y-5">
+              <div className="text-center space-y-1.5">
+                <img src="/mark.svg" alt="CodeSentra AI" width="38" height="38" className="cs-logo-img mx-auto mb-2.5" />
+                <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#131316]">
+                  {isSignUp ? 'Create your account' : 'Sign in to CodeSentra AI'}
+                </h1>
+                <p className="text-[13px] text-[#6b6c7b]">
+                  {isSignUp
+                    ? 'Import a repository and select targeted regression tests.'
+                    : 'Welcome back. Continue to your workspace.'}
+                </p>
               </div>
-            )}
 
-            {pendingGoogle && (
-              <form
-                className="grid gap-3 text-[13px] text-[var(--cs-ink)] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-4"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  void googleLogin.current(pendingGoogle, linkPassword)
-                }}
-              >
-                <label htmlFor="auth-link-password">
-                  Confirm your existing CodeSentra password to link Google.
-                  <input
-                    id="auth-link-password"
-                    className="mt-2 w-full border border-[var(--cs-border)] bg-[var(--cs-surface)] p-2.5 text-[var(--cs-ink)] focus:border-[var(--cs-accent-border)] focus:outline-none"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={linkPassword}
-                    onChange={(e) => setLinkPassword(e.target.value)}
-                  />
-                </label>
-                <button
-                  disabled={isLoading}
-                  className="h-[36px] rounded-[6px] bg-[var(--cs-btn-primary-bg)] text-[var(--cs-btn-primary-fg)] font-medium cursor-pointer"
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="rounded-[7px] border border-[#f5b8b8] bg-[#fceaea] p-3 text-[12.5px] text-[#b91c1c] flex items-start gap-2"
                 >
-                  Link Google and sign in
-                </button>
+                  <CircleAlert className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              {/* Stacked OAuth Buttons (21st.dev Card Style) */}
+              <div className="space-y-2.5">
+                <div
+                  className="w-full min-h-[40px] flex items-center justify-center rounded-[7px] text-[12.5px] text-[#6b6c7b]"
+                  ref={googleButton}
+                />
+
                 <button
                   type="button"
-                  className="text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] cursor-pointer"
-                  onClick={() => {
-                    setPendingGoogle('')
-                    setLinkPassword('')
+                  disabled={!githubReady || isLoading}
+                  onClick={async () => {
+                    setIsLoading(true)
                     setErrorMessage(null)
+                    try {
+                      sessionStorage.setItem('codesentra.github.remember', String(rememberMe))
+                      await startGitHubSignUpOrLogin()
+                    } catch (err) {
+                      setErrorMessage(
+                        err instanceof Error
+                          ? err.message
+                          : 'GitHub could not connect. Try Google or email.'
+                      )
+                      setIsLoading(false)
+                    }
                   }}
+                  className="cs-auth-oauth-btn"
                 >
-                  Cancel
+                  <GitHubLogo size={16} variant="dark" />
+                  <span>
+                    {isSignUp ? 'Sign up with GitHub' : 'Continue with GitHub'}
+                    {githubReady === false ? ' · Unavailable' : ''}
+                  </span>
+                </button>
+
+                {googleFailed && (
+                  <div role="status" className="text-[12.5px] text-center text-[#6b6c7b] pt-1">
+                    Google sign-in could not load.{' '}
+                    <button
+                      type="button"
+                      className="underline text-[#1d4ed8] cursor-pointer"
+                      onClick={() => retryProviders((v) => v + 1)}
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+
+                {pendingGoogle && (
+                  <form
+                    className="grid gap-3 rounded-[8px] border border-[#dcdce2] bg-[#f8f9fc] p-4 text-[13px] text-[#131316]"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      void googleLogin.current(pendingGoogle, linkPassword)
+                    }}
+                  >
+                    <label htmlFor="auth-link-password">
+                      Confirm your existing CodeSentra password to link Google.
+                      <input
+                        id="auth-link-password"
+                        className="cs-auth-input mt-2 px-3"
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        value={linkPassword}
+                        onChange={(e) => setLinkPassword(e.target.value)}
+                      />
+                    </label>
+                    <button disabled={isLoading} className="cs-auth-submit">
+                      Link Google and sign in
+                    </button>
+                    <button
+                      type="button"
+                      className="text-[#6b6c7b] hover:text-[#131316] cursor-pointer"
+                      onClick={() => {
+                        setPendingGoogle('')
+                        setLinkPassword('')
+                        setErrorMessage(null)
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3 text-[12px] text-[#8a8b99]">
+                <span className="h-px flex-1 bg-[#ededf1]" />
+                <span>or</span>
+                <span className="h-px flex-1 bg-[#ededf1]" />
+              </div>
+
+              {/* Email / Password Form */}
+              <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+                {isSignUp && (
+                  <>
+                    <div className="space-y-1.5">
+                      <label htmlFor="auth-name" className="block text-[12.5px] font-medium text-[#27272e]">
+                        Full name
+                      </label>
+                      <div className="relative">
+                        <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8b99]" />
+                        <input
+                          id="auth-name"
+                          name="name"
+                          type="text"
+                          autoComplete="name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Alex Mercer"
+                          disabled={isLoading}
+                          className="cs-auth-input pl-9 pr-3"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="auth-organization" className="block text-[12.5px] font-medium text-[#27272e]">
+                        Company or organization
+                      </label>
+                      <div className="relative">
+                        <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8b99]" />
+                        <input
+                          id="auth-organization"
+                          name="organization"
+                          type="text"
+                          autoComplete="organization"
+                          value={organization}
+                          onChange={(e) => setOrganization(e.target.value)}
+                          placeholder="Platform Engineering"
+                          disabled={isLoading}
+                          className="cs-auth-input pl-9 pr-3"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                <div className="space-y-1.5">
+                  <label htmlFor="auth-email" className="block text-[12.5px] font-medium text-[#27272e]">
+                    Email address
+                  </label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8b99]" />
+                    <input
+                      id="auth-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      disabled={isLoading}
+                      className="cs-auth-input pl-9 pr-3"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="auth-password" className="block text-[12.5px] font-medium text-[#27272e]">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8b99]" />
+                    <input
+                      id="auth-password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••••••"
+                      disabled={isLoading}
+                      className="cs-auth-input pl-9 pr-10"
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-[5px] text-[#747686] hover:text-[#131316] transition-colors cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-0.5">
+                  <label
+                    htmlFor="auth-remember"
+                    className="flex items-center gap-2 cursor-pointer select-none text-[12.5px] text-[#5e5f6e] hover:text-[#131316]"
+                  >
+                    <input
+                      id="auth-remember"
+                      name="rememberMe"
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="h-3.5 w-3.5 cursor-pointer accent-[#2563eb]"
+                    />
+                    <span>Keep me signed in</span>
+                  </label>
+
+                  {isSignUp && (
+                    <label
+                      htmlFor="auth-terms"
+                      className="flex items-start gap-2 text-[12px] text-[#6b6c7b] cursor-pointer"
+                    >
+                      <input
+                        id="auth-terms"
+                        type="checkbox"
+                        checked={agreedToTerms}
+                        onChange={(e) => setAgreedToTerms(e.target.checked)}
+                        className="mt-0.5 h-3.5 w-3.5 cursor-pointer accent-[#2563eb]"
+                      />
+                      <span>
+                        I agree to the <span className="text-[#131316] underline">Terms of Service</span> and{' '}
+                        <span className="text-[#131316] underline">Privacy Policy</span>.
+                      </span>
+                    </label>
+                  )}
+                </div>
+
+                <button type="submit" disabled={isLoading} className="cs-auth-submit mt-1">
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>{isSignUp ? 'Creating account…' : 'Signing in…'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{isSignUp ? 'Create account' : 'Continue'}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
                 </button>
               </form>
-            )}
-          </div>
-
-          <div className="relative flex items-center justify-center">
-            <div className="w-full border-t border-[var(--cs-border)]" />
-            <span className="absolute bg-[var(--cs-surface)] px-3 text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--cs-ink-muted)]">
-              Or continue with email
-            </span>
-          </div>
-
-          <form onSubmit={handleAuthSubmit} className="space-y-4">
-            {isSignUp && (
-              <>
-                <div className="space-y-1.5">
-                  <label htmlFor="auth-name" className="block text-[13px] font-medium text-[var(--cs-ink)]">
-                    Full name
-                  </label>
-                  <div className="relative">
-                    <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
-                    <input
-                      id="auth-name"
-                      name="name"
-                      type="text"
-                      autoComplete="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Alex Mercer"
-                      disabled={isLoading}
-                      className="w-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] py-2.5 pl-9 pr-3 text-[14px] text-[var(--cs-ink)] placeholder:text-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="auth-organization"
-                    className="block text-[13px] font-medium text-[var(--cs-ink)]"
-                  >
-                    Company or organization
-                  </label>
-                  <div className="relative">
-                    <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
-                    <input
-                      id="auth-organization"
-                      name="organization"
-                      type="text"
-                      autoComplete="organization"
-                      value={organization}
-                      onChange={(e) => setOrganization(e.target.value)}
-                      placeholder="Platform Engineering"
-                      disabled={isLoading}
-                      className="w-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] py-2.5 pl-9 pr-3 text-[14px] text-[var(--cs-ink)] placeholder:text-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div className="space-y-1.5">
-              <label htmlFor="auth-email" className="block text-[13px] font-medium text-[var(--cs-ink)]">
-                Email address
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
-                <input
-                  id="auth-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
-                  disabled={isLoading}
-                  className="w-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] py-2.5 pl-9 pr-3 text-[14px] text-[var(--cs-ink)] placeholder:text-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none transition-colors"
-                />
-              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="auth-password" className="block text-[13px] font-medium text-[var(--cs-ink)]">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
-                <input
-                  id="auth-password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  disabled={isLoading}
-                  className="w-full border border-[var(--cs-border)] bg-[var(--cs-canvas)] py-2.5 pl-9 pr-11 text-[14px] text-[var(--cs-ink)] placeholder:text-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none transition-colors"
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)] transition-colors cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2.5 pt-1">
-              <label
-                htmlFor="auth-remember"
-                className="flex items-center gap-2 cursor-pointer select-none text-[13px] text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)]"
-              >
-                <input
-                  id="auth-remember"
-                  name="rememberMe"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 cursor-pointer accent-[var(--cs-accent)]"
-                />
-                <span>Keep me signed in</span>
-              </label>
-
-              {isSignUp && (
-                <label
-                  htmlFor="auth-terms"
-                  className="flex items-start gap-2 text-[12px] text-[var(--cs-ink-muted)] cursor-pointer pt-0.5"
-                >
-                  <input
-                    id="auth-terms"
-                    type="checkbox"
-                    checked={agreedToTerms}
-                    onChange={(e) => setAgreedToTerms(e.target.checked)}
-                    className="mt-0.5 h-3.5 w-3.5 cursor-pointer accent-[var(--cs-accent)]"
-                  />
-                  <span>
-                    I agree to the <span className="text-[var(--cs-ink)] underline">Terms of Service</span> and{' '}
-                    <span className="text-[var(--cs-ink)] underline">Privacy Policy</span>.
-                  </span>
-                </label>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full inline-flex h-[40px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#2563EB,#1D4ED8)] hover:bg-[linear-gradient(135deg,#1D4ED8,#1E40AF)] shadow-[var(--cs-shadow-blue)] text-[13.5px] font-medium text-white transition-all cursor-pointer disabled:opacity-60"
-            >
-              {isLoading ? (
+            <div className="cs-auth-footer">
+              {isSignUp ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Signing in…</span>
+                  <span>Already have an account?</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.history.replaceState(null, '', '/login')
+                      setMode('sign-in')
+                      setErrorMessage(null)
+                    }}
+                  >
+                    Sign in
+                  </button>
                 </>
               ) : (
                 <>
-                  <span>{isSignUp ? 'Create workspace' : 'Sign in'}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <span>Don’t have an account?</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      window.history.replaceState(null, '', '/signup')
+                      setMode('sign-up')
+                      setErrorMessage(null)
+                    }}
+                  >
+                    Sign up
+                  </button>
                 </>
               )}
-            </button>
-          </form>
-
-          <div className="text-center pt-1 text-[13px] text-[var(--cs-ink-muted)]">
-            {isSignUp ? (
-              <span>
-                Already have a workspace?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    window.history.replaceState(null, '', '/login')
-                    setMode('sign-in')
-                    setErrorMessage(null)
-                  }}
-                  className="font-medium text-[var(--cs-ink)] underline decoration-[var(--cs-accent-border)] cursor-pointer"
-                >
-                  Sign in
-                </button>
-              </span>
-            ) : (
-              <span>
-                No account yet?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    window.history.replaceState(null, '', '/signup')
-                    setMode('sign-up')
-                    setErrorMessage(null)
-                  }}
-                  className="font-medium text-[var(--cs-ink)] underline decoration-[var(--cs-accent-border)] cursor-pointer"
-                >
-                  Create workspace
-                </button>
-              </span>
-            )}
+            </div>
           </div>
         </div>
       </main>
 
-      <section
-        aria-label="Authentication hero and interactive product demo"
-        className="w-full border-t border-[var(--cs-border-subtle)] bg-white"
-      >
-        <div className="authentication-hero-and-root">
-          <AuthenticationHeroAnd />
-        </div>
-      </section>
-
-      <footer className="w-full border-t border-[var(--cs-border-subtle)] bg-[var(--cs-surface)] py-5 text-center text-[12px] text-[var(--cs-ink-muted)]">
+      <footer className="relative z-10 w-full border-t border-[#e8e8ee] bg-white/90 py-4 text-center text-[12px] text-[#6b6c7b]">
         CodeSentra AI · Repository analysis and regression test selection
       </footer>
     </div>

@@ -1,0 +1,251 @@
+/* Unified 21st.dev-styled CodeSentra AI Authentication Page
+   Includes ONLY the centered login card, animated glowing pixel edge, and soft
+   radial mosaic backdrop — no fake demo cursor, User Button, User Profile, or
+   Clerk branding. */
+
+.cs-auth-shell {
+  isolation: isolate;
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  color: #131316;
+  overflow-x: clip;
+}
+
+.cs-auth-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px 64px;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.cs-auth-mosaic-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(660px 380px at 50% 48%, rgba(0, 0, 0, 0.92) 28%, transparent 100%);
+  -webkit-mask-image: radial-gradient(660px 380px at 50% 48%, rgba(0, 0, 0, 0.92) 28%, transparent 100%);
+}
+
+.cs-auth-mosaic {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1200px;
+  height: 760px;
+  transform: translate(-50%, -50%);
+  opacity: 0.52;
+  filter: blur(0.6px);
+}
+
+.cs-auth-mosaic img {
+  position: absolute;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(19, 19, 22, 0.06), 0 10px 24px rgba(19, 19, 22, 0.07);
+}
+
+.cs-auth-panel-wrap {
+  position: relative;
+  z-index: 2;
+  width: min(412px, 100%);
+  isolation: isolate;
+}
+
+.cs-auth-glow {
+  position: absolute;
+  inset: -44px;
+  padding: 44px;
+  z-index: -1;
+  pointer-events: none;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+}
+
+.cs-auth-glow i {
+  position: absolute;
+  inset: 44px;
+  border-radius: 16px;
+  background: transparent;
+  box-shadow:
+    0 0 38px 12px rgba(37, 99, 235, 0.22),
+    0 0 22px 6px rgba(122, 97, 216, 0.18);
+}
+
+.cs-auth-glow canvas {
+  position: absolute;
+  inset: 22px;
+  width: calc(100% - 44px);
+  height: calc(100% - 44px);
+  opacity: 0.55;
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+.cs-auth-card {
+  position: relative;
+  background: #f7f7f8;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 0.5px #d4d4dc,
+    0 2px 4px rgba(0, 0, 0, 0.04),
+    0 18px 42px -18px rgba(15, 23, 42, 0.34);
+  overflow: hidden;
+  animation: cs-auth-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cs-auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cs-auth-inner {
+  padding: 28px 30px 26px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 0.5px #d9d9de, 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.cs-auth-oauth-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #27272e;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.10),
+    0 1px 0 rgba(0, 0, 0, 0.03),
+    0 2px 4px -1px rgba(0, 0, 0, 0.08);
+  transition: background 150ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.cs-auth-oauth-btn:hover:not(:disabled) {
+  background: #f4f5f8;
+  box-shadow:
+    0 0 0 1px rgba(37, 99, 235, 0.28),
+    0 2px 6px -1px rgba(37, 99, 235, 0.12);
+}
+
+.cs-auth-oauth-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cs-auth-input {
+  width: 100%;
+  height: 38px;
+  border-radius: 7px;
+  border: 1px solid #dcdce2;
+  background: #ffffff;
+  font-size: 13.5px;
+  color: #131316;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cs-auth-input::placeholder {
+  color: #9293a0;
+}
+
+.cs-auth-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.cs-auth-submit {
+  width: 100%;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: 1px solid #1e40af;
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: filter 150ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.cs-auth-submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.cs-auth-submit:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.cs-auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.cs-auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 48px;
+  padding: 10px 16px;
+  background: #f7f7f8;
+  font-size: 13px;
+  color: #6b6c7b;
+}
+
+.cs-auth-footer button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: 500;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+.cs-auth-footer button:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .cs-auth-inner {
+    padding: 24px 20px 22px;
+  }
+  .cs-auth-mosaic {
+    opacity: 0.28;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  .cs-auth-stage {
+    padding: 28px 14px 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-auth-card {
+    animation: none;
+  }
+}
