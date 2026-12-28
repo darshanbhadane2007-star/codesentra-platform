@@ -54,7 +54,6 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: 'test-results', label: 'Test runs' },
   { id: 'ai-risk', label: 'Risk' },
   { id: 'reports', label: 'Reports' },
-  { id: 'import-project', label: 'Import project' },
   { id: 'settings', label: 'Settings' },
 ]
 
@@ -920,6 +919,7 @@ export function TriageInboxPage({
           <button
             key={item.id}
             type="button"
+            aria-current={item.id === 'triage' ? 'page' : undefined}
             onClick={() => onNavigate(item.id)}
             className={`px-2.5 h-full shrink-0 inline-flex items-center text-[12px] font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
               item.id === 'triage'
@@ -931,14 +931,24 @@ export function TriageInboxPage({
           </button>
         ))}
         <div className="flex-1" />
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="px-2.5 h-full shrink-0 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-danger)] whitespace-nowrap cursor-pointer"
-        >
-          <LogOut className="w-3 h-3" />
-          Sign out
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => onNavigate('import-project')}
+            className="h-[26px] px-3 shrink-0 inline-flex items-center gap-1.5 rounded-[7px] text-[12px] font-medium whitespace-nowrap cursor-pointer border border-[#60A5FA]/70 bg-[linear-gradient(135deg,rgba(219,234,254,0.92)_0%,rgba(191,219,254,0.88)_52%,rgba(186,230,253,0.92)_100%)] text-[#1E3A8A] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_4px_rgba(37,99,235,0.18)] backdrop-blur-sm hover:border-[#3B82F6] hover:bg-[linear-gradient(135deg,rgba(191,219,254,0.98)_0%,rgba(147,197,253,0.92)_52%,rgba(125,211,252,0.95)_100%)] hover:text-[#1D4ED8] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_3px_10px_rgba(37,99,235,0.28)] transition-all"
+          >
+            <HardDriveUpload className="w-3.5 h-3.5 text-[#2563EB]" />
+            Import project
+          </button>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="px-2.5 h-[26px] shrink-0 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--cs-ink-muted)] hover:text-[var(--cs-danger)] whitespace-nowrap cursor-pointer"
+          >
+            <LogOut className="w-3 h-3" />
+            Sign out
+          </button>
+        </div>
       </nav>
 
       {/* 2. Main Split Workspace */}
