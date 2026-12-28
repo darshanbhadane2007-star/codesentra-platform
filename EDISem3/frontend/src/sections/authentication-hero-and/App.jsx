@@ -1,39 +1,346 @@
-import {useEffect,useRef,useState} from 'react';
-const ASSET_URLS={
-  'clerk-avatar':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/clerk-avatar.0ke0r6cgfvodf.png',
-  'create-organization_2x':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/create-organization_2x.1zyw5onyavff7.webp',
-  'organization-list_2x':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/organization-list_2x.16lz1x64a1any.webp',
-  'organization-switcher_2x':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/organization-switcher_2x.246pgq5gzby42.webp',
-  'pricing-table_2x':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/pricing-table_2x.2nk9n3cy07p29.webp',
-  'sign-in_2x':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/sign-in_2x.1gmw0wa141dem.webp',
-  'sign-up_2x':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/sign-up_2x.2eoh00kayhjvu.webp',
-  'user-avatar':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/user-avatar.1wtoqp_epfnsp.png',
-  'user-profile_2x':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/user-profile_2x.05rljjdinsruf.webp',
-  'waitlist_2x':'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/waitlist_2x.1_n8sh2w6ynyu.webp',
+import { useEffect, useRef, useState } from 'react';
+
+const ASSET_URLS = {
+  'create-organization_2x': 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/create-organization_2x.1zyw5onyavff7.webp',
+  'organization-list_2x': 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/organization-list_2x.16lz1x64a1any.webp',
+  'organization-switcher_2x': 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/organization-switcher_2x.246pgq5gzby42.webp',
+  'sign-in_2x': 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/sign-in_2x.1gmw0wa141dem.webp',
+  'sign-up_2x': 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/sign-up_2x.2eoh00kayhjvu.webp',
+  'user-avatar': 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/user-avatar.1wtoqp_epfnsp.png',
+  'user-profile_2x': 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/user-profile_2x.05rljjdinsruf.webp',
+  'waitlist_2x': 'https://assets.21st.dev/42nd/studio/5e292a815f064ecbf4de80f6399988fb413a1b23d8a2a3d921854df03cf79cbc/assets/waitlist_2x.1_n8sh2w6ynyu.webp',
 };
-const asset=(name)=>ASSET_URLS[name]||'';
-const products=['User Authentication','Multi-tenancy','Enterprise Authentication','Agent Authentication'];
-const tabs=[['Sign In & Sign Up','User Button','User Profile'],['Organizations','Members & Invitations','Roles & Permissions'],['Enterprise SSO','Directory Sync'],[]];
-function Avatar({clerk=false,size=36}){return <img className="avatar" width={size} height={size} src={asset(clerk?'clerk-avatar':'user-avatar')} alt=""/>}
-function Cursor({x,y}){return <svg className="demo-cursor" style={{left:x,top:y}} width="23" height="23" viewBox="0 0 23 23"><path d="M5.6 4.3C5.4 3.5 6.3 2.8 7.1 3.2L17.1 9C17.9 9.5 17.7 10.6 16.9 10.8L12.6 12 10.4 15.4C9.9 16.2 8.8 16 8.5 15.2Z" fill="#131316" stroke="white"/></svg>}
-function Glow(){const ref=useRef();useEffect(()=>{let raf;const c=ref.current,ctx=c.getContext('2d');function draw(t){const w=c.clientWidth,h=c.clientHeight;if(c.width!==w||c.height!==h){c.width=w;c.height=h}ctx.clearRect(0,0,w,h);for(let y=0;y<h;y+=3){for(let x=0;x<w;x+=3){const edge=Math.min(x,y,w-x,h-y);if(edge>37)continue;const fade=Math.max(0,1-Math.abs(edge-18)/20);const v=.5+.5*Math.sin(x*.035+y*.027+t*.0015);ctx.fillStyle=`rgba(${110+v*25},${140+v*30},255,${fade*(.08+v*.2)})`;ctx.fillRect(x,y,.65,.65)}}raf=requestAnimationFrame(draw)}raf=requestAnimationFrame(draw);return()=>cancelAnimationFrame(raf)},[]);return <div className="glow"><i/><canvas ref={ref}/></div>}
-function Choice({items,value,onChange,name,small=false}){return <div className={small?'choices small':'choices'} role="radiogroup" aria-label={name}>{items.map((text,i)=><label key={text} className={value===i?'selected':''}><input type="radio" name={name} value={text} checked={value===i} onChange={()=>onChange(i)}/><span className="dot"/>{text}</label>)}</div>}
-const menuData={Products:[['User Authentication','For effortless sign-up, sign-in, and user profiles','/user-authentication'],['Enterprise Authentication','For enterprise SSO and directory sync','/enterprise-authentication'],['Multi-tenancy','For managing teams and roles','/multi-tenancy'],['Billing','For handling subscription plans and payments','/billing'],['Platform','For white-labeling Clerk APIs and infrastructure','/platform']],Docs:[['Documentation','Start building with Clerk','/docs'],['Quickstarts','Add authentication to your app','/docs/quickstarts/overview'],['SDKs','Build with your favorite framework','/docs/references/overview']],Changelog:[['Changelog','The latest updates from Clerk','/changelog']],Company:[['About','Meet the team behind Clerk','/company'],['Blog','Stories, news, and tutorials','/blog'],['Careers','Build with us','/careers'],['Contact','Get in touch','/contact']],AI:[['Clerk for AI','Authentication for agents','/ai'],['Agent Authentication','Connect agents to your app','/agent-authentication'],['CLI','Build from your terminal','/cli']]};
-function Header(){const [menu,setMenu]=useState(null);return <><a className="announcement" href="https://clerk.com/blog/series-c">Clerk raises $50m Series C <span/> Learn more <b>▸</b></a><header onMouseLeave={()=>setMenu(null)}><a href="https://clerk.com" className="brand"><img src={asset('clerk-avatar')} alt=""/>clerk</a><div className="nav-divider"/>{Object.keys(menuData).map(n=><div className="nav-item" key={n} onMouseEnter={()=>setMenu(n)}><button aria-expanded={menu===n} onClick={()=>setMenu(menu===n?null:n)} onKeyDown={e=>{if(e.key==='Escape')setMenu(null)}}>{n}<span className="chevron" aria-hidden="true">⌄</span></button>{menu===n&&<div className="nav-menu"><small>{n.toUpperCase()}</small>{menuData[n].map(([title,desc,url],i)=><a href={'https://clerk.com'+url} key={title}><span className="menu-icon">{['◉','▦','◫','▣','⌘'][i]}</span><div>{title}<p>{desc}</p></div></a>)}</div>}</div>)}<a className="pricing" href="https://clerk.com/pricing" onMouseEnter={()=>setMenu(null)}>Pricing</a><div className="nav-end"><a href="https://dashboard.clerk.com/sign-in">Sign in</a><i/><a href="https://dashboard.clerk.com/sign-up">Sign up</a></div></header></>}
-function BuildPrompt(){const [copied,setCopied]=useState(false);return <div className="build-prompt"><div className="agent-label"><span className="agent-bubbles"><i>✳</i><i>⌘</i><i>◈</i></span>Build with agents</div><button aria-label="Copy prompt" onClick={async()=>{try{await navigator.clipboard.writeText('Add Clerk auth to my app: clerk.com/SKILL.md')}catch{}setCopied(true);setTimeout(()=>setCopied(false),1800)}}><span>❯</span><code>Add Clerk auth to my app: clerk.com/SKILL.md</code><span className="copy-icon">{copied?'✓':<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>}</span></button><span className="sr" aria-live="polite">{copied?'Prompt copied':''}</span></div>}
-function Google(){return <svg width="16" height="16" viewBox="0 0 20 20"><path fill="#4285F4" d="M19 10.2c0-.6-.1-1.3-.2-1.9H10v3.6h5a4.2 4.2 0 0 1-1.9 2.7v2.3h3.1C18 15.2 19 13 19 10.2Z"/><path fill="#34A853" d="M10 19c2.6 0 4.8-.9 6.3-2.3l-3.1-2.3c-.8.5-1.9.9-3.2.9-2.4 0-4.5-1.6-5.2-3.8H1.6v2.4A9.5 9.5 0 0 0 10 19Z"/><path fill="#FBBC05" d="M4.8 11.5a6 6 0 0 1 0-3V6.1H1.6a9 9 0 0 0 0 7.8Z"/><path fill="#EA4335" d="M10 4.7c1.4 0 2.6.5 3.6 1.4l2.7-2.7A9 9 0 0 0 1.6 6.1l3.2 2.4C5.5 6.3 7.6 4.7 10 4.7Z"/></svg>}
-function GitHub(){return <svg width="16" height="16" viewBox="0 0 16 16"><path fill="black" d="M8 1a7 7 0 0 0-2.2 13.6c.3.1.5-.1.5-.3v-1.2c-2 .4-2.4-.9-2.4-.9-.3-.8-.8-1-1-1.1-.5-.4 0-.4 0-.4.7 0 1.1.7 1.1.7.6 1.1 1.6.8 2 .6 0-.4.2-.7.4-.9-1.6-.2-3.2-.8-3.2-3.5 0-.8.3-1.4.7-1.9-.1-.2-.3-1 .1-1.9 0 0 .6-.2 1.9.7a6.9 6.9 0 0 1 3.6 0c1.4-.9 2-.7 2-.7.3.9.1 1.7 0 1.9.5.5.7 1.1.7 1.9 0 2.7-1.6 3.3-3.2 3.5.3.2.5.6.5 1.3v1.9c0 .2.1.4.5.3A7 7 0 0 0 8 1"/></svg>}
-function FakeInput({label,text,placeholder,active=false}){return <div className="fake-field"><label>{label}</label><div className={'fake-input '+(active?'focused':'')}>{text||<span>{placeholder}</span>}{active&&<i className="caret"/>}</div></div>}
-function Signup({time}){const t=time%10;const email=t<2?'':t<4?'chris.walker@example.com'.slice(0,Math.floor((t-2)*13)):'chris.walker@example.com';const pwd=t<4.4?'':'•••••••••••'.slice(0,Math.floor((t-4.4)*10));const x=t<1.8?220:t<4.3?230:t<6?240:264,y=t<1.8?120:t<4.3?290:t<6?375:438;return <div className="auth-card panel"><Glow/><div className="auth-inner"><div className="auth-heading"><h2>Create your account</h2><p>Welcome! Please fill in the details to get started.</p></div><div className="socials"><div className={'mock-button '+(t<1.8?'demo-hover':'')}><Google/>Continue with Google<span className="last-used">Last used</span></div><div className="mock-button"><GitHub/>Continue with GitHub</div></div><div className="or"><i/>or<i/></div><FakeInput label="Email address" text={email} placeholder="Enter your email address" active={t>=2&&t<4.4}/><FakeInput label="Password" text={pwd} placeholder="Enter your password" active={t>=4.4&&t<6}/><div className={'mock-button dark '+(t>6?'demo-hover':'')}>Continue <b>▸</b></div></div><div className="card-footer">Already have an account? <strong>Sign in</strong></div><Cursor x={x} y={y}/>{t>7&&t<8.5&&<div className="sheen"/>}</div>}
-function UserButton({time}){const t=time%9;return <div className="user-demo"><div className="user-trigger"><Avatar size={28}/></div><div className={'user-pop panel '+(t<.8?'closed':'')}><Glow/><div className="user-details"><Avatar size={40}/><div>Chris Walker<small>chris.walker@example.com</small></div></div><div className="user-actions"><div className={t>2&&t<4?'demo-hover':''}>⚙ &nbsp;Manage Account</div><div className={t>4&&t<6?'demo-hover':''}>⇥ &nbsp;Sign out</div></div><div className={'add-account '+(t>6?'demo-hover':'')}><span>＋</span>Add account</div></div><Cursor x={t<1?330:t<4?170:t<6?280:230} y={t<1?10:t<6?108:160}/></div>}
-function OrgSwitcher({time}){const t=time%10;return <div className="org-demo"><div className="org-trigger"><span className="org-icon">▦</span>Test Organization <span>⌄</span></div><div className={'org-pop panel '+(t<.7?'closed':'')}><Glow/><div className="org-row"><span className="org-icon">▦</span><div>Test Organization<small>Member</small></div><div className="mini-button">⚙ Manage</div></div><div className={'org-row '+(t>2&&t<4?'demo-hover':'')}><Avatar/><div>Personal account</div><span className="arrow">→</span></div><div className={'org-row '+(t>4&&t<6?'demo-hover':'')}><Avatar clerk/><div>Clerk App<small>Admin</small></div></div><div className={'add-account '+(t>6?'demo-hover':'')}><span>＋</span>Create organization</div></div><Cursor x={t<1?155:t<4?290:t<6?220:180} y={t<1?20:t<4?150:t<6?220:270}/></div>}
-function Profile({time,organization=false}){const t=time%13;const page=t<1.5?0:t<5?1:t<8.5?2:3;const items=organization?['General','Members','Billing','API keys']:['Profile','Security','Billing','API keys'];return <div className="profile panel"><Glow/><Sidebar title={organization?'Organization':'Account'} subtitle={organization?'Manage your organization':'Manage your account info.'} items={items} active={page}/><div className="profile-body">{page===0?<><h3>{organization?'General details':'Profile details'}</h3><div className="profile-row"><span>{organization?'Organization profile':'Profile'}</span><div><Avatar clerk={organization} size={40}/>{organization?'Clerk Sample Apps':'Chris Walker'}</div><small>Update profile</small></div>{(organization?[['Verified domains','+ Add domain'],['Leave organization','Leave organization'],['Delete organization','Delete organization']]:[['Email Addresses','chris.walker@example.com','＋ Add email address'],['Phone number','+1 (555) 123-4567','＋ Add phone number'],['Connected accounts','Google · chris.walker@example.com','＋ Connect account']]).map(([a,b,c])=><div className="profile-row" key={a}><span>{a}</span><div className="stack">{b}<span>{c}</span></div></div>)}</>:page===1?<><h3>{organization?'Members':'Security'}</h3><div className="profile-row"><span>Password</span><div>••••••••••<span style={{marginLeft:100,fontSize:9}}>Reset password</span></div></div><div className="profile-row"><span>Two-step verification</span><div className="stack">▣　Authenticator app　<small>Primary</small><span>▯　SMS Code +1 (555) 123-4567</span><span>♙　Backup Codes</span><span>＋ Add SMS code verification</span></div></div><div className="profile-row"><span>Active devices</span><div className="stack"><div>▯　 iPhone <small>This device</small><p>　　 Safari 17.1.1<br/>　　 196.172.122.88 (Detroit, US)<br/>　　 Today, 4:51PM</p></div><div>▰　 Macintosh<p>　　 Chrome 119.0.0<br/>　　 196.172.122.88 (Detroit, US)<br/>　　 Today, 4:51PM</p></div></div></div><div className="profile-row"><span>Account termination</span><div style={{color:"#ff4343"}}>Delete account</div></div></>:page===2?<><h3>Billing</h3><div className="sub-tabs">Subscription　 Statements　 Payments</div><h4>Subscription</h4><div className="billing-box"><b>Silver</b><small>Renews May 7, 2026</small><span>$9.99 / month</span></div><p className="billing-actions">⇆ Switch plans <span>⚙ Manage</span></p><h4>Payment Methods</h4><div className="profile-row">▰ Visa ···4242　 <small>Default</small></div><p>＋ Add new payment method</p></>:<><h3>API keys</h3><div className="toolbar"><div className="search">⌕　Search keys</div><span className="mini-button dark">Add a new key</span></div><table><thead><tr><td>Date</td><td>Last used</td><td>Actions</td></tr></thead><tbody>{[1,2].map(n=><tr key={n}><td>test-example-0{n}<small>Created Jan {n+4} · Expires February {n+3}, 2026</small></td><td>01/1{6-n}/2026</td><td>···</td></tr>)}</tbody></table></>}</div><Cursor x={75} y={page===0?116:page===1?141:page===2?167:430}/></div>}
-function Sidebar({title='Organization',subtitle='Manage your organization',items=['General','Members','Billing','Security','API keys'],active=0}){return <aside><h2>{title}</h2><p>{subtitle}</p><nav>{items.map((n,i)=><div className={i===active?'active':''} key={n}><span>{['◉','◈','▰','‹›','⌘'][i]}</span>{n}</div>)}</nav></aside>}
-function Members({time}){const t=time%12;return <div className="profile panel members"><Glow/><Sidebar active={1}/><div className="profile-body"><span className="close">×</span><h3>Members</h3><div className="sub-tabs">Members <sup>1</sup>　 <span className="underline">Invitations <sup>0</sup></span></div><div className="toolbar"><div className="search">⌕　Search users...</div><div className="mini-button dark">Invite</div></div>{t>1.5&&<div className="invite-box"><b>Invite new members</b><small>Enter or paste one or more email addresses, separated by spaces or commas.</small><div className="text-area">{t>4?'alex@example.com'.slice(0,Math.floor((t-4)*8)):''}</div><div className="toolbar"><div className="search">Role: Guest　⌄</div><div>Skip　 <span className="mini-button dark">Send invitations</span></div></div></div>}<table><thead><tr><td>User</td><td>Joined</td><td>Role</td><td>Actions</td></tr></thead><tbody><tr><td colSpan="4" className="empty">No invitations to display</td></tr></tbody></table></div><Cursor x={t<4?655:450} y={t<4?120:240}/></div>}
-function Roles({time}){const t=time%15;return <div className="wide-card panel roles"><Glow/>{t<1.7?<><h2>Roles &amp; Permissions</h2><div className="sub-tabs">Role sets　 All roles</div><div className="toolbar"><div className="search">⌕ Search...</div><span className="mini-button purple">Create role</span></div><table><tbody>{['Member','Admin'].map(n=><tr key={n}><td>{n}<small>Role with {n==='Admin'?'elevated':'non-privileged'} permissions in the organization.</small></td><td>org:{n.toLowerCase()}</td><td>{n==='Admin'?9:2} permissions</td></tr>)}</tbody></table></>:<><small>← Roles</small><h2>{t<3?'Guest'.slice(0,Math.floor((t-1.7)*4)):'Guest'}</h2><div className="role-box"><h3>Basic information</h3><div className="role-fields"><FakeInput label="Name" text="Guest" active={t<5}/><FakeInput label="Key" text="marketing_admin"/></div><div className="role-description">Description <span>Optional</span><div className="text-area">{t>5?'A user with access to view content'.slice(0,Math.floor((t-5)*9)):<span>e.g. A user who is allowed to access all marketing assets</span>}</div></div></div><div className="sub-tabs">Custom permissions　　System permissions</div><div className="role-box"><h3>Feature permissions <span>＋ New feature</span></h3><div className="permission">⌄ Content <small>content</small><p>☑ Read content　　　☐ Create content</p></div></div></>}<Cursor x={630} y={t<3?130:310}/></div>}
-function SSO({time}){const t=time%10;return <div className="profile panel"><Glow/><Sidebar items={['General','Members','Access']} active={2}/><div className="profile-body sso"><div className="sso-top">‹　Policy <span>×</span></div><h3>Select your identity provider</h3><p>You’ll configure the connection details in the next step</p><div className="providers"><label>SAML</label><div className="provider-grid">{['Okta Workforce','Microsoft Entra','Google Workspace','Custom SAML Provider'].map((n,i)=><div className={Math.floor(t/2)%4===i?'demo-hover':''} key={n}><b>{i===0?'✺':i===1?<span className="ms-icon"/>:i===2?<Google/>:'♧'}</b>{n}</div>)}</div><label>OpenID Connect (OIDC)</label><div className="provider-grid"><div><b style={{color:'#c8a888'}}>◖</b>OIDC Provider</div></div></div><div className="sso-footer">Step <strong>1 of 3</strong>　 ▰ ▱ ▱<span className="mini-button dark">Continue ›</span></div></div><Cursor x={t<4?610:390} y={t<4?185:290}/></div>}
-function Directory({time}){return <div className="wide-card directory panel"><Glow/><h2>Directory Sync (SCIM)</h2><div className="toolbar"><div className="directory-search"><div className="search">⌕　Search...</div><div className="mini-button">Sort by: Created　⌄</div></div><div className="mini-button purple">＋ Add Directory</div></div><table><thead><tr><td>Name</td><td>Organization</td><td>Status</td><td>Last Sync</td><td/></tr></thead><tbody>{['HospitalA','HospitalB','HospitalC','Acme Corp'].map((n,i)=><tr key={n}><td><span className="provider-icon">{i===3?'☁':'✺'}</span><div>{i===3?n:'Okta - '+n}<small>{i===3?'JumpCloud':'Okta'}</small></div></td><td>{n}</td><td><span className={'badge status-'+i}>{['Active','Error','Setup required','Disabled'][i]}</span></td><td>{i===2?'–':i===3?'3 days ago':'1 hr 30 min ago'}</td><td>···</td></tr>)}</tbody></table><Cursor x={100+(Math.floor(time/2)%4)*148} y={180}/></div>}
-function Agent({time}){const t=time%14;return t>4.3&&t<6?<div className="access-granted panel"><Glow/><div className="success-check">✓</div><h2>Access granted</h2><p>Cursor can now act for you in Acme, limited to the permissions you approved.</p></div>:t>6?<div className="connected panel"><Glow/><div className="connected-top">◈　Cursor <span className="badge status-0">Connected</span><small>Revoke access</small></div><div className="connected-body"><span className="green-check">✓</span><div>Read project <b>Website relaunch</b><small>Acme · My workspace · Projects</small></div></div><code>scope: projects:read</code> <code>expires in 60 min</code></div>:<div className="agent-card panel"><Glow/><div className="auth-inner"><div className="agent-symbols"><span>◈</span>····<span>✺</span></div><div className="auth-heading"><h2>Cursor would like to access your<br/> Acme account</h2><p>Only continue if you trust <strong>Cursor (cursor.com).</strong></p></div><div className="fake-field"><label>Grant access for:</label><div className="fake-input">▣　My workspace <span className="push">⌄</span></div></div><div className="consent"><div>This will allow Cursor access to:</div>{['View your email address','Read your projects','View your phone number'].map((n,i)=><div key={n}><span className="checkbox">✓</span><section>{n}{i===0&&<em>Required</em>}<small>{['preston@example.com','Read the projects in your account.','Allow Cursor to view your phone number'][i]}</small></section></div>)}</div><div className="agent-actions"><div className="mock-button">Deny</div><div className={'mock-button dark '+(t>3?'demo-hover':'')}>Allow</div></div><p className="permission-note">If you allow access this app will redirect you to <u>cursor.com</u>.<br/>You’ll stay signed in until you sign out or revoke access.</p></div><div className="card-footer">Signed in as preston@example.com <strong>Switch account</strong></div><Cursor x={t<2?230:250} y={t<2?420:500}/></div>}
-function Background({product,tab}){let kind=product===0?tab===0?'signup':tab===1?'user':'profile':product===1?tab===0?'org':tab===1?'members':'roles':product===2?tab===0?'sso':'directory':'agent';let layout={signup:[['user-profile',-316,-115,720],['organization-list',-48,406,352],['waitlist',420,-253,360],['sign-in',796,297,360],['create-organization',976,-550,352]],user:[['organization-list',56,14,352],['organization-switcher',424,-15,352],['pricing-table',792,-138,360],['waitlist',792,311,360],['user-profile',56,456,720]],profile:[['organization-switcher',240,-178,352],['sign-up',1008,317,352],['waitlist',1008,-73,352],['organization-list',-550,-20,352]],org:[['pricing-table',48,15,360],['sign-up',424,-290,352],['organization-list',792,80,352],['user-profile',424,510,720],['waitlist',48,511,352]],agent:[['create-organization',44,-173,360],['organization-switcher',792,-150,352],['user-profile',-316,230,720],['user-profile',792,145,720]],members:[['create-organization',240,-299,352],['organization-switcher',976,-62,352],['user-profile',-500,50,720],['waitlist',976,260,360]],roles:[['pricing-table',-144,25,352],['create-organization',976,-95,352],['organization-switcher',240,-240,352]],sso:[['user-profile',-498,0,720],['create-organization',608,-340,352],['organization-switcher',48,500,352]],directory:[['organization-switcher',240,-178,352],['sign-in',608,-365,352],['user-profile',-498,-160,720],['organization-switcher',608,620,352]]}[kind];return <div className="background-mask"><div className="background-mosaic">{layout.map(([name,x,y,w],i)=><img key={i} src={asset(name+'_2x')} style={{left:x,top:y,width:w}} alt=""/>)}</div></div>}
-function Demo(){const [product,setProduct]=useState(0),[tab,setTab]=useState(0),[time,setTime]=useState(0);const start=useRef(performance.now());useEffect(()=>{start.current=performance.now();setTime(0)},[product,tab]);useEffect(()=>{let r;function frame(){setTime((performance.now()-start.current)/1000);r=requestAnimationFrame(frame)}r=requestAnimationFrame(frame);return()=>cancelAnimationFrame(r)},[]);return <div className="demo"><Choice items={products} value={product} name="Products" onChange={p=>{setProduct(p);setTab(0)}}/><div className="stage"><Background product={product} tab={tab}/><div className="stage-center" key={product+'-'+tab}>{product===0?(tab===0?<Signup time={time}/>:tab===1?<UserButton time={time}/>:<Profile time={time}/>):product===1?(tab===0?<OrgSwitcher time={time}/>:tab===1?<Members time={time}/>:<Roles time={time}/>):product===2?(tab===0?<SSO time={time}/>:<Directory time={time}/>):<Agent time={time}/>}</div></div>{tabs[product].length>0&&<div className="subnav"><Choice small items={tabs[product]} value={tab} name={products[product]+' demo'} onChange={setTab}/></div>}</div>}
-export default function App(){return <><Header/><main id="hero"><div className="hero-container"><div className="hero-intro"><div><h1>Everything you need<br className="desktop-break"/> for authentication</h1><p>More than APIs. The complete user layer for modern apps.</p></div><BuildPrompt/></div><Demo/></div></main><a className="support" href="https://clerk.com/contact/support" aria-label="Support"><img src={asset('clerk-avatar')} alt=""/></a></>}
+
+const asset = (name) => ASSET_URLS[name] || '';
+const userTabs = ['Sign In & Sign Up', 'User Button', 'User Profile'];
+
+function Avatar({ size = 36 }) {
+  return <img className="avatar" width={size} height={size} src={asset('user-avatar')} alt="" />;
+}
+
+function Cursor({ x, y }) {
+  return (
+    <svg className="demo-cursor" style={{ left: x, top: y }} width="23" height="23" viewBox="0 0 23 23">
+      <path d="M5.6 4.3C5.4 3.5 6.3 2.8 7.1 3.2L17.1 9C17.9 9.5 17.7 10.6 16.9 10.8L12.6 12 10.4 15.4C9.9 16.2 8.8 16 8.5 15.2Z" fill="#131316" stroke="white" />
+    </svg>
+  );
+}
+
+function Glow() {
+  const ref = useRef();
+  useEffect(() => {
+    let raf;
+    const c = ref.current;
+    const ctx = c.getContext('2d');
+    function draw(t) {
+      const w = c.clientWidth;
+      const h = c.clientHeight;
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 3) {
+        for (let x = 0; x < w; x += 3) {
+          const edge = Math.min(x, y, w - x, h - y);
+          if (edge > 37) continue;
+          const fade = Math.max(0, 1 - Math.abs(edge - 18) / 20);
+          const v = 0.5 + 0.5 * Math.sin(x * 0.035 + y * 0.027 + t * 0.0015);
+          ctx.fillStyle = `rgba(${110 + v * 25},${140 + v * 30},255,${fade * (0.08 + v * 0.2)})`;
+          ctx.fillRect(x, y, 0.65, 0.65);
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    }
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <div className="glow"><i /><canvas ref={ref} /></div>;
+}
+
+function Choice({ items, value, onChange, name }) {
+  return (
+    <div className="choices small" role="radiogroup" aria-label={name}>
+      {items.map((text, i) => (
+        <label key={text} className={value === i ? 'selected' : ''}>
+          <input type="radio" name={name} value={text} checked={value === i} onChange={() => onChange(i)} />
+          <span className="dot" />
+          {text}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function Google() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20">
+      <path fill="#4285F4" d="M19 10.2c0-.6-.1-1.3-.2-1.9H10v3.6h5a4.2 4.2 0 0 1-1.9 2.7v2.3h3.1C18 15.2 19 13 19 10.2Z" />
+      <path fill="#34A853" d="M10 19c2.6 0 4.8-.9 6.3-2.3l-3.1-2.3c-.8.5-1.9.9-3.2.9-2.4 0-4.5-1.6-5.2-3.8H1.6v2.4A9.5 9.5 0 0 0 10 19Z" />
+      <path fill="#FBBC05" d="M4.8 11.5a6 6 0 0 1 0-3V6.1H1.6a9 9 0 0 0 0 7.8Z" />
+      <path fill="#EA4335" d="M10 4.7c1.4 0 2.6.5 3.6 1.4l2.7-2.7A9 9 0 0 0 1.6 6.1l3.2 2.4C5.5 6.3 7.6 4.7 10 4.7Z" />
+    </svg>
+  );
+}
+
+function GitHub() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16">
+      <path fill="black" d="M8 1a7 7 0 0 0-2.2 13.6c.3.1.5-.1.5-.3v-1.2c-2 .4-2.4-.9-2.4-.9-.3-.8-.8-1-1-1.1-.5-.4 0-.4 0-.4.7 0 1.1.7 1.1.7.6 1.1 1.6.8 2 .6 0-.4.2-.7.4-.9-1.6-.2-3.2-.8-3.2-3.5 0-.8.3-1.4.7-1.9-.1-.2-.3-1 .1-1.9 0 0 .6-.2 1.9.7a6.9 6.9 0 0 1 3.6 0c1.4-.9 2-.7 2-.7.3.9.1 1.7 0 1.9.5.5.7 1.1.7 1.9 0 2.7-1.6 3.3-3.2 3.5.3.2.5.6.5 1.3v1.9c0 .2.1.4.5.3A7 7 0 0 0 8 1" />
+    </svg>
+  );
+}
+
+function FakeInput({ label, text, placeholder, active = false }) {
+  return (
+    <div className="fake-field">
+      <label>{label}</label>
+      <div className={'fake-input ' + (active ? 'focused' : '')}>
+        {text || <span>{placeholder}</span>}
+        {active && <i className="caret" />}
+      </div>
+    </div>
+  );
+}
+
+function Signup({ time }) {
+  const t = time % 10;
+  const email = t < 2 ? '' : t < 4 ? 'chris.walker@example.com'.slice(0, Math.floor((t - 2) * 13)) : 'chris.walker@example.com';
+  const pwd = t < 4.4 ? '' : '•••••••••••'.slice(0, Math.floor((t - 4.4) * 10));
+  const x = t < 1.8 ? 220 : t < 4.3 ? 230 : t < 6 ? 240 : 264;
+  const y = t < 1.8 ? 120 : t < 4.3 ? 290 : t < 6 ? 375 : 438;
+  return (
+    <div className="auth-card panel">
+      <Glow />
+      <div className="auth-inner">
+        <div className="auth-heading">
+          <h2>Create your account</h2>
+          <p>Welcome! Please fill in the details to get started.</p>
+        </div>
+        <div className="socials">
+          <div className={'mock-button ' + (t < 1.8 ? 'demo-hover' : '')}>
+            <Google />Continue with Google<span className="last-used">Last used</span>
+          </div>
+          <div className="mock-button">
+            <GitHub />Continue with GitHub
+          </div>
+        </div>
+        <div className="or"><i />or<i /></div>
+        <FakeInput label="Email address" text={email} placeholder="Enter your email address" active={t >= 2 && t < 4.4} />
+        <FakeInput label="Password" text={pwd} placeholder="Enter your password" active={t >= 4.4 && t < 6} />
+        <div className={'mock-button dark ' + (t > 6 ? 'demo-hover' : '')}>Continue <b>▸</b></div>
+      </div>
+      <div className="card-footer">Already have an account? <strong>Sign in</strong></div>
+      <Cursor x={x} y={y} />
+      {t > 7 && t < 8.5 && <div className="sheen" />}
+    </div>
+  );
+}
+
+function UserButton({ time }) {
+  const t = time % 9;
+  return (
+    <div className="user-demo">
+      <div className="user-trigger"><Avatar size={28} /></div>
+      <div className={'user-pop panel ' + (t < 0.8 ? 'closed' : '')}>
+        <Glow />
+        <div className="user-details">
+          <Avatar size={40} />
+          <div>Chris Walker<small>chris.walker@example.com</small></div>
+        </div>
+        <div className="user-actions">
+          <div className={t > 2 && t < 4 ? 'demo-hover' : ''}>⚙ &nbsp;Manage Account</div>
+          <div className={t > 4 && t < 6 ? 'demo-hover' : ''}>⇥ &nbsp;Sign out</div>
+        </div>
+        <div className={'add-account ' + (t > 6 ? 'demo-hover' : '')}><span>＋</span>Add account</div>
+      </div>
+      <Cursor x={t < 1 ? 330 : t < 4 ? 170 : t < 6 ? 280 : 230} y={t < 1 ? 10 : t < 6 ? 108 : 160} />
+    </div>
+  );
+}
+
+function Sidebar({ active = 0 }) {
+  const items = ['Profile', 'Security', 'Billing', 'API keys'];
+  return (
+    <aside>
+      <h2>Account</h2>
+      <p>Manage your account info.</p>
+      <nav>
+        {items.map((n, i) => (
+          <div className={i === active ? 'active' : ''} key={n}>
+            <span>{['◉', '◈', '▰', '‹›'][i]}</span>
+            {n}
+          </div>
+        ))}
+      </nav>
+    </aside>
+  );
+}
+
+function Profile({ time }) {
+  const t = time % 13;
+  const page = t < 1.5 ? 0 : t < 5 ? 1 : t < 8.5 ? 2 : 3;
+  return (
+    <div className="profile panel">
+      <Glow />
+      <Sidebar active={page} />
+      <div className="profile-body">
+        {page === 0 ? (
+          <>
+            <h3>Profile details</h3>
+            <div className="profile-row">
+              <span>Profile</span>
+              <div><Avatar size={40} />Chris Walker</div>
+              <small>Update profile</small>
+            </div>
+            {[
+              ['Email Addresses', 'chris.walker@example.com', '＋ Add email address'],
+              ['Phone number', '+1 (555) 123-4567', '＋ Add phone number'],
+              ['Connected accounts', 'Google · chris.walker@example.com', '＋ Connect account'],
+            ].map(([a, b, c]) => (
+              <div className="profile-row" key={a}>
+                <span>{a}</span>
+                <div className="stack">{b}<span>{c}</span></div>
+              </div>
+            ))}
+          </>
+        ) : page === 1 ? (
+          <>
+            <h3>Security</h3>
+            <div className="profile-row">
+              <span>Password</span>
+              <div>••••••••••<span style={{ marginLeft: 100, fontSize: 9 }}>Reset password</span></div>
+            </div>
+            <div className="profile-row">
+              <span>Two-step verification</span>
+              <div className="stack">
+                ▣　Authenticator app　<small>Primary</small>
+                <span>▯　SMS Code +1 (555) 123-4567</span>
+                <span>♙　Backup Codes</span>
+                <span>＋ Add SMS code verification</span>
+              </div>
+            </div>
+            <div className="profile-row">
+              <span>Active devices</span>
+              <div className="stack">
+                <div>▯　 iPhone <small>This device</small><p>　　 Safari 17.1.1<br />　　 196.172.122.88 (Detroit, US)<br />　　 Today, 4:51PM</p></div>
+                <div>▰　 Macintosh<p>　　 Chrome 119.0.0<br />　　 196.172.122.88 (Detroit, US)<br />　　 Today, 4:51PM</p></div>
+              </div>
+            </div>
+            <div className="profile-row">
+              <span>Account termination</span>
+              <div style={{ color: '#ff4343' }}>Delete account</div>
+            </div>
+          </>
+        ) : page === 2 ? (
+          <>
+            <h3>Billing</h3>
+            <div className="sub-tabs">Subscription　 Statements　 Payments</div>
+            <h4>Subscription</h4>
+            <div className="billing-box"><b>Silver</b><small>Renews May 7, 2026</small><span>$9.99 / month</span></div>
+            <p className="billing-actions">⇆ Switch plans <span>⚙ Manage</span></p>
+            <h4>Payment Methods</h4>
+            <div className="profile-row">▰ Visa ···4242　 <small>Default</small></div>
+            <p>＋ Add new payment method</p>
+          </>
+        ) : (
+          <>
+            <h3>API keys</h3>
+            <div className="toolbar">
+              <div className="search">⌕　Search keys</div>
+              <span className="mini-button dark">Add a new key</span>
+            </div>
+            <table>
+              <thead>
+                <tr><td>Date</td><td>Last used</td><td>Actions</td></tr>
+              </thead>
+              <tbody>
+                {[1, 2].map((n) => (
+                  <tr key={n}>
+                    <td>test-example-0{n}<small>Created Jan {n + 4} · Expires February {n + 3}, 2026</small></td>
+                    <td>01/1{6 - n}/2026</td>
+                    <td>···</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+      </div>
+      <Cursor x={75} y={page === 0 ? 116 : page === 1 ? 141 : page === 2 ? 167 : 430} />
+    </div>
+  );
+}
+
+function Background({ tab }) {
+  const layout = [
+    [
+      ['user-profile', -316, -115, 720],
+      ['organization-list', -48, 406, 352],
+      ['waitlist', 420, -253, 360],
+      ['sign-in', 796, 297, 360],
+      ['create-organization', 976, -550, 352],
+    ],
+    [
+      ['organization-list', 56, 14, 352],
+      ['organization-switcher', 424, -15, 352],
+      ['sign-in', 792, -138, 360],
+      ['waitlist', 792, 311, 360],
+      ['user-profile', 56, 456, 720],
+    ],
+    [
+      ['organization-switcher', 240, -178, 352],
+      ['sign-up', 1008, 317, 352],
+      ['waitlist', 1008, -73, 352],
+      ['organization-list', -550, -20, 352],
+    ],
+  ][tab];
+  return (
+    <div className="background-mask">
+      <div className="background-mosaic">
+        {layout.map(([name, x, y, w], i) => (
+          <img key={i} src={asset(name + '_2x')} style={{ left: x, top: y, width: w }} alt="" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [tab, setTab] = useState(0);
+  const [time, setTime] = useState(0);
+  const start = useRef(performance.now());
+
+  useEffect(() => {
+    start.current = performance.now();
+    setTime(0);
+  }, [tab]);
+
+  useEffect(() => {
+    let r;
+    function frame() {
+      setTime((performance.now() - start.current) / 1000);
+      r = requestAnimationFrame(frame);
+    }
+    r = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(r);
+  }, []);
+
+  return (
+    <main id="hero">
+      <div className="hero-container">
+        <div className="demo">
+          <div className="stage">
+            <Background tab={tab} />
+            <div className="stage-center" key={tab}>
+              {tab === 0 ? <Signup time={time} /> : tab === 1 ? <UserButton time={time} /> : <Profile time={time} />}
+            </div>
+          </div>
+          <div className="subnav">
+            <Choice items={userTabs} value={tab} name="User Authentication demo" onChange={setTab} />
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}

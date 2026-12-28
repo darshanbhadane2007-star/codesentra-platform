@@ -37,12 +37,14 @@
 @media(max-width:750px){header{margin:8px 16px 0}.nav-item,.nav-divider,.pricing{display:none}#hero{padding-top:65px}.hero-container{padding:0 16px}.hero-intro{height:auto;flex-direction:column;align-items:center;text-align:center;gap:30px}.hero-intro h1{font-size:40px;line-height:44px;letter-spacing:-1.4px}.hero-intro p{font-size:17px;line-height:24px;max-width:400px}.build-prompt{width: min(436px,100%);text-align:left;margin:0}.build-prompt code{font-size:11px}.demo{margin-top:40px}.choices{height:84px;grid-template-columns:1fr 1fr}.choices label{justify-content:flex-start;padding-left:12px}.stage{height:650px}.auth-card,.agent-card{transform:scale(.88)}.profile,.wide-card{transform:scale(.54)}.choices.small{gap:0;max-width:calc(100vw - 40px);overflow:auto}.choices.small label{font-size:11px;padding:0 10px}.background-mask{mask-image:radial-gradient(110% 42% at 50% 50%,#000 32.71%,transparent)}.background-mosaic{opacity:.35}.announcement{font-size:12px;gap:12px}.support{right:16px;bottom:16px}.agent-card{height:648px}.hero-intro br{display:none}}
 /* Match the source's text rendering and the section's overlap with its header. */
 :scope{-webkit-font-smoothing:antialiased}
-#hero{margin-top:-66px;height:1164px;padding-top:164px}
+#hero{margin-top:0;height:auto;padding:40px 0 56px}
+.demo{margin-top:0}
+.stage{border-top:0}
 .hero-intro p{font-family:Suisse,Arial,sans-serif;font-size:18px;line-height:28px}
 .brand{font-size:20px;width:62px;letter-spacing:-.4px}.brand img{width:16px;height:19px;border-radius:50%}
 .panel h2{letter-spacing:normal}
 @media(max-width:1000px){#hero{height:auto;padding-bottom:50px}.hero-intro p{font-size:17px}}
-@media(max-width:750px){#hero{margin-top:0;padding-top:65px}.hero-intro p{font-size:17px;line-height:24px}}
+@media(max-width:750px){#hero{margin-top:0;padding:24px 0 40px}.hero-intro p{font-size:17px;line-height:24px}}
 header{font-size:13px}.choices label,.choices.small label{font-size:13px}.glow canvas{opacity:.35}.choices.small{gap:8px}
 .nav-menu{width:370px;padding:16px 8px 8px;top:45px;background:linear-gradient(#fff,#f8f8f9);box-shadow:0 12px 20px #0003}.nav-menu small{font-size:10px;padding-left:12px}.nav-menu a{padding:10px 12px;gap:12px}.nav-menu p{font-size:13px;line-height:18px;margin-top:2px;white-space:nowrap}.menu-icon{background:linear-gradient(135deg,#fff,#e7f4fa);color:#131316;box-shadow:0 1px 2px #0002;font-size:20px}.nav-menu a:last-child{border-top:1px solid #ddd;border-radius:0;margin-top:10px;padding-top:16px}
 .glow{padding:20px;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
