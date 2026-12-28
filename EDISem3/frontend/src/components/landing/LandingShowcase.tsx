@@ -100,8 +100,8 @@ export function EngineInspector() {
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/35 bg-orange-500/12 px-3 py-1 text-[12px] font-medium text-orange-200">
-              <Cpu className="h-3.5 w-3.5 text-orange-300" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/35 bg-blue-500/15 px-3 py-1 text-[12px] font-medium text-blue-200">
+              <Cpu className="h-3.5 w-3.5 text-blue-300" />
               Inside the regression engine
             </div>
             <h2 className="mt-4 text-[30px] sm:text-[38px] font-semibold tracking-[-0.025em] leading-[1.12] text-white">

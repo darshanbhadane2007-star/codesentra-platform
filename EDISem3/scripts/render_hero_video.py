@@ -407,20 +407,8 @@ def build_static_layers(base: Image.Image) -> tuple[Image.Image, Image.Image]:
     decor = Image.alpha_composite(decor, edge_glow)
     decor = Image.alpha_composite(decor, edge_core)
 
-    # Top HUD strip above the graph (tight balanced pill width — zero trailing dead space)
+    # Secondary sub-label aligned cleanly above the graph (no risk/test/autofix pill)
     dd = ImageDraw.Draw(decor)
-    pill_x1, pill_y1, pill_x2, pill_y2 = 700, 62, 1206, 108
-    dd.rounded_rectangle((pill_x1, pill_y1, pill_x2, pill_y2), radius=23, fill=(8, 17, 36, 236), outline=(249, 115, 22, 175), width=1)
-    # Left orange live indicator dot
-    dd.ellipse((pill_x1 + 18, pill_y1 + 16, pill_x1 + 30, pill_y1 + 28), fill=(*ORANGE, 75))
-    dd.ellipse((pill_x1 + 21, pill_y1 + 19, pill_x1 + 27, pill_y1 + 25), fill=ORANGE_LT)
-    dd.text((pill_x1 + 40, pill_y1 + 14), "RISK: HIGH", font=F_MONO_14, fill=(253, 186, 116, 255))
-    dd.line([(pill_x1 + 146, pill_y1 + 12), (pill_x1 + 146, pill_y2 - 12)], fill=(148, 179, 232, 70), width=1)
-    dd.text((pill_x1 + 166, pill_y1 + 14), "3 TESTS MATCHED", font=F_MONO_14, fill=(134, 239, 172, 255))
-    dd.line([(pill_x1 + 324, pill_y1 + 12), (pill_x1 + 324, pill_y2 - 12)], fill=(148, 179, 232, 70), width=1)
-    dd.text((pill_x1 + 344, pill_y1 + 14), "AUTO-FIX READY", font=F_MONO_14, fill=(147, 197, 253, 255))
-
-    # Secondary sub-label aligned with graph
     dd.text((704, 128), "IMPACT TRACE  ·  LIVE DEPENDENCY PROPAGATION", font=F_MONO_13, fill=(148, 183, 232, 215))
 
     # Composite static backdrop + edges
@@ -552,10 +540,6 @@ def render_frame(static_bg: Image.Image, node_layer: Image.Image, f_idx: int) ->
             outline=(*ac, int(55 + 165 * strength)),
             width=3,
         )
-
-    # Subtle live pulse ring on top HUD orange dot
-    hud_p = 0.5 + 0.5 * math.sin(t * 2 * math.pi * 2)
-    rd.ellipse((715 - 5 * hud_p, 77 - 5 * hud_p, 733 + 5 * hud_p, 95 + 5 * hud_p), outline=(*ORANGE_LT, int(125 * (1 - hud_p * 0.5))), width=2)
 
     frame = Image.alpha_composite(frame, ring_layer).convert("RGB")
     return np.array(frame, dtype=np.uint8)
