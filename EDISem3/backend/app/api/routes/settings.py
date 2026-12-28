@@ -1,4 +1,5 @@
 import hashlib
+import html
 import ipaddress
 import re
 import socket
@@ -27,6 +28,7 @@ from app.schemas.settings import (
     UserSettingsPayload,
     UserSettingsResponse,
 )
+from app.services.email_delivery import get_email_delivery_status, send_email
 
 router = APIRouter()
 
@@ -82,6 +84,7 @@ def _ensure_settings_row(user_id: str) -> dict[str, Any]:
 
 
 def _serialize_settings(row: dict[str, Any]) -> UserSettingsResponse:
+    email_status = get_email_delivery_status()
     return UserSettingsResponse(
         analysis=AnalysisSettings(
             riskThreshold=float(row["risk_threshold"]),
@@ -98,6 +101,8 @@ def _serialize_settings(row: dict[str, Any]) -> UserSettingsResponse:
             themeMode=row["theme_mode"] if row["theme_mode"] in ("light", "dark", "system") else "light"
         ),
         updatedAt=str(row["updated_at"]) if row.get("updated_at") else None,
+        emailDeliveryConfigured=bool(email_status["configured"]),
+        emailDeliveryProvider=email_status["provider"],
     )
 
 
@@ -274,10 +279,33 @@ def send_notification_test(payload: NotificationTestRequest, user: CurrentUser) 
     if payload.channel == "email":
         if not payload.emailAddress:
             raise HTTPException(422, "Enter a valid email address first.")
-        raise HTTPException(
-            501,
-            "Direct SMTP email delivery is not configured on this server. Save your email preference and use the n8n webhook channel to deliver alerts.",
+        sent_at = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+        text_body = (
+            f"Hello {user['name']},\n\n"
+            f"This is a test notification from CodeSentra AI sent at {sent_at}.\n"
+            "Your direct email alert channel is working.\n"
         )
+        safe_name = html.escape(str(user["name"]))
+        html_body = (
+            "<div style=\"font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0f172a;line-height:1.5\">"
+            "<h2 style=\"margin:0 0 8px\">CodeSentra AI — Test notification</h2>"
+            f"<p>Hello {safe_name},</p>"
+            f"<p>This test email was sent at <strong>{sent_at}</strong>. "
+            "Your direct email alert channel is configured and working.</p>"
+            "</div>"
+        )
+        result = send_email(
+            to_address=str(payload.emailAddress),
+            subject="CodeSentra AI — Test notification",
+            text_body=text_body,
+            html_body=html_body,
+        )
+        return {
+            "sent": True,
+            "channel": "email",
+            "provider": result["provider"],
+            "recipient": result["recipient"],
+        }
 
     webhook_url = _validate_public_https_url(payload.webhookUrl or "")
     test_body = {

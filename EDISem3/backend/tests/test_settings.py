@@ -148,13 +148,25 @@ def test_notification_test_ssrf_guard_and_mocked_send(test_storage: None, monkey
     client = TestClient(app)
     token, _ = _signup(client, "notify@example.org")
 
-    # Direct email returns honest 501
+    # Ensure email env is blank so unconfigured path returns honest 503
+    monkeypatch.setattr(settings, "resend_api_key", "")
+    monkeypatch.setattr(settings, "smtp_host", "")
+    monkeypatch.setattr(settings, "email_from", "")
+    monkeypatch.setattr(settings, "smtp_username", "")
+    monkeypatch.setattr(settings, "smtp_password", "")
+
+    unconfigured = client.get("/api/settings", headers=_auth(token))
+    assert unconfigured.status_code == 200
+    assert unconfigured.json()["emailDeliveryConfigured"] is False
+    assert unconfigured.json()["emailDeliveryProvider"] == "none"
+
     email_res = client.post(
         "/api/settings/notifications/test",
         headers=_auth(token),
         json={"channel": "email", "emailAddress": "notify@example.com"},
     )
-    assert email_res.status_code == 501
+    assert email_res.status_code == 503
+    assert "SMTP_HOST" in email_res.json()["detail"]
 
     # Clear per-user cooldown helper for distinct SSRF cases, then test rate limit
     from app.api.routes import settings as settings_route
@@ -202,6 +214,104 @@ def test_notification_test_ssrf_guard_and_mocked_send(test_storage: None, monkey
     assert ok.json()["sent"] is True
     assert mock_post.call_count == 1
     assert mock_post.call_args.kwargs["allow_redirects"] is False
+
+
+def test_direct_email_delivery_smtp_and_resend(test_storage: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.api.routes import settings as settings_route
+
+    settings_route._TEST_COOLDOWN.clear()
+    client = TestClient(app)
+    resp = client.post(
+        "/api/auth/signup",
+        json={"name": "Ada <b>Dev</b>", "email": "mailer@example.org", "organization": "CodeSentra", "password": "StrongPass123!"},
+    )
+    assert resp.status_code == 201
+    token = resp.json()["accessToken"]
+
+    # 1. Mocked SMTP delivery (STARTTLS + login + send_message)
+    monkeypatch.setattr(settings, "resend_api_key", "")
+    monkeypatch.setattr(settings, "smtp_host", "smtp.example.org")
+    monkeypatch.setattr(settings, "smtp_port", 587)
+    monkeypatch.setattr(settings, "smtp_username", "noreply@example.org")
+    monkeypatch.setattr(settings, "smtp_password", "super-secret-app-pw")
+    monkeypatch.setattr(settings, "email_from", "CodeSentra <noreply@example.org>")
+    monkeypatch.setattr(settings, "smtp_use_tls", True)
+    monkeypatch.setattr(settings, "smtp_use_ssl", False)
+
+    status_smtp = client.get("/api/settings", headers=_auth(token))
+    assert status_smtp.status_code == 200
+    assert status_smtp.json()["emailDeliveryConfigured"] is True
+    assert status_smtp.json()["emailDeliveryProvider"] == "smtp"
+
+    sent_messages = []
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout=10):
+            self.host = host
+            self.port = port
+            self.started_tls = False
+            self.logged_in = None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def ehlo(self):
+            return None
+
+        def starttls(self, context=None):
+            self.started_tls = True
+
+        def login(self, user, pw):
+            self.logged_in = (user, pw)
+
+        def send_message(self, msg):
+            sent_messages.append((self.started_tls, self.logged_in, msg))
+
+    monkeypatch.setattr("app.services.email_delivery.smtplib.SMTP", FakeSMTP)
+    smtp_res = client.post(
+        "/api/settings/notifications/test",
+        headers=_auth(token),
+        json={"channel": "email", "emailAddress": "target@example.com"},
+    )
+    assert smtp_res.status_code == 200, smtp_res.text
+    assert smtp_res.json() == {
+        "sent": True,
+        "channel": "email",
+        "provider": "smtp",
+        "recipient": "target@example.com",
+    }
+    assert "super-secret-app-pw" not in smtp_res.text
+    assert len(sent_messages) == 1
+    started_tls, logged_in, msg = sent_messages[0]
+    assert started_tls is True
+    assert logged_in == ("noreply@example.org", "super-secret-app-pw")
+    assert msg["To"] == "target@example.com"
+    html_part = msg.get_body(preferencelist=("html",)).get_content()
+    assert "&lt;b&gt;Dev&lt;/b&gt;" in html_part
+
+    # 2. Mocked Resend HTTPS API takes priority when RESEND_API_KEY is set
+    monkeypatch.setattr(settings, "resend_api_key", "re_test_secret_key")
+    status_resend = client.get("/api/settings", headers=_auth(token))
+    assert status_resend.json()["emailDeliveryConfigured"] is True
+    assert status_resend.json()["emailDeliveryProvider"] == "resend"
+
+    mock_post = MagicMock(return_value=MagicMock(status_code=200, json=lambda: {"id": "em_123"}))
+    monkeypatch.setattr("app.services.email_delivery.requests.post", mock_post)
+    resend_res = client.post(
+        "/api/settings/notifications/test",
+        headers=_auth(token),
+        json={"channel": "email", "emailAddress": "target@example.com"},
+    )
+    assert resend_res.status_code == 200, resend_res.text
+    assert resend_res.json()["provider"] == "resend"
+    assert "re_test_secret_key" not in resend_res.text
+    assert mock_post.call_count == 1
+    assert mock_post.call_args.args[0] == "https://api.resend.com/emails"
+    assert mock_post.call_args.kwargs["allow_redirects"] is False
+    assert mock_post.call_args.kwargs["headers"]["Authorization"] == "Bearer re_test_secret_key"
 
 
 def test_project_patch_updates_default_branch(test_storage: None) -> None:

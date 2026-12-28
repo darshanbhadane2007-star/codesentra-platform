@@ -20,6 +20,8 @@ export interface UserSettingsData {
     themeMode: ThemeMode
   }
   updatedAt?: string | null
+  emailDeliveryConfigured?: boolean
+  emailDeliveryProvider?: 'resend' | 'smtp' | 'none'
 }
 
 export interface AccountOverview {
@@ -131,7 +133,13 @@ export async function sendNotificationTest(payload: {
   channel: 'email' | 'n8n'
   emailAddress?: string
   webhookUrl?: string
-}): Promise<{ sent: boolean; channel: string; statusCode?: number }> {
+}): Promise<{
+  sent: boolean
+  channel: string
+  statusCode?: number
+  provider?: 'resend' | 'smtp'
+  recipient?: string
+}> {
   return apiRequest('/settings/notifications/test', {
     method: 'POST',
     body: JSON.stringify(payload),

@@ -38,6 +38,8 @@ class UserSettingsPayload(BaseModel):
 
 class UserSettingsResponse(UserSettingsPayload):
     updatedAt: str | None = None
+    emailDeliveryConfigured: bool = False
+    emailDeliveryProvider: Literal["resend", "smtp", "none"] = "none"
 
 
 class ProfileUpdateRequest(BaseModel):

@@ -84,6 +84,21 @@ class Settings:
     github_scopes: str = os.getenv("GITHUB_SCOPES", "read:user user:email repo")
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:8443")
 
+    # Optional direct email delivery (Resend HTTPS API or standard SMTP)
+    resend_api_key: str = os.getenv("RESEND_API_KEY", "").strip()
+    smtp_host: str = os.getenv("SMTP_HOST", "").strip()
+    smtp_port: int = int(os.getenv("SMTP_PORT", "587") or "587")
+    smtp_username: str = os.getenv("SMTP_USERNAME", "").strip()
+    smtp_password: str = os.getenv("SMTP_PASSWORD", "")
+    smtp_use_tls: bool = _bool_from_env("SMTP_USE_TLS", True)
+    smtp_use_ssl: bool = _bool_from_env("SMTP_USE_SSL", False)
+    smtp_timeout_seconds: int = max(3, min(int(os.getenv("SMTP_TIMEOUT_SECONDS", "10") or "10"), 30))
+    email_from: str = (
+        os.getenv("EMAIL_FROM", "").strip()
+        or os.getenv("SMTP_FROM_EMAIL", "").strip()
+        or os.getenv("SMTP_USERNAME", "").strip()
+    )
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"

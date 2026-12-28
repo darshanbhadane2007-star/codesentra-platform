@@ -479,7 +479,10 @@ export function SettingsPage({
       })
       setTestResult({
         ok: true,
-        message: `Test webhook delivered (HTTP ${res.statusCode ?? 200}).`,
+        message:
+          channel === 'email'
+            ? `Test email sent to ${res.recipient ?? draftSettings.notifications.emailAddress.trim()} via ${res.provider === 'resend' ? 'Resend' : 'SMTP'}.`
+            : `Test webhook delivered (HTTP ${res.statusCode ?? 200}).`,
       })
     } catch (err) {
       setTestResult({
@@ -1323,20 +1326,33 @@ export function SettingsPage({
                 )}
 
                 <div className="space-y-3">
-                  <label className="flex items-center gap-2.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={draftSettings.notifications.emailEnabled}
-                      onChange={(e) =>
-                        setDraftSettings((prev) => ({
-                          ...prev,
-                          notifications: { ...prev.notifications, emailEnabled: e.target.checked },
-                        }))
-                      }
-                      className="h-4 w-4 accent-[var(--cs-accent)]"
-                    />
-                    <span className="text-[13px] font-medium text-[var(--cs-ink)]">Email alerts preference</span>
-                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="flex items-center gap-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={draftSettings.notifications.emailEnabled}
+                        onChange={(e) =>
+                          setDraftSettings((prev) => ({
+                            ...prev,
+                            notifications: { ...prev.notifications, emailEnabled: e.target.checked },
+                          }))
+                        }
+                        className="h-4 w-4 accent-[var(--cs-accent)]"
+                      />
+                      <span className="text-[13px] font-medium text-[var(--cs-ink)]">Email alerts</span>
+                    </label>
+                    <span
+                      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${
+                        savedSettings.emailDeliveryConfigured
+                          ? 'border-[var(--cs-ok-border)] bg-[var(--cs-ok-bg)] text-[var(--cs-ok)]'
+                          : 'border-[var(--cs-warn-border)] bg-[var(--cs-warn-bg)] text-[var(--cs-warn)]'
+                      }`}
+                    >
+                      {savedSettings.emailDeliveryConfigured
+                        ? `Configured · ${savedSettings.emailDeliveryProvider === 'resend' ? 'Resend' : 'SMTP'}`
+                        : 'Provider not configured'}
+                    </span>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       aria-label="Notification email address"
@@ -1361,9 +1377,23 @@ export function SettingsPage({
                       Send test
                     </button>
                   </div>
-                  <p className="text-[11px] text-[var(--cs-ink-muted)]">
-                    Direct SMTP is not configured on this server; save your email here and use the n8n webhook below for live alert delivery.
-                  </p>
+                  {savedSettings.emailDeliveryConfigured ? (
+                    <p className="text-[11px] text-[var(--cs-ink-muted)]">
+                      Sends directly through {savedSettings.emailDeliveryProvider === 'resend' ? 'Resend HTTPS API' : 'your configured SMTP server'}.
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-[var(--cs-ink-muted)]">
+                      To enable direct email delivery, set{' '}
+                      <code className="font-mono text-[11px]">SMTP_HOST</code>,{' '}
+                      <code className="font-mono text-[11px]">SMTP_PORT</code>,{' '}
+                      <code className="font-mono text-[11px]">SMTP_USERNAME</code>,{' '}
+                      <code className="font-mono text-[11px]">SMTP_PASSWORD</code>, and{' '}
+                      <code className="font-mono text-[11px]">EMAIL_FROM</code> (or{' '}
+                      <code className="font-mono text-[11px]">RESEND_API_KEY</code> +{' '}
+                      <code className="font-mono text-[11px]">EMAIL_FROM</code>) in{' '}
+                      <code className="font-mono text-[11px]">EDISem3/backend/.env</code> or Vercel environment variables.
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-3 border-t border-[var(--cs-border-subtle)] pt-5">
