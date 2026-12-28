@@ -4,6 +4,17 @@ import type { ProjectRecord } from '../types/project'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
+export interface UserSmtpStatus {
+  configured: boolean
+  host: string
+  port: number
+  username: string
+  fromEmail: string
+  useTls: boolean
+  hasPassword: boolean
+  isGmail: boolean
+}
+
 export interface UserSettingsData {
   analysis: {
     riskThreshold: number
@@ -21,7 +32,8 @@ export interface UserSettingsData {
   }
   updatedAt?: string | null
   emailDeliveryConfigured?: boolean
-  emailDeliveryProvider?: 'resend' | 'smtp' | 'none'
+  emailDeliveryProvider?: 'gmail' | 'resend' | 'smtp' | 'none'
+  smtp?: UserSmtpStatus
 }
 
 export interface AccountOverview {
@@ -137,12 +149,32 @@ export async function sendNotificationTest(payload: {
   sent: boolean
   channel: string
   statusCode?: number
-  provider?: 'resend' | 'smtp'
+  provider?: 'gmail' | 'resend' | 'smtp'
   recipient?: string
 }> {
   return apiRequest('/settings/notifications/test', {
     method: 'POST',
     body: JSON.stringify(payload),
+  })
+}
+
+export async function saveSmtpConfig(payload: {
+  host: string
+  port: number
+  username: string
+  password: string
+  fromEmail: string
+  useTls: boolean
+}): Promise<UserSmtpStatus> {
+  return apiRequest<UserSmtpStatus>('/settings/email/smtp', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function clearSmtpConfig(): Promise<UserSmtpStatus> {
+  return apiRequest<UserSmtpStatus>('/settings/email/smtp', {
+    method: 'DELETE',
   })
 }
 

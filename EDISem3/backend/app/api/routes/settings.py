@@ -25,10 +25,18 @@ from app.schemas.settings import (
     NotificationTestRequest,
     PasswordChangeRequest,
     ProfileUpdateRequest,
+    SmtpConfigRequest,
     UserSettingsPayload,
     UserSettingsResponse,
+    UserSmtpStatus,
 )
-from app.services.email_delivery import get_email_delivery_status, send_email
+from app.services.email_delivery import (
+    get_email_delivery_status,
+    get_user_smtp_status,
+    seal_smtp_password,
+    send_email,
+    validate_public_smtp_host,
+)
 
 router = APIRouter()
 
@@ -84,7 +92,9 @@ def _ensure_settings_row(user_id: str) -> dict[str, Any]:
 
 
 def _serialize_settings(row: dict[str, Any]) -> UserSettingsResponse:
-    email_status = get_email_delivery_status()
+    user_id = str(row.get("user_id") or "")
+    email_status = get_email_delivery_status(user_id or None)
+    smtp_status = get_user_smtp_status(user_id) if user_id else {}
     return UserSettingsResponse(
         analysis=AnalysisSettings(
             riskThreshold=float(row["risk_threshold"]),
@@ -103,6 +113,7 @@ def _serialize_settings(row: dict[str, Any]) -> UserSettingsResponse:
         updatedAt=str(row["updated_at"]) if row.get("updated_at") else None,
         emailDeliveryConfigured=bool(email_status["configured"]),
         emailDeliveryProvider=email_status["provider"],
+        smtp=UserSmtpStatus(**smtp_status) if smtp_status else UserSmtpStatus(),
     )
 
 
@@ -267,6 +278,63 @@ def revoke_all_sessions(
     }
 
 
+@router.put("/email/smtp", response_model=UserSmtpStatus)
+def save_user_smtp(payload: SmtpConfigRequest, user: CurrentUser) -> UserSmtpStatus:
+    host = validate_public_smtp_host(payload.host, payload.port)
+    username = payload.username.strip()
+    if not username or "\r" in username or "\n" in username:
+        raise HTTPException(422, "Enter a valid SMTP username or Gmail address.")
+    from_email = payload.fromEmail.strip()
+    if from_email and (not _EMAIL_RE.fullmatch(from_email) or "\r" in from_email or "\n" in from_email):
+        raise HTTPException(422, "Enter a valid sender email address.")
+    if not from_email and _EMAIL_RE.fullmatch(username):
+        from_email = username
+
+    row = _ensure_settings_row(user["id"])
+    raw_password = payload.password
+    if host.lower() == "smtp.gmail.com" and raw_password:
+        # Google displays 16-char App Passwords in 4 groups separated by spaces
+        raw_password = raw_password.replace(" ", "")
+    if raw_password:
+        if "\x00" in raw_password or "\r" in raw_password or "\n" in raw_password:
+            raise HTTPException(422, "Password contains invalid characters.")
+        password_enc = seal_smtp_password(raw_password)
+    else:
+        password_enc = str(row.get("smtp_password_enc") or "")
+        if not password_enc:
+            raise HTTPException(422, "Enter your Gmail App Password or SMTP password.")
+
+    with get_connection() as connection:
+        connection.execute(
+            """
+            UPDATE user_settings
+            SET smtp_host = ?, smtp_port = ?, smtp_username = ?, smtp_password_enc = ?,
+                smtp_from_email = ?, smtp_use_tls = ?,
+                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+            WHERE user_id = ?
+            """,
+            (host, int(payload.port), username, password_enc, from_email, int(payload.useTls), user["id"]),
+        )
+    return UserSmtpStatus(**get_user_smtp_status(user["id"]))
+
+
+@router.delete("/email/smtp", response_model=UserSmtpStatus)
+def clear_user_smtp(user: CurrentUser) -> UserSmtpStatus:
+    _ensure_settings_row(user["id"])
+    with get_connection() as connection:
+        connection.execute(
+            """
+            UPDATE user_settings
+            SET smtp_host = '', smtp_port = 587, smtp_username = '', smtp_password_enc = '',
+                smtp_from_email = '', smtp_use_tls = 1,
+                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+            WHERE user_id = ?
+            """,
+            (user["id"],),
+        )
+    return UserSmtpStatus(**get_user_smtp_status(user["id"]))
+
+
 @router.post("/notifications/test")
 def send_notification_test(payload: NotificationTestRequest, user: CurrentUser) -> dict[str, Any]:
     now = time.monotonic()
@@ -299,6 +367,7 @@ def send_notification_test(payload: NotificationTestRequest, user: CurrentUser) 
             subject="CodeSentra AI — Test notification",
             text_body=text_body,
             html_body=html_body,
+            user_id=user["id"],
         )
         return {
             "sent": True,

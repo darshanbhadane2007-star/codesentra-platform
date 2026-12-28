@@ -36,10 +36,33 @@ class UserSettingsPayload(BaseModel):
     appearance: AppearanceSettings
 
 
+class UserSmtpStatus(BaseModel):
+    configured: bool = False
+    host: str = ""
+    port: int = 587
+    username: str = ""
+    fromEmail: str = ""
+    useTls: bool = True
+    hasPassword: bool = False
+    isGmail: bool = False
+
+
+class SmtpConfigRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    host: str = Field(..., min_length=1, max_length=255)
+    port: int = Field(default=587, ge=1, le=65535)
+    username: str = Field(..., min_length=1, max_length=254)
+    password: str = Field(default="", max_length=256)
+    fromEmail: str = Field(default="", max_length=254)
+    useTls: bool = True
+
+
 class UserSettingsResponse(UserSettingsPayload):
     updatedAt: str | None = None
     emailDeliveryConfigured: bool = False
-    emailDeliveryProvider: Literal["resend", "smtp", "none"] = "none"
+    emailDeliveryProvider: Literal["gmail", "resend", "smtp", "none"] = "none"
+    smtp: UserSmtpStatus = Field(default_factory=UserSmtpStatus)
 
 
 class ProfileUpdateRequest(BaseModel):

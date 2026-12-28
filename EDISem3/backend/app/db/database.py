@@ -45,6 +45,12 @@ def initialize_database() -> None:
               notification_email TEXT NOT NULL DEFAULT '',
               n8n_webhook_enabled INTEGER NOT NULL DEFAULT 0,
               n8n_webhook_url TEXT NOT NULL DEFAULT '',
+              smtp_host TEXT NOT NULL DEFAULT '',
+              smtp_port INTEGER NOT NULL DEFAULT 587,
+              smtp_username TEXT NOT NULL DEFAULT '',
+              smtp_password_enc TEXT NOT NULL DEFAULT '',
+              smtp_from_email TEXT NOT NULL DEFAULT '',
+              smtp_use_tls INTEGER NOT NULL DEFAULT 1,
               theme_mode TEXT NOT NULL DEFAULT 'light' CHECK(theme_mode IN ('light','dark','system')),
               updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
             );
@@ -100,6 +106,12 @@ def initialize_database() -> None:
         _ensure_column(connection, "github_tokens", "expires_at", "INTEGER")
         _ensure_column(connection, "github_tokens", "refresh_expires_at", "INTEGER")
         _ensure_column(connection, "github_tokens", "needs_reconnect", "INTEGER NOT NULL DEFAULT 0")
+        _ensure_column(connection, "user_settings", "smtp_host", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(connection, "user_settings", "smtp_port", "INTEGER NOT NULL DEFAULT 587")
+        _ensure_column(connection, "user_settings", "smtp_username", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(connection, "user_settings", "smtp_password_enc", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(connection, "user_settings", "smtp_from_email", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(connection, "user_settings", "smtp_use_tls", "INTEGER NOT NULL DEFAULT 1")
 
 
 def _ensure_column(connection: sqlite3.Connection, table: str, column: str, ddl: str) -> None:

@@ -166,7 +166,7 @@ def test_notification_test_ssrf_guard_and_mocked_send(test_storage: None, monkey
         json={"channel": "email", "emailAddress": "notify@example.com"},
     )
     assert email_res.status_code == 503
-    assert "SMTP_HOST" in email_res.json()["detail"]
+    assert "Gmail" in email_res.json()["detail"]
 
     # Clear per-user cooldown helper for distinct SSRF cases, then test rate limit
     from app.api.routes import settings as settings_route
@@ -312,6 +312,124 @@ def test_direct_email_delivery_smtp_and_resend(test_storage: None, monkeypatch: 
     assert mock_post.call_args.args[0] == "https://api.resend.com/emails"
     assert mock_post.call_args.kwargs["allow_redirects"] is False
     assert mock_post.call_args.kwargs["headers"]["Authorization"] == "Bearer re_test_secret_key"
+
+
+def test_per_user_gmail_smtp_encrypted_and_ssrf_safe(
+    test_storage: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.api.routes import settings as settings_route
+
+    settings_route._TEST_COOLDOWN.clear()
+    enc_key = Fernet.generate_key().decode("ascii")
+    monkeypatch.setattr(settings, "token_encryption_key", enc_key)
+    monkeypatch.setattr(settings, "resend_api_key", "")
+    monkeypatch.setattr(settings, "smtp_host", "")
+    monkeypatch.setattr(settings, "email_from", "")
+
+    client = TestClient(app)
+    token, user = _signup(client, "gmailowner@example.org")
+    uid = user["id"]
+
+    # Reject private/loopback SMTP host (SSRF protection)
+    for bad_host in ("localhost", "127.0.0.1", "169.254.169.254", "10.0.0.1"):
+        res = client.put(
+            "/api/settings/email/smtp",
+            headers=_auth(token),
+            json={"host": bad_host, "port": 587, "username": "u@gmail.com", "password": "abcd efgh ijkl mnop"},
+        )
+        assert res.status_code == 422, f"Expected 422 for {bad_host}, got {res.status_code}"
+
+    # Mock DNS for smtp.gmail.com to public IP
+    monkeypatch.setattr(
+        "app.services.email_delivery.socket.getaddrinfo",
+        lambda host, port, type=0: [(2, 1, 6, "", ("142.250.190.108", port))],
+    )
+
+    saved = client.put(
+        "/api/settings/email/smtp",
+        headers=_auth(token),
+        json={
+            "host": "smtp.gmail.com",
+            "port": 587,
+            "username": "me@gmail.com",
+            "password": "abcd efgh ijkl mnop",
+            "fromEmail": "",
+            "useTls": True,
+        },
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["configured"] is True
+    assert saved.json()["isGmail"] is True
+    assert saved.json()["hasPassword"] is True
+    assert saved.json()["fromEmail"] == "me@gmail.com"
+    assert "abcdefghijklmnop" not in saved.text
+    assert "abcd efgh" not in saved.text
+
+    # Password is encrypted in SQLite and spaces stripped for Gmail
+    with get_connection() as conn:
+        raw_pw = conn.execute("SELECT smtp_password_enc FROM user_settings WHERE user_id = ?", (uid,)).fetchone()[0]
+    assert raw_pw.startswith("enc:v2:")
+    assert "abcdefghijklmnop" not in raw_pw
+
+    # Blank password on re-save preserves existing encrypted password
+    resave = client.put(
+        "/api/settings/email/smtp",
+        headers=_auth(token),
+        json={"host": "smtp.gmail.com", "port": 587, "username": "me@gmail.com", "password": "", "useTls": True},
+    )
+    assert resave.status_code == 200
+    assert resave.json()["hasPassword"] is True
+
+    # GET /api/settings reports connected via gmail without exposing secret
+    cfg = client.get("/api/settings", headers=_auth(token))
+    assert cfg.status_code == 200
+    assert cfg.json()["emailDeliveryConfigured"] is True
+    assert cfg.json()["emailDeliveryProvider"] == "gmail"
+    assert "abcdefghijklmnop" not in cfg.text
+
+    # Sending test email uses decrypted per-user Gmail credentials
+    sent = []
+
+    class FakeGmailSMTP:
+        def __init__(self, host, port, timeout=10):
+            self.host = host
+            self.port = port
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def ehlo(self):
+            return None
+
+        def starttls(self, context=None):
+            return None
+
+        def login(self, user, pw):
+            sent.append(("login", self.host, self.port, user, pw))
+
+        def send_message(self, msg):
+            sent.append(("send", msg["From"], msg["To"]))
+
+    monkeypatch.setattr("app.services.email_delivery.smtplib.SMTP", FakeGmailSMTP)
+    send_res = client.post(
+        "/api/settings/notifications/test",
+        headers=_auth(token),
+        json={"channel": "email", "emailAddress": "recipient@example.org"},
+    )
+    assert send_res.status_code == 200, send_res.text
+    assert send_res.json()["provider"] == "gmail"
+    assert sent[0] == ("login", "smtp.gmail.com", 587, "me@gmail.com", "abcdefghijklmnop")
+    assert sent[1] == ("send", "me@gmail.com", "recipient@example.org")
+
+    # Disconnect clears stored Gmail config
+    cleared = client.delete("/api/settings/email/smtp", headers=_auth(token))
+    assert cleared.status_code == 200
+    assert cleared.json()["configured"] is False
+    assert cleared.json()["hasPassword"] is False
+    assert client.get("/api/settings", headers=_auth(token)).json()["emailDeliveryProvider"] == "none"
 
 
 def test_project_patch_updates_default_branch(test_storage: None) -> None:

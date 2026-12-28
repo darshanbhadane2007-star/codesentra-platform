@@ -31,11 +31,13 @@ import {
 } from '../../services/githubService'
 import {
   changeAccountPassword,
+  clearSmtpConfig,
   deleteAllUserData,
   deleteUserAccount,
   fetchAccountOverview,
   fetchUserSettings,
   revokeAllSessions,
+  saveSmtpConfig,
   saveUserSettings,
   sendNotificationTest,
   updateProjectBranches,
@@ -167,6 +169,17 @@ export function SettingsPage({
   const [testingChannel, setTestingChannel] = useState<'email' | 'n8n' | null>(null)
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null)
 
+  // Connect Gmail / custom SMTP state (password is write-only, never returned from backend)
+  const [smtpPreset, setSmtpPreset] = useState<'gmail' | 'custom'>('gmail')
+  const [smtpHost, setSmtpHost] = useState('smtp.gmail.com')
+  const [smtpPort, setSmtpPort] = useState(587)
+  const [smtpUsername, setSmtpUsername] = useState('')
+  const [smtpPassword, setSmtpPassword] = useState('')
+  const [smtpFromEmail, setSmtpFromEmail] = useState('')
+  const [smtpUseTls, setSmtpUseTls] = useState(true)
+  const [smtpSaving, setSmtpSaving] = useState(false)
+  const [smtpClearing, setSmtpClearing] = useState(false)
+
   // Danger zone typed confirmations
   const [deleteDataText, setDeleteDataText] = useState('')
   const [deletingData, setDeletingData] = useState(false)
@@ -234,6 +247,16 @@ export function SettingsPage({
       const data = await fetchUserSettings()
       setSavedSettings(data)
       setDraftSettings(data)
+      if (data.smtp) {
+        const isGmail = !data.smtp.host || data.smtp.host.toLowerCase() === 'smtp.gmail.com'
+        setSmtpPreset(isGmail ? 'gmail' : 'custom')
+        setSmtpHost(data.smtp.host || 'smtp.gmail.com')
+        setSmtpPort(data.smtp.port || 587)
+        setSmtpUsername(data.smtp.username || '')
+        setSmtpFromEmail(data.smtp.fromEmail || '')
+        setSmtpUseTls(data.smtp.useTls ?? true)
+        setSmtpPassword('')
+      }
       onThemeChangeRef.current(data.appearance.themeMode)
       onThresholdChangeRef.current(data.analysis.riskThreshold)
     } catch (e) {
@@ -477,11 +500,13 @@ export function SettingsPage({
         emailAddress: channel === 'email' ? draftSettings.notifications.emailAddress.trim() : undefined,
         webhookUrl: channel === 'n8n' ? draftSettings.notifications.n8nWebhookUrl.trim() : undefined,
       })
+      const providerLabel =
+        res.provider === 'resend' ? 'Resend' : res.provider === 'gmail' ? 'Gmail' : 'SMTP'
       setTestResult({
         ok: true,
         message:
           channel === 'email'
-            ? `Test email sent to ${res.recipient ?? draftSettings.notifications.emailAddress.trim()} via ${res.provider === 'resend' ? 'Resend' : 'SMTP'}.`
+            ? `Test email sent to ${res.recipient ?? draftSettings.notifications.emailAddress.trim()} via ${providerLabel}.`
             : `Test webhook delivered (HTTP ${res.statusCode ?? 200}).`,
       })
     } catch (err) {
@@ -491,6 +516,67 @@ export function SettingsPage({
       })
     } finally {
       setTestingChannel(null)
+    }
+  }
+
+  const handleSaveSmtp = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (isDemo) {
+      showError('Sign in with a CodeSentra account to connect Gmail or SMTP.')
+      return
+    }
+    const host = smtpPreset === 'gmail' ? 'smtp.gmail.com' : smtpHost.trim()
+    const port = smtpPreset === 'gmail' ? 587 : Number(smtpPort) || 587
+    const useTls = smtpPreset === 'gmail' ? true : smtpUseTls
+    if (!host || !smtpUsername.trim()) {
+      showError('Enter your Gmail address (or SMTP username).')
+      return
+    }
+    if (!smtpPassword && !savedSettings.smtp?.hasPassword) {
+      showError('Enter your 16-character Google App Password (or SMTP password).')
+      return
+    }
+    setSmtpSaving(true)
+    try {
+      const status = await saveSmtpConfig({
+        host,
+        port,
+        username: smtpUsername.trim(),
+        password: smtpPassword,
+        fromEmail: smtpFromEmail.trim(),
+        useTls,
+      })
+      setSmtpPassword('')
+      const provider = status.configured ? (status.isGmail ? 'gmail' : 'smtp') : 'none'
+      setSavedSettings((prev) => ({
+        ...prev,
+        smtp: status,
+        emailDeliveryConfigured: status.configured || prev.emailDeliveryConfigured,
+        emailDeliveryProvider: status.configured ? provider : prev.emailDeliveryProvider,
+      }))
+      showSuccess(status.isGmail ? 'Gmail connected (App Password encrypted).' : 'SMTP settings saved (password encrypted).')
+    } catch (err) {
+      showError(err instanceof Error ? err.message : 'Could not save Gmail / SMTP settings.')
+    } finally {
+      setSmtpSaving(false)
+    }
+  }
+
+  const handleClearSmtp = async () => {
+    if (isDemo) return
+    setSmtpClearing(true)
+    try {
+      const status = await clearSmtpConfig()
+      setSmtpPassword('')
+      setSmtpUsername('')
+      setSmtpFromEmail('')
+      const refreshed = await fetchUserSettings()
+      setSavedSettings({ ...refreshed, smtp: status })
+      showSuccess('Saved Gmail / SMTP credentials removed.')
+    } catch (err) {
+      showError(err instanceof Error ? err.message : 'Could not disconnect Gmail / SMTP.')
+    } finally {
+      setSmtpClearing(false)
     }
   }
 
@@ -1349,8 +1435,14 @@ export function SettingsPage({
                       }`}
                     >
                       {savedSettings.emailDeliveryConfigured
-                        ? `Configured · ${savedSettings.emailDeliveryProvider === 'resend' ? 'Resend' : 'SMTP'}`
-                        : 'Provider not configured'}
+                        ? `Connected · ${
+                            savedSettings.emailDeliveryProvider === 'resend'
+                              ? 'Resend'
+                              : savedSettings.emailDeliveryProvider === 'gmail'
+                                ? 'Gmail'
+                                : 'SMTP'
+                          }`
+                        : 'Not connected'}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1377,23 +1469,189 @@ export function SettingsPage({
                       Send test
                     </button>
                   </div>
-                  {savedSettings.emailDeliveryConfigured ? (
-                    <p className="text-[11px] text-[var(--cs-ink-muted)]">
-                      Sends directly through {savedSettings.emailDeliveryProvider === 'resend' ? 'Resend HTTPS API' : 'your configured SMTP server'}.
-                    </p>
-                  ) : (
-                    <p className="text-[11px] text-[var(--cs-ink-muted)]">
-                      To enable direct email delivery, set{' '}
-                      <code className="font-mono text-[11px]">SMTP_HOST</code>,{' '}
-                      <code className="font-mono text-[11px]">SMTP_PORT</code>,{' '}
-                      <code className="font-mono text-[11px]">SMTP_USERNAME</code>,{' '}
-                      <code className="font-mono text-[11px]">SMTP_PASSWORD</code>, and{' '}
-                      <code className="font-mono text-[11px]">EMAIL_FROM</code> (or{' '}
-                      <code className="font-mono text-[11px]">RESEND_API_KEY</code> +{' '}
-                      <code className="font-mono text-[11px]">EMAIL_FROM</code>) in{' '}
-                      <code className="font-mono text-[11px]">EDISem3/backend/.env</code> or Vercel environment variables.
-                    </p>
-                  )}
+
+                  {/* Permanent in-app Gmail / SMTP connection */}
+                  <form
+                    onSubmit={handleSaveSmtp}
+                    className="rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[13px] font-semibold text-[var(--cs-ink)]">Connect Gmail or SMTP</div>
+                        <p className="text-[11px] text-[var(--cs-ink-muted)]">
+                          Stored encrypted per user and never returned to the browser. Works permanently without editing server env files.
+                        </p>
+                      </div>
+                      <div className="inline-flex rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] p-0.5 text-[12px]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSmtpPreset('gmail')
+                            setSmtpHost('smtp.gmail.com')
+                            setSmtpPort(587)
+                            setSmtpUseTls(true)
+                          }}
+                          className={`rounded-[4px] px-2.5 py-1 font-medium ${
+                            smtpPreset === 'gmail'
+                              ? 'bg-[var(--cs-active)] text-[var(--cs-accent)]'
+                              : 'text-[var(--cs-ink-muted)]'
+                          }`}
+                        >
+                          Gmail
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSmtpPreset('custom')}
+                          className={`rounded-[4px] px-2.5 py-1 font-medium ${
+                            smtpPreset === 'custom'
+                              ? 'bg-[var(--cs-active)] text-[var(--cs-accent)]'
+                              : 'text-[var(--cs-ink-muted)]'
+                          }`}
+                        >
+                          Custom SMTP
+                        </button>
+                      </div>
+                    </div>
+
+                    {smtpPreset === 'gmail' && (
+                      <p className="text-[11px] text-[var(--cs-ink-secondary)]">
+                        Turn on 2-Step Verification on your Google account, then generate a 16-character App Password at{' '}
+                        <a
+                          href="https://myaccount.google.com/apppasswords"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[var(--cs-accent)] underline"
+                        >
+                          myaccount.google.com/apppasswords
+                        </a>
+                        . Paste it below (spaces are removed automatically).
+                      </p>
+                    )}
+
+                    {smtpPreset === 'custom' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-[1fr_110px] gap-3">
+                        <div>
+                          <label htmlFor="smtp-host" className="block text-[11px] font-medium text-[var(--cs-ink-secondary)] mb-1">
+                            SMTP host
+                          </label>
+                          <input
+                            id="smtp-host"
+                            type="text"
+                            required
+                            value={smtpHost}
+                            onChange={(e) => setSmtpHost(e.target.value)}
+                            placeholder="smtp.brevo.com"
+                            className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3 py-1.5 font-mono text-[12px] text-[var(--cs-ink)]"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="smtp-port" className="block text-[11px] font-medium text-[var(--cs-ink-secondary)] mb-1">
+                            Port
+                          </label>
+                          <input
+                            id="smtp-port"
+                            type="number"
+                            value={smtpPort}
+                            onChange={(e) => setSmtpPort(Number(e.target.value))}
+                            className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3 py-1.5 font-mono text-[12px] text-[var(--cs-ink)] tabular-nums"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="smtp-user" className="block text-[11px] font-medium text-[var(--cs-ink-secondary)] mb-1">
+                          {smtpPreset === 'gmail' ? 'Gmail address' : 'SMTP username'}
+                        </label>
+                        <input
+                          id="smtp-user"
+                          type={smtpPreset === 'gmail' ? 'email' : 'text'}
+                          required
+                          autoComplete="off"
+                          value={smtpUsername}
+                          onChange={(e) => setSmtpUsername(e.target.value)}
+                          placeholder={smtpPreset === 'gmail' ? 'you@gmail.com' : 'smtp-user'}
+                          className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3 py-1.5 text-[13px] text-[var(--cs-ink)]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="smtp-pass" className="block text-[11px] font-medium text-[var(--cs-ink-secondary)] mb-1">
+                          {smtpPreset === 'gmail' ? 'Google App Password' : 'SMTP password'}
+                        </label>
+                        <input
+                          id="smtp-pass"
+                          type="password"
+                          autoComplete="new-password"
+                          value={smtpPassword}
+                          onChange={(e) => setSmtpPassword(e.target.value)}
+                          placeholder={
+                            savedSettings.smtp?.hasPassword
+                              ? 'Saved — leave blank to keep'
+                              : smtpPreset === 'gmail'
+                                ? 'abcd efgh ijkl mnop'
+                                : 'Enter SMTP password'
+                          }
+                          className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3 py-1.5 font-mono text-[12px] text-[var(--cs-ink)]"
+                        />
+                      </div>
+                    </div>
+
+                    {smtpPreset === 'custom' && (
+                      <div className="flex flex-wrap items-center gap-4">
+                        <div className="flex-1 min-w-[200px]">
+                          <label htmlFor="smtp-from" className="block text-[11px] font-medium text-[var(--cs-ink-secondary)] mb-1">
+                            From email (optional)
+                          </label>
+                          <input
+                            id="smtp-from"
+                            type="email"
+                            value={smtpFromEmail}
+                            onChange={(e) => setSmtpFromEmail(e.target.value)}
+                            placeholder="alerts@yourdomain.com"
+                            className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3 py-1.5 text-[13px] text-[var(--cs-ink)]"
+                          />
+                        </div>
+                        <label className="flex items-center gap-2 text-[12px] text-[var(--cs-ink-secondary)] mt-4 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={smtpUseTls}
+                            onChange={(e) => setSmtpUseTls(e.target.checked)}
+                            className="accent-[var(--cs-accent)]"
+                          />
+                          Use STARTTLS
+                        </label>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <span className="text-[11px] text-[var(--cs-ink-muted)]">
+                        {savedSettings.smtp?.configured
+                          ? `Active sender: ${savedSettings.smtp.fromEmail || savedSettings.smtp.username}`
+                          : 'No personal sender connected yet.'}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {savedSettings.smtp?.configured && (
+                          <button
+                            type="button"
+                            disabled={smtpClearing}
+                            onClick={() => void handleClearSmtp()}
+                            className="rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--cs-danger)] disabled:opacity-50"
+                          >
+                            {smtpClearing ? 'Removing…' : 'Disconnect'}
+                          </button>
+                        )}
+                        <button
+                          type="submit"
+                          disabled={smtpSaving}
+                          className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--cs-btn-primary-bg)] px-3 py-1.5 text-[12px] font-medium text-[var(--cs-btn-primary-fg)] hover:bg-[var(--cs-btn-primary-hover)] disabled:opacity-50"
+                        >
+                          {smtpSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+                          {smtpPreset === 'gmail' ? 'Save Gmail' : 'Save SMTP'}
+                        </button>
+                      </div>
+                    </div>
+                  </form>
                 </div>
 
                 <div className="space-y-3 border-t border-[var(--cs-border-subtle)] pt-5">
