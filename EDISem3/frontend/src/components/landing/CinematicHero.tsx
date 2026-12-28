@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { Pause, Play } from 'lucide-react'
 import frameSrc from '../../assets/landing/ai-core-frame.webp'
 
 /*
@@ -218,6 +219,11 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
   const [reducedMotion, setReducedMotion] = useState(
     () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
+  const [userPlayback, setUserPlayback] = useState<'auto' | 'playing' | 'paused'>('auto')
+  const shouldPlayVideo =
+    Boolean(videoSrc) &&
+    !videoFailed &&
+    (userPlayback === 'playing' || (userPlayback === 'auto' && !reducedMotion))
 
   useEffect(() => {
     if (typeof matchMedia === 'undefined') return
@@ -229,35 +235,42 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
 
   useEffect(() => {
     setVideoFailed(false)
-    if (!videoSrc) return
+    if (!shouldPlayVideo) {
+      videoRef.current?.pause()
+      return
+    }
     const v = videoRef.current
     if (!v) return
     v.defaultMuted = true
     v.muted = true
     let cleaned = false
-    const unlock = () => {
-      if (cleaned) return
-      if (videoRef.current) {
-        videoRef.current.muted = true
-        videoRef.current.play().catch(() => {})
-      }
-      window.removeEventListener('click', unlock)
-      window.removeEventListener('keydown', unlock)
-    }
-    if (v.paused) {
-      v.play().catch(() => {
+    const tryPlay = () => {
+      if (cleaned || !videoRef.current) return
+      videoRef.current.muted = true
+      videoRef.current.play().catch(() => {
         if (!cleaned) {
           window.addEventListener('click', unlock, { once: true })
           window.addEventListener('keydown', unlock, { once: true })
         }
       })
     }
-    return () => {
-      cleaned = true
+    const unlock = () => {
+      tryPlay()
       window.removeEventListener('click', unlock)
       window.removeEventListener('keydown', unlock)
     }
-  }, [videoSrc])
+    const onVisibility = () => {
+      if (!document.hidden) tryPlay()
+    }
+    if (v.paused) tryPlay()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      cleaned = true
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('click', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [videoSrc, shouldPlayVideo])
 
   useEffect(() => {
     if (videoSrc) return
@@ -560,7 +573,7 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
       aria-label="Python code diff in services/auth_service.py linked to a live dependency graph tracing impact across PAYMENT_GATEWAY, USER_DB, CHECKOUT_API, and selected regression tests test_auth_lock.py and test_checkout.py."
       className={`absolute inset-0 overflow-hidden bg-[#070e1d] ${className}`}
     >
-      {videoSrc && !videoFailed && !reducedMotion ? (
+      {shouldPlayVideo ? (
         <video
           ref={videoRef}
           src={videoSrc}
@@ -570,10 +583,14 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
           loop
           playsInline
           preload="auto"
+          onCanPlay={(e) => {
+            e.currentTarget.muted = true
+            e.currentTarget.play().catch(() => {})
+          }}
           onError={() => setVideoFailed(true)}
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
-      ) : videoSrc && (videoFailed || reducedMotion) ? (
+      ) : videoSrc ? (
         <img
           src={frameSrc}
           alt="CodeSentra AI code diff and dependency impact graph"
@@ -605,6 +622,18 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
             />
           </div>
         </>
+      )}
+      {/* Subtle accessible Play / Pause toggle for the live 6s 4K hero loop */}
+      {videoSrc && !videoFailed && (
+        <button
+          type="button"
+          onClick={() => setUserPlayback(shouldPlayVideo ? 'paused' : 'playing')}
+          aria-label={shouldPlayVideo ? 'Pause background video' : 'Play 4K background video'}
+          className="absolute bottom-4 right-5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#070e1d]/70 px-3 py-1.5 text-[12px] font-medium text-white/90 backdrop-blur-md hover:bg-[#070e1d]/90 hover:border-white/40 transition-colors cursor-pointer"
+        >
+          {shouldPlayVideo ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+          <span>{shouldPlayVideo ? '4K · Live' : 'Play 4K'}</span>
+        </button>
       )}
       {/* Cinematic finish only on canvas fallback; keep real 4K video bright & unobstructed */}
       {!videoSrc && (

@@ -233,12 +233,12 @@ export function LandingPage({ onAuth }: LandingPageProps) {
           className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#070e1d] border-b border-[var(--cs-border)]"
         >
           <div className="absolute inset-0 z-0">
-            <CinematicHero videoSrc="/hero-cinematic-4k.mp4?v=5" />
+            <CinematicHero videoSrc="/hero-cinematic-4k.mp4?v=6" />
           </div>
 
-          <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-center px-5 py-10 sm:px-8 lg:px-12">
+          <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-center px-5 py-10 sm:px-8 lg:px-12">
             <div
-              className="cs-fade-up max-w-[468px] rounded-[14px] bg-[rgba(248,250,253,0.95)] backdrop-blur-md border border-[rgba(147,181,242,0.85)] p-7 sm:p-8 shadow-[0_24px_60px_-16px_rgba(7,14,29,0.62)]"
+              className="pointer-events-auto cs-fade-up max-w-[468px] rounded-[14px] bg-[rgba(248,250,253,0.95)] backdrop-blur-md border border-[rgba(147,181,242,0.85)] p-7 sm:p-8 shadow-[0_24px_60px_-16px_rgba(7,14,29,0.62)]"
               style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-[var(--cs-accent-border)]/45 bg-[var(--cs-active)] px-3 py-1 text-[12px] font-medium text-[var(--cs-accent-deep)] mb-4">
