@@ -14,7 +14,6 @@ import {
 } from 'lucide-react'
 import type { AuthMode, UserSession } from '../../types/auth'
 import { apiRequest, authenticate, type AuthResponse } from '../../services/backend'
-import { GitHubLogo } from '../ui/BrandLogos'
 
 interface AuthPageProps {
   initialMode?: AuthMode
@@ -179,10 +178,10 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
           size: 'large',
           type: 'standard',
           shape: 'rectangular',
-          text: isSignUp ? 'signup_with' : 'signin_with',
+          text: 'signin',
           logo_alignment: 'left',
           locale: 'en',
-          width: Math.max(240, Math.min(404, el.clientWidth || 380)),
+          width: Math.max(130, Math.min(200, el.clientWidth || 168)),
         })
       } catch {
         failed()
@@ -208,7 +207,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
     }
     load()
     return detach
-  }, [reloadProviders, isSignUp])
+  }, [reloadProviders])
 
   return (
     <div
@@ -262,9 +261,9 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
             </div>
           )}
 
-          {/* Official GitHub + Google Provider Buttons */}
+          {/* Horizontal GitHub + Google Row */}
           <div className="space-y-3">
-            <div className="flex flex-col gap-2.5 w-full">
+            <div className="grid grid-cols-2 gap-3 w-full items-center">
               <button
                 type="button"
                 disabled={!githubReady || isLoading}
@@ -283,13 +282,15 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
                     setIsLoading(false)
                   }
                 }}
-                className="flex items-center gap-2.5 justify-center h-[40px] w-full rounded-[6px] border border-[var(--cs-border-strong)] bg-white hover:bg-[#F8FAFC] transition-colors text-[14px] font-medium text-[#181717] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 justify-center h-[38px] w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] transition-colors text-[13px] font-medium text-[var(--cs-ink)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <GitHubLogo size={18} variant="dark" />
-                <span>{isSignUp ? 'Sign up with GitHub' : 'Continue with GitHub'}{githubReady === false ? ' (unavailable)' : ''}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.2-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0C17.3 4.8 18.3 5 18.3 5c.7 1.6.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.5c0 .3.2.7.8.6A12 12 0 0 0 12 .3" />
+                </svg>
+                <span>GitHub{githubReady === false ? ' · Off' : ''}</span>
               </button>
               <div
-                className="w-full min-h-[40px] flex items-center justify-center overflow-hidden rounded-[6px] text-[13px] text-[var(--cs-ink-muted)]"
+                className="w-full h-[38px] flex items-center justify-center overflow-hidden rounded-[6px] text-xs text-[var(--cs-ink-muted)]"
                 ref={googleButton}
               />
             </div>
@@ -358,7 +359,7 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
 
           <div className="relative flex items-center justify-center">
             <div className="w-full border-t border-[var(--cs-border)]" />
-            <span className="absolute bg-[var(--cs-surface)] px-3 text-[12px] text-[var(--cs-ink-muted)]">
+            <span className="absolute bg-[var(--cs-surface)] px-3 text-[11px] font-mono uppercase tracking-[0.06em] text-[var(--cs-ink-muted)]">
               Or continue with email
             </span>
           </div>
