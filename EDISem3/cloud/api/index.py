@@ -9,8 +9,21 @@ from pydantic import BaseModel, ConfigDict, Field
 from store import ConcurrentUpdate
 from store import active_store as store
 
-os.environ.update(GITHUB_CLIENT_ID='Ov23lix1OuFBZVCyjhaq',GITHUB_REDIRECT_URI='https://codesentra-darshan.vercel.app/api/auth/github/callback',GITHUB_SCOPES='read:user user:email repo workflow',DATABASE_PATH=str(store.path), ARCHIVE_DIR=str(store.root/'uploads'),MAX_ARCHIVE_BYTES='3000000',CORS_ORIGINS='https://codesentra-darshan.vercel.app',FRONTEND_URL='https://codesentra-darshan.vercel.app',LOCAL_REPOSITORY_ROOTS=str(store.root/'disabled'))
-assert len(os.environ['JWT_SECRET'])>=32
+_ALLOWED_FRONTEND_ORIGINS = (
+    'https://codesentra-darshan.vercel.app',
+    'https://codesentra-edge.darshanbhadane2007.workers.dev',
+)
+os.environ.setdefault('GITHUB_CLIENT_ID', 'Ov23lix1OuFBZVCyjhaq')
+os.environ.setdefault('GITHUB_REDIRECT_URI', 'https://codesentra-darshan.vercel.app/api/auth/github/callback')
+os.environ.setdefault('GITHUB_SCOPES', 'read:user user:email repo workflow')
+os.environ.setdefault('DATABASE_PATH', str(store.path))
+os.environ.setdefault('ARCHIVE_DIR', str(store.root / 'uploads'))
+os.environ.setdefault('MAX_ARCHIVE_BYTES', '3000000')
+os.environ.setdefault('CORS_ORIGINS', ','.join(_ALLOWED_FRONTEND_ORIGINS))
+os.environ.setdefault('FRONTEND_URL', 'https://codesentra-darshan.vercel.app')
+os.environ.setdefault('LOCAL_REPOSITORY_ROOTS', str(store.root / 'disabled'))
+if len(os.environ.get('JWT_SECRET', '')) < 32:
+    raise RuntimeError('JWT_SECRET must be set to at least 32 characters.')
 from app.db.database import initialize_database
 from app.main import app
 from fastapi.responses import JSONResponse
@@ -98,6 +111,8 @@ async def dispatch(request, call_next):
         return JSONResponse({'detail':'Local disk access requires the desktop server. Use a public GitHub URL or a ZIP.'},422)
     if path == '/api/auth/github/available':
         return JSONResponse({'enabled':True,'mode':'device'},headers={'Cache-Control':'no-store'})
+    if path == '/api/health':
+        return await call_next(request)
     if path.startswith('/api/auth/github') and not path.startswith('/api/auth/github/device/') and not (os.getenv('GITHUB_CLIENT_ID') and os.getenv('GITHUB_CLIENT_SECRET')):
         return JSONResponse({'detail':'GitHub OAuth has not been configured. Use email and password.'},503)
     async with lock:
@@ -121,12 +136,19 @@ from cryptography.fernet import InvalidToken
 from fastapi import Depends, HTTPException, Request, Response
 
 
-def same_origin(request):
-    if request.headers.get("origin") != os.environ["FRONTEND_URL"]:
-        raise HTTPException(403,"Start GitHub authorization from CodeSentra.")
+def _allowed_origins() -> set[str]:
+    configured = {o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()}
+    return configured | set(_ALLOWED_FRONTEND_ORIGINS)
+
+
+def same_origin(request) -> str:
+    origin = request.headers.get("origin", "").strip()
+    if not origin or origin not in _allowed_origins():
+        raise HTTPException(403, "Start GitHub authorization from CodeSentra.")
+    return origin
 
 def start_device(request,response,subject,scope="read:user user:email"):
-    same_origin(request)
+    req_origin = same_origin(request)
     data=provider._http_json("https://github.com/login/device/code",method="POST",
         form_data={"client_id":os.environ["GITHUB_CLIENT_ID"],"scope":scope})
     if not data.get("device_code") or not data.get("user_code"):
@@ -153,7 +175,7 @@ class DevicePollRequest(BaseModel):
 
 @app.post("/api/auth/github/device/poll")
 def poll(request:Request,response:Response,body:DevicePollRequest,credentials=Depends(bearer_scheme)):
-    same_origin(request)
+    req_origin = same_origin(request)
     try:
         ticket=request.cookies.get("__Host-cs-device","")
         subject,nonce,code,expiry,after=json.loads(provider._token_cipher().decrypt(ticket.removeprefix('enc:v1:').encode(),ttl=900))
@@ -177,5 +199,10 @@ def poll(request:Request,response:Response,body:DevicePollRequest,credentials=De
     if not data.get("access_token"):
         raise HTTPException(400,"GitHub authorization was denied or expired.")
     _,url=provider.finish_authorization(subject,data)
+    if req_origin != os.environ.get("FRONTEND_URL", ""):
+        from urllib.parse import urlparse, urlunparse
+        parsed = urlparse(url)
+        target = urlparse(req_origin)
+        url = urlunparse(parsed._replace(scheme=target.scheme, netloc=target.netloc))
     response.delete_cookie("__Host-cs-device",secure=True,httponly=True,samesite="strict",path="/")
     return {"redirect":url}

@@ -79,7 +79,7 @@ def _diagnose_file(path: str, content: str) -> tuple[list[dict[str, Any]], str]:
                     "message": f"Leading tab indentation on {len(tab_lines)} line(s); Python expects 4 spaces.",
                 })
                 proposed = "\n".join(
-                    ln.replace("\t", "    ") if ln.startswith("\t") else ln
+                    re.sub(r"^\t+", lambda m: "    " * len(m.group(0)), ln)
                     for ln in proposed.splitlines()
                 ) + ("\n" if content.endswith("\n") else "")
     elif lower.endswith(".json"):

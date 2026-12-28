@@ -101,11 +101,13 @@ def save_model(
             tmp_path.unlink(missing_ok=True)
 
 
-def load_model(path: Path) -> tuple[RandomForest | SklearnForestWrapper, dict[str, Any]]:
-    """Load a model artifact. Returns (model, metadata)."""
-    path = Path(path)
-    if not path.is_file():
-        raise FileNotFoundError(f"Model artifact not found: {path}")
+from functools import lru_cache
+
+
+@lru_cache(maxsize=4)
+def _load_model_cached(resolved: str, mtime_ns: int) -> tuple[RandomForest | SklearnForestWrapper, dict[str, Any]]:
+    del mtime_ns  # part of cache key for invalidation when artifact changes
+    path = Path(resolved)
     with path.open(encoding="utf-8") as fh:
         artifact = json.load(fh)
     version = artifact.get("artifact_version", 0)
@@ -123,6 +125,14 @@ def load_model(path: Path) -> tuple[RandomForest | SklearnForestWrapper, dict[st
 
     model = RandomForest.from_dict(artifact["model"])
     return model, artifact.get("metadata", {})
+
+
+def load_model(path: Path) -> tuple[RandomForest | SklearnForestWrapper, dict[str, Any]]:
+    """Load a model artifact with mtime-keyed caching. Returns (model, metadata)."""
+    resolved = Path(path).resolve()
+    if not resolved.is_file():
+        raise FileNotFoundError(f"Model artifact not found: {resolved}")
+    return _load_model_cached(str(resolved), resolved.stat().st_mtime_ns)
 
 
 def artifact_exists(path: Path) -> bool:

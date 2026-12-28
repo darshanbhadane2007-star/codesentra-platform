@@ -214,21 +214,36 @@ def train_defect_risk(
     return {"artifact": str(model_path), "metadata": metadata}
 
 
+from functools import lru_cache
+import logging
+import pickle
+
+_LOG = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=2)
+def _load_defect_risk_pipeline(resolved: str, mtime_ns: int) -> tuple[Any, dict[str, Any]]:
+    del mtime_ns
+    import joblib  # type: ignore[import-not-found]
+
+    artifact = json.loads(Path(resolved).read_text(encoding="utf-8"))
+    raw = base64.b64decode(artifact["model_b64"])
+    pipe = joblib.load(io.BytesIO(raw))
+    return pipe, artifact.get("metadata", {})
+
+
 def predict_defect_risk(
     commits: list[dict[str, Any]],
     model_path: Path | None = None,
 ) -> dict[str, Any]:
     """Predict commit defect risk scores for one or more code changes."""
-    resolved = Path(model_path) if model_path else _DEFAULT_RISK_MODEL_PATH
+    resolved = (Path(model_path) if model_path else _DEFAULT_RISK_MODEL_PATH).resolve()
     probs = None
     if resolved.is_file():
         try:
-            import joblib  # type: ignore[import-not-found]
             import numpy as np  # type: ignore[import-not-found]
-            artifact = json.loads(resolved.read_text(encoding="utf-8"))
-            raw = base64.b64decode(artifact["model_b64"])
-            pipe = joblib.load(io.BytesIO(raw))
-            meta = artifact.get("metadata", {})
+
+            pipe, meta = _load_defect_risk_pipeline(str(resolved), resolved.stat().st_mtime_ns)
             X = np.array(
                 [[float(c.get(col, np.nan)) if c.get(col) is not None else np.nan for col in DEFECT_RISK_FEATURES] for c in commits],
                 dtype=np.float32,
@@ -236,7 +251,8 @@ def predict_defect_risk(
             probs = pipe.predict_proba(X)[:, 1]
             model_used = "random_forest_jit"
             limitations = meta.get("limitations", [])
-        except ImportError:
+        except (ImportError, OSError, ValueError, KeyError, json.JSONDecodeError, pickle.UnpicklingError) as exc:
+            _LOG.warning("Falling back to heuristic defect risk model: %s", type(exc).__name__)
             probs = None
     if probs is None:
         # Static heuristic fallback based on lines added/deleted

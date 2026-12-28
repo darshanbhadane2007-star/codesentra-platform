@@ -109,7 +109,7 @@ ${hotspots.map((h) => `- **${h.module}** (${h.owner}): Avg Risk ${h.avgRisk}, Te
     <div className="space-y-8">
       <SectionHeader
         kicker="Reports"
-        title="Impact &amp; CI"
+        title="Impact & CI"
         highlight="Reports"
         description="Compare test coverage and run times across changes."
         actions={

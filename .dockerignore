@@ -13,6 +13,9 @@
 **/dist
 **/*.mp4
 **/*.n8n
-EDISem3/ml/data/external
+EDISem3/ml/data
+EDISem3/ml/scripts
+EDISem3/ml/tests
+EDISem3/ml/models/rf_regression_v2.json
 EDISem3/frontend/public/hero-cinematic-4k.mp4
 EDISem3/frontend/src/assets/landing/hero-cinematic.mp4

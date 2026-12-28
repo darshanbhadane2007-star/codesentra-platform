@@ -450,9 +450,10 @@ def _discover(tree, changes):
                 or {"test", "tests", "__tests__", "spec"} & set(path.parts[:-1])):
             continue
         module = re.sub(r"^(test_|spec_)|([._-]?(tests?|spec))$", "", name.lower())
-        score, reason = (100, "Test file changed.") if str(path) in paths else (
+        posix_path = path.as_posix()
+        score, reason = (100, "Test file changed.") if posix_path in paths else (
             (80, "Filename matches a changed module.") if module in modules else (0, "Test file found by naming convention."))
-        tests.append(dict(path=str(path), language=lang, confidence=score, reasons=[reason]))
+        tests.append(dict(path=posix_path, language=lang, confidence=score, reasons=[reason]))
     tests.sort(key=lambda t: (-t["confidence"], t["path"]))
     return tests, len(tests)
 
@@ -563,13 +564,14 @@ def analyze_github_repo(user_id: str, owner: str, repo: str, base_ref: str, targ
         ml_info = ml_scores_by_id.get(cand["path"], {})
         test_modified = cand["path"] in changed_set
         score = ml_info.get("score")
-        reason = cand.get("reason", "")
+        reason = (cand.get("reasons") or [""])[0]
         if test_modified:
             score = max(float(score or 0.0), 0.9)
             reason = "Test file was directly modified in this change."
         enriched_tests.append(
             {
                 **cand,
+                "reasons": [reason] if reason else cand.get("reasons", []),
                 "reason": reason,
                 "testModified": test_modified,
                 "mlScore": round(float(score), 4) if score is not None else None,

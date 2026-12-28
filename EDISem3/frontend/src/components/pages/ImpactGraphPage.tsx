@@ -597,7 +597,7 @@ export function ImpactGraphPage({ changeset, chosen, threshold, query, onNavigat
                 </div>
               )}
               {activeNode.kind === 'test' && (
-                <div className="flex items-center gap-1.5 text-emerald-400">
+                <div className="flex items-center gap-1.5 text-[var(--cs-ok)]">
                   <CheckCircle2 size={13} />
                   {activeNode.selected ? 'Included in Test Plan' : 'Excluded by threshold / override'}
                 </div>

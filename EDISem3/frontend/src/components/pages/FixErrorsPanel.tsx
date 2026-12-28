@@ -464,16 +464,6 @@ export function FixErrorsPanel({
                 </div>
               </div>
 
-              {error && (
-                <div
-                  role="alert"
-                  className="flex items-center gap-2 rounded-[6px] border border-[var(--cs-danger-border)] bg-[var(--cs-danger-bg)] px-3 py-2 text-[12px] text-[var(--cs-danger)]"
-                >
-                  <AlertCircle size={13} className="shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
-
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[12px] text-[var(--cs-ink-muted)] tabular-nums">
                   {modifiedFiles.length > 0 ? (

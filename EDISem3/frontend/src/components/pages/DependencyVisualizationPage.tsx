@@ -24,16 +24,16 @@ const LAYER_META: Record<GraphLayer, { label: string; ringColor: string; badge: 
 }
 
 const GRAPH = {
-  grid: '#1A1A1A',
-  guide: '#666666',
+  grid: 'var(--cs-border-subtle)',
+  guide: 'var(--cs-border-strong)',
   edge: 'var(--cs-border)',
-  edgeActive: '#4169E1',
+  edgeActive: '#2563EB',
   node: 'var(--cs-surface)',
-  nodeSelected: '#1A1A1E',
+  nodeSelected: 'var(--cs-active)',
   critical: 'var(--cs-danger)',
   ink: 'var(--cs-ink)',
   muted: 'var(--cs-ink-muted)',
-  sageInk: '#60A5FA',
+  sageInk: '#1D4ED8',
 }
 
 export function DependencyVisualizationPage({

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage } from './components/auth/AuthPage'
 import { LandingPage } from './components/landing/LandingPage'
 import { AppShell } from './components/layout/AppShell'
+import { ErrorBoundary } from './components/ui/ErrorBoundary'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
 import { ApiError, apiRequest } from './services/backend'
 import { listProjectRecords } from './services/backendStore'
@@ -437,6 +438,7 @@ export default function App() {
 
   if (activePage === 'triage') {
     return (
+      <ErrorBoundary>
       <React.Suspense fallback={<div className="h-screen flex items-center justify-center bg-[var(--cs-canvas)] text-[var(--cs-ink-muted)] text-[13px]">Loading workspace…</div>}>
         <TriageInboxPage
           user={session}
@@ -450,6 +452,7 @@ export default function App() {
           onSignOut={() => handleSignOut()}
         />
       </React.Suspense>
+      </ErrorBoundary>
     )
   }
 
@@ -473,6 +476,7 @@ export default function App() {
       globalQuery={globalQuery}
       onGlobalQueryChange={setGlobalQuery}
     >
+      <ErrorBoundary>
       <React.Suspense fallback={<p role="status" className="p-4 text-muted">Loading workspace…</p>}>
       {projectError && (
         <section role="alert" className="mb-5 border border-line p-4">
@@ -598,6 +602,7 @@ export default function App() {
       )}
     </>}
       </React.Suspense>
+      </ErrorBoundary>
     </AppShell>
   )
 }

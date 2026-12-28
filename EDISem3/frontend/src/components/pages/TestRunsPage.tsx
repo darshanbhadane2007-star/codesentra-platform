@@ -91,12 +91,14 @@ function statusPill(status?: string, conclusion?: string | null) {
   const ok = val === 'success'
   const fail = val === 'failure' || val === 'timed_out'
   const running = status === 'in_progress' || status === 'queued'
-  const color = ok ? 'var(--cs-ok-dot)' : fail ? 'var(--cs-danger)' : 'var(--cs-warn)'
+  const color = ok ? 'var(--cs-ok)' : fail ? 'var(--cs-danger)' : 'var(--cs-warn)'
+  const bg = ok ? 'var(--cs-ok-bg)' : fail ? 'var(--cs-danger-bg)' : 'var(--cs-warn-bg)'
+  const borderColor = ok ? 'var(--cs-ok-border)' : fail ? 'var(--cs-danger-border)' : 'var(--cs-warn-border)'
   const Icon = ok ? CheckCircle2 : fail ? XCircle : running ? Loader2 : Clock
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 text-xs font-medium capitalize"
-      style={{ borderColor: `${color}55`, background: `${color}18`, color }}
+      style={{ borderColor, background: bg, color }}
     >
       <Icon size={12} className={running && !ok && !fail ? 'animate-spin' : ''} />
       {val.replace(/_/g, ' ')}

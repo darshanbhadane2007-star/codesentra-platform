@@ -59,34 +59,56 @@ function CardGlowBorder() {
 
     const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0
+    let lastDraw = 0
+    let w = 0
+    let h = 0
+    let pts: Array<[number, number, number]> = []
 
-    const draw = (t: number) => {
-      const w = canvas.clientWidth
-      const h = canvas.clientHeight
-      if (!w || !h) {
-        if (!reduce) raf = requestAnimationFrame(draw)
-        return
-      }
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w
-        canvas.height = h
-      }
-      ctx.clearRect(0, 0, w, h)
-      for (let y = 0; y < h; y += 3) {
-        for (let x = 0; x < w; x += 3) {
+    const measure = () => {
+      w = canvas.clientWidth
+      h = canvas.clientHeight
+      if (!w || !h) return
+      canvas.width = w
+      canvas.height = h
+      pts = []
+      for (let y = 0; y < h; y += 6) {
+        for (let x = 0; x < w; x += 6) {
           const edge = Math.min(x, y, w - x, h - y)
           if (edge > 34) continue
           const fade = Math.max(0, 1 - Math.abs(edge - 16) / 18)
-          const wave = 0.5 + 0.5 * Math.sin(x * 0.032 + y * 0.025 + t * 0.0016)
-          ctx.fillStyle = `rgba(${56 + wave * 64},${125 + wave * 52},255,${fade * (0.14 + wave * 0.28)})`
-          ctx.fillRect(x, y, 0.9, 0.9)
+          if (fade > 0.05) pts.push([x, y, fade])
         }
       }
-      if (!reduce) raf = requestAnimationFrame(draw)
     }
 
+    const draw = (t: number) => {
+      if (w && h) {
+        ctx.clearRect(0, 0, w, h)
+        for (let i = 0; i < pts.length; i++) {
+          const [x, y, fade] = pts[i]
+          const wave = 0.5 + 0.5 * Math.sin(x * 0.032 + y * 0.025 + t * 0.0016)
+          ctx.fillStyle = `rgba(${56 + wave * 64},${125 + wave * 52},255,${fade * (0.14 + wave * 0.28)})`
+          ctx.fillRect(x, y, 1.3, 1.3)
+        }
+      }
+    }
+
+    const tick = (now: number) => {
+      if (!document.hidden && now - lastDraw >= 50) {
+        lastDraw = now
+        draw(now)
+      }
+      raf = requestAnimationFrame(tick)
+    }
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { measure(); draw(performance.now()) }) : null
+    ro?.observe(canvas)
+    measure()
     draw(0)
+    if (!reduce) raf = requestAnimationFrame(tick)
+
     return () => {
+      ro?.disconnect()
       if (raf) cancelAnimationFrame(raf)
     }
   }, [])
@@ -171,7 +193,8 @@ export function AuthPage({ initialMode = 'sign-in', onAuthenticated, onBack }: A
         verify: 'Verify your GitHub email before signing in.',
       }
       setErrorMessage(messages[reason] ?? 'GitHub sign-in failed. Try again.')
-      window.history.replaceState(null, '', '/login')
+      const cleanPath = window.location.pathname === '/signup' ? '/signup' : '/login'
+      window.history.replaceState(null, '', cleanPath)
     }
   }, [])
 

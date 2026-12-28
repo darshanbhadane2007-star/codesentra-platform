@@ -215,6 +215,17 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
   const nearRef = useRef<HTMLCanvasElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [videoFailed, setVideoFailed] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(
+    () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+
+  useEffect(() => {
+    if (typeof matchMedia === 'undefined') return
+    const mq = matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => setReducedMotion(mq.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [])
 
   useEffect(() => {
     setVideoFailed(false)
@@ -549,7 +560,7 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
       aria-label="Python code diff in services/auth_service.py linked to a live dependency graph tracing impact across PAYMENT_GATEWAY, USER_DB, CHECKOUT_API, and selected regression tests test_auth_lock.py and test_checkout.py."
       className={`absolute inset-0 overflow-hidden bg-[#070e1d] ${className}`}
     >
-      {videoSrc && !videoFailed ? (
+      {videoSrc && !videoFailed && !reducedMotion ? (
         <video
           ref={videoRef}
           src={videoSrc}
@@ -562,7 +573,7 @@ export function CinematicHero({ videoSrc, className = '' }: CinematicHeroProps) 
           onError={() => setVideoFailed(true)}
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
-      ) : videoSrc && videoFailed ? (
+      ) : videoSrc && (videoFailed || reducedMotion) ? (
         <img
           src={frameSrc}
           alt="CodeSentra AI code diff and dependency impact graph"

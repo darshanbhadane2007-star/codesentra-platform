@@ -385,7 +385,7 @@ jobs:
             <a className="cs-button" href="/codesentra-impact.py" download>Download analyzer</a>
             <label className="cs-button cs-primary" style={{cursor:'pointer',margin:0}}>
               Import impact.json
-              <input type="file" accept=".json,application/json" aria-label="Load impact JSON" style={{display:'none'}} onChange={e=>{const file=e.target.files?.[0];if(file)void inspect(file)}}/>
+              <input type="file" accept=".json,application/json" aria-label="Load impact JSON" style={{display:'none'}} onChange={e=>{const file=e.target.files?.[0];if(file)void inspect(file);e.target.value=''}}/>
             </label>
           </div>
         </div>

@@ -94,14 +94,24 @@ def _verify_ref(repo: Path, ref: str, *, allow_worktree: bool = False) -> str:
 
 
 def _default_base(repo: Path) -> str:
-    result = subprocess.run(
-        ["git", "-C", str(repo), "rev-parse", "--verify", "HEAD^"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode == 0:
-        return "HEAD~1"
+    env = {
+        **os.environ,
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_CONFIG_NOSYSTEM": "1",
+    }
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "--verify", "HEAD^"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=15,
+            env=env,
+        )
+        if result.returncode == 0:
+            return "HEAD~1"
+    except (OSError, subprocess.TimeoutExpired):
+        return "HEAD"
     return "HEAD"
 
 

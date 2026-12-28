@@ -29,11 +29,11 @@ const THROTTLED_PREFIXES = [
 
 function jsonResponse(body: unknown, status: number, requestId: string, extra?: Record<string, string>): Response {
   const headers = new Headers({
+    ...SECURITY_HEADERS,
     "Content-Type": "application/json",
     "Cache-Control": "private, no-store",
     "X-Robots-Tag": "noindex, nofollow",
     "X-Request-ID": requestId,
-    "X-Content-Type-Options": "nosniff",
     ...extra,
   });
   return new Response(JSON.stringify(body), { status, headers });
@@ -149,6 +149,14 @@ export default {
         );
       }
       const cf = request.cf as { colo?: string; country?: string } | undefined;
+      const publicProbe = lastProbe
+        ? {
+            ok: lastProbe.ok,
+            status: lastProbe.status,
+            latencyMs: lastProbe.latencyMs,
+            checkedAt: lastProbe.checkedAt,
+          }
+        : null;
       return jsonResponse(
         {
           service: "codesentra-edge",
@@ -157,8 +165,7 @@ export default {
           country: cf?.country ?? null,
           kvBound: true,
           cronSchedule: "*/15 * * * *",
-          apiOriginHost: new URL(env.API_ORIGIN).host,
-          lastProbe,
+          lastProbe: publicProbe,
           requestId,
         },
         200,
@@ -199,14 +206,14 @@ export default {
           headers: upstreamHeaders,
           body: request.method === "GET" || request.method === "HEAD" ? undefined : request.body,
           redirect: "manual",
+          signal: AbortSignal.timeout(25000),
         });
         const resHeaders = new Headers(upstreamRes.headers);
+        for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+          if (!resHeaders.has(key)) resHeaders.set(key, value);
+        }
         resHeaders.set("Cache-Control", "private, no-store");
         resHeaders.set("X-Robots-Tag", "noindex, nofollow");
-        resHeaders.set("X-Content-Type-Options", "nosniff");
-        resHeaders.set("X-Frame-Options", "DENY");
-        resHeaders.set("Referrer-Policy", "strict-origin-when-cross-origin");
-        resHeaders.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
         resHeaders.set("X-Request-ID", requestId);
         return new Response(upstreamRes.body, {
           status: upstreamRes.status,
@@ -214,17 +221,23 @@ export default {
           headers: resHeaders,
         });
       } catch (err) {
+        const isTimeout = err instanceof DOMException && (err.name === "TimeoutError" || err.name === "AbortError");
         console.error(
           JSON.stringify({
-            event: "api_proxy_failed",
+            event: isTimeout ? "api_proxy_timeout" : "api_proxy_failed",
             requestId,
             path: incomingUrl.pathname,
             error: err instanceof Error ? err.message : "upstream_error",
           }),
         );
         return jsonResponse(
-          { detail: "Upstream API unavailable. Please retry.", requestId },
-          502,
+          {
+            detail: isTimeout
+              ? "Upstream API timed out. Please retry."
+              : "Upstream API unavailable. Please retry.",
+            requestId,
+          },
+          isTimeout ? 504 : 502,
           requestId,
         );
       }

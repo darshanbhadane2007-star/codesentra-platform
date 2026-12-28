@@ -211,9 +211,19 @@ export function EngineInspector() {
                       return (
                         <g
                           key={node.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${node.label}: ${node.role}`}
+                          aria-pressed={isSelected}
                           transform={`translate(${node.x - 80}, ${node.y - 28})`}
                           onClick={() => setActiveNodeId(node.id)}
-                          className="cursor-pointer"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              setActiveNodeId(node.id)
+                            }
+                          }}
+                          className="cursor-pointer focus:outline-none"
                         >
                           {isSelected && (
                             <rect

@@ -28,7 +28,7 @@ if (backendFiles.every((file) => existsSync(url(file)))) {
   assert.match(view, /https:\/\/accounts\.google\.com\/gsi\/client/)
   assert.match(view, /['"]\/auth\/google['"]/)
   assert.match(google, /@router\.post\("\/google"/)
-  assert.match(cloud, /GITHUB_REDIRECT_URI=['"]https:\/\/codesentra-darshan\.vercel\.app\/api\/auth\/github\/callback['"]/)
+  assert.match(cloud, /GITHUB_REDIRECT_URI['"]?\s*[,=]\s*['"]https:\/\/codesentra-darshan\.vercel\.app\/api\/auth\/github\/callback['"]/)
   for (const path of ['signup', 'login']) {
     assert.ok(client.includes('/auth/github/' + path))
     assert.ok(github.includes('@auth_github_router.get("/' + path + '")'))

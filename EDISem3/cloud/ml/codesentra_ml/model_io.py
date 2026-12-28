@@ -64,7 +64,7 @@ def artifact_exists(path: Path | str) -> bool:
     return Path(f"{path}.gz").is_file()
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def load_model(path: Path | str) -> tuple[ExportedForest, dict[str, Any]]:
     """Load an exported gzipped random forest artifact."""
     with gzip.open(f"{path}.gz", "rt", encoding="utf-8") as fh:

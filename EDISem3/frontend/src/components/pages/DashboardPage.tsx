@@ -432,9 +432,9 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
                  {content.text!==null&&<button className="cs-button" onClick={()=>saveText(content.name,content.text!)}><ArrowDownToLine size={14}/> Download</button>}
                </div>
              </div>
-             {pushResult&&<div role="status" className="cs-alert" style={{margin:'10px 14px',borderColor:pushResult.ok?'rgba(34,197,94,0.4)':'rgba(239,68,68,0.4)',color:pushResult.ok?'#86efac':'#fca5a5'}}>
+             {pushResult&&<div role="status" className="cs-alert" style={{margin:'10px 14px',borderColor:pushResult.ok?'var(--cs-ok-border)':'var(--cs-danger-border)',background:pushResult.ok?'var(--cs-ok-bg)':'var(--cs-danger-bg)',color:pushResult.ok?'var(--cs-ok)':'var(--cs-danger)'}}>
                <span>{pushResult.text}</span>
-               {pushResult.url&&<a href={pushResult.url} target="_blank" rel="noopener noreferrer" style={{marginLeft:'8px',textDecoration:'underline',color:'#fbbf24'}}>View commit ↗</a>}
+               {pushResult.url&&<a href={pushResult.url} target="_blank" rel="noopener noreferrer" style={{marginLeft:'8px',textDecoration:'underline',color:'var(--cs-accent-deep)'}}>View commit ↗</a>}
              </div>}
              {content.text===null?<div className="cs-list-empty">{content.message}<button className="cs-button" onClick={()=>onNavigate('code-comparison')}>Review changes</button></div>:
                editing ? <div style={{padding:'14px',display:'grid',gap:'10px'}}>
@@ -478,7 +478,7 @@ function RepositoryWorkspace({ changeset:c, allChangesets, selectedTests, onSele
           <p><File size={15}/>{changed.length} changed files</p>
           {c.analysis&&<p><ShieldAlert size={15}/>Change risk {c.overallRiskScore}/100</p>}
           <div className="cs-branch-compare"><code>{c.baseBranch}</code><ArrowRight size={14}/><code>{c.branch}</code></div>
-          {compareStatus&&<div style={{margin:'10px 0',padding:'8px 10px',borderRadius:'8px',fontSize:'12px',border:`1px solid ${compareStatus.conflictHint?'rgba(239,68,68,0.45)':'rgba(34,197,94,0.35)'}`,background:compareStatus.conflictHint?'rgba(239,68,68,0.1)':'rgba(34,197,94,0.08)',color:compareStatus.conflictHint?'#fca5a5':'#86efac'}}>
+          {compareStatus&&<div style={{margin:'10px 0',padding:'8px 10px',borderRadius:'8px',fontSize:'12px',border:`1px solid ${compareStatus.conflictHint?'var(--cs-danger-border)':'var(--cs-ok-border)'}`,background:compareStatus.conflictHint?'var(--cs-danger-bg)':'var(--cs-ok-bg)',color:compareStatus.conflictHint?'var(--cs-danger)':'var(--cs-ok)'}}>
             <strong>{compareStatus.conflictHint?'Diverged · Check merge conflicts':compareStatus.status==='identical'?'Up to date':`Status: ${compareStatus.status}`}</strong>
             <div style={{color:'var(--cs-ink-muted)',marginTop:'2px'}}>{compareStatus.aheadBy} ahead · {compareStatus.behindBy} behind · {compareStatus.totalCommits} commits</div>
           </div>}

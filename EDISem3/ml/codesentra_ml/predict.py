@@ -186,24 +186,30 @@ def predict(
         )
 
     predictions: list[dict[str, Any]] = []
-    for cand in candidates:
-        test_id = str(cand.get("test_id", ""))
-        if model is not None:
-            features = _extract_features(cand, n_expected=n_expected)
-            score = model.predict_proba([features])[0]
-            selected = score >= threshold
-        else:
+    if model is not None and candidates:
+        matrix = [_extract_features(cand, n_expected=n_expected) for cand in candidates]
+        scores = model.predict_proba(matrix)
+        for cand, raw_score in zip(candidates, scores):
+            score = float(raw_score)
+            predictions.append(
+                {
+                    "test_id": str(cand.get("test_id", "")),
+                    "score": round(score, 4),
+                    "selected": score >= threshold,
+                    "confidence": _confidence_label(score, model_used),
+                }
+            )
+    else:
+        for cand in candidates:
             score = _heuristic_score(cand)
-            selected = score > 0.0
-
-        predictions.append(
-            {
-                "test_id": test_id,
-                "score": round(score, 4),
-                "selected": selected,
-                "confidence": _confidence_label(score, model_used),
-            }
-        )
+            predictions.append(
+                {
+                    "test_id": str(cand.get("test_id", "")),
+                    "score": round(score, 4),
+                    "selected": score > 0.0,
+                    "confidence": _confidence_label(score, model_used),
+                }
+            )
 
     predictions.sort(key=lambda d: -d["score"])
 
