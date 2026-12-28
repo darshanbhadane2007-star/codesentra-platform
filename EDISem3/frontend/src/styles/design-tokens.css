@@ -39,12 +39,17 @@
   --cs-search-bg: #F8FAFD;
   --cs-header-bg: rgba(248, 250, 253, 0.92);
 
-  /* Royal Blue Primary Accent (replaces black everywhere) */
+  /* Royal Blue Primary Accent + Subtle Sunset Orange Secondary */
   --cs-accent: #2563EB;
   --cs-accent-deep: #1D4ED8;
   --cs-accent-tint: rgba(37, 99, 235, 0.12);
   --cs-accent-tint-soft: rgba(37, 99, 235, 0.08);
   --cs-accent-border: rgba(37, 99, 235, 0.45);
+  --cs-orange: #F97316;
+  --cs-orange-bright: #FB923C;
+  --cs-orange-deep: #EA580C;
+  --cs-orange-soft: rgba(249, 115, 22, 0.14);
+  --cs-orange-border: rgba(249, 115, 22, 0.44);
 
   /* Primary Action Buttons — Rich Royal Blue */
   --cs-btn-primary-bg: #2563EB;
@@ -179,6 +184,65 @@
   animation: cs-pulse-blue 2.2s ease-in-out infinite;
 }
 
+@keyframes cs-pulse-orange {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(249, 115, 22, 0);
+  }
+}
+
+.cs-pulse-dot-orange {
+  animation: cs-pulse-orange 2.1s ease-in-out infinite;
+}
+
+.cs-hero-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(10, 22, 46, 0.84) 0%, rgba(6, 13, 28, 0.88) 100%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(147, 181, 242, 0.28);
+  box-shadow:
+    0 28px 70px -18px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(249, 115, 22, 0.10);
+}
+
+.cs-hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, #2563EB 0%, #38BDF8 42%, #F97316 82%, #FB923C 100%);
+  opacity: 0.95;
+}
+
+.cs-hero-card::after {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -70px;
+  width: 210px;
+  height: 210px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.16) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+@keyframes cs-float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.cs-float-slow {
+  animation: cs-float-slow 5.2s ease-in-out infinite;
+}
+
 .cs-hover-card {
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 200ms ease;
 }
@@ -218,8 +282,9 @@
 
 .cs-cta-band {
   background:
-    radial-gradient(ellipse 60% 100% at 85% 50%, rgba(37, 99, 235, 0.32), transparent 70%),
-    linear-gradient(135deg, #070e1d 0%, #0d1d3d 55%, #112a5c 100%);
+    radial-gradient(ellipse 55% 95% at 88% 45%, rgba(249, 115, 22, 0.18), transparent 65%),
+    radial-gradient(ellipse 60% 100% at 22% 55%, rgba(37, 99, 235, 0.34), transparent 70%),
+    linear-gradient(135deg, #060c1a 0%, #0d1d3d 56%, #13254b 100%);
   position: relative;
 }
 
@@ -242,9 +307,10 @@
 /* Flagship Landing Page visual layers */
 .cs-engine-band {
   background:
-    radial-gradient(ellipse 55% 65% at 15% 20%, rgba(37, 99, 235, 0.24), transparent 65%),
-    radial-gradient(ellipse 45% 55% at 85% 80%, rgba(56, 189, 248, 0.14), transparent 65%),
-    linear-gradient(180deg, #060d1f 0%, #0a1836 55%, #071126 100%);
+    radial-gradient(ellipse 50% 60% at 14% 18%, rgba(37, 99, 235, 0.26), transparent 65%),
+    radial-gradient(ellipse 42% 50% at 88% 22%, rgba(249, 115, 22, 0.14), transparent 65%),
+    radial-gradient(ellipse 45% 55% at 82% 84%, rgba(56, 189, 248, 0.14), transparent 65%),
+    linear-gradient(180deg, #050b1a 0%, #0a1836 55%, #071126 100%);
   position: relative;
 }
 
@@ -327,7 +393,9 @@
 @media (prefers-reduced-motion: reduce) {
   .cs-flow-line,
   .cs-orbit-ring,
-  .cs-orbit-ring-slow {
+  .cs-orbit-ring-slow,
+  .cs-float-slow,
+  .cs-pulse-dot-orange {
     animation: none !important;
   }
 }

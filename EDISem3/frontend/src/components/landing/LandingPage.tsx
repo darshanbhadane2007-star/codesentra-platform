@@ -171,7 +171,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         <motion.div
           aria-hidden="true"
           style={{ scaleX, transformOrigin: '0% 50%' }}
-          className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[linear-gradient(90deg,#1D4ED8,#3B82F6,#60A5FA)] pointer-events-none"
+          className="absolute bottom-[-1px] left-0 right-0 h-[2px] bg-[linear-gradient(90deg,#1D4ED8,#3B82F6,#F97316,#FB923C)] pointer-events-none"
         />
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <a
@@ -227,34 +227,43 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
       </header>
 
       <main>
-        {/* HERO: Animated royal-blue dependency graph video with left CodeSentra message box in Roboto */}
+        {/* HERO: Animated royal-blue & sunset-orange dependency graph video with frosted obsidian Roboto card */}
         <section
           id="overview"
-          className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#070e1d] border-b border-[var(--cs-border)]"
+          className="relative w-full h-[calc(100svh-64px)] min-h-[540px] max-h-[840px] overflow-hidden bg-[#040914] border-b border-blue-950/60"
         >
           <div className="absolute inset-0 z-0">
-            <CinematicHero videoSrc="/hero-cinematic-4k.mp4?v=3" />
+            <CinematicHero videoSrc="/hero-cinematic-4k.mp4?v=4" />
           </div>
 
+          {/* Subtle left scrim keeps Roboto typography razor-clear without dimming the graph */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full max-w-[660px] bg-[linear-gradient(90deg,rgba(4,9,20,0.68)_0%,rgba(4,9,20,0.30)_58%,rgba(4,9,20,0)_100%)]"
+          />
+
           <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-center px-5 py-10 sm:px-8 lg:px-12">
-            <div
-              className="cs-fade-up max-w-[468px] rounded-[14px] bg-[rgba(248,250,253,0.95)] backdrop-blur-md border border-[rgba(147,181,242,0.85)] p-7 sm:p-8 shadow-[0_24px_60px_-16px_rgba(7,14,29,0.62)]"
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="cs-hero-card max-w-[468px] rounded-[16px] p-7 sm:p-8"
               style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
             >
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--cs-accent-border)]/45 bg-[var(--cs-active)] px-3 py-1 text-[12px] font-medium text-[var(--cs-accent-deep)] mb-4">
-                <span className="h-2 w-2 rounded-full bg-[var(--cs-accent)] cs-pulse-dot" />
+              <div className="relative z-10 inline-flex items-center gap-2 rounded-full border border-orange-400/40 bg-orange-500/14 px-3 py-1 text-[12px] font-medium text-orange-200 mb-5">
+                <span className="h-2 w-2 rounded-full bg-orange-400 cs-pulse-dot-orange" />
                 CodeSentra AI · Change impact &amp; regression
               </div>
               <h1
-                className="text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--cs-ink)]"
+                className="relative z-10 text-[34px] sm:text-[44px] font-bold tracking-[-0.025em] leading-[1.08] text-white"
                 style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
               >
-                Understand every code change.
+                Understand every code change<span className="text-orange-400">.</span>
               </h1>
-              <p className="mt-3.5 text-[15px] font-normal leading-[1.62] text-[var(--cs-ink-secondary)]">
+              <p className="relative z-10 mt-4 text-[15px] font-normal leading-[1.64] text-slate-300">
                 Compare revisions, trace module dependencies, select targeted regression tests, and resolve failures from one workspace.
               </p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="relative z-10 mt-7 flex flex-wrap items-center gap-3">
                 <ShinyButton onClick={() => onAuth('sign-up')}>
                   Open workspace
                   <ArrowRight className="h-4 w-4" />
@@ -263,21 +272,43 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={onExploreDemo}
-                    className="inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--cs-border-strong)] bg-white hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                    className="inline-flex h-[40px] items-center gap-2 rounded-full border border-orange-400/35 bg-white/[0.06] hover:bg-orange-500/15 hover:border-orange-300/65 px-5 text-[13px] font-medium text-slate-100 backdrop-blur-sm transition-colors cursor-pointer"
                   >
                     Explore demo
                   </button>
                 )}
               </div>
-              <div className="mt-6 pt-4 border-t border-[var(--cs-border-subtle)] flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[var(--cs-ink-muted)]">
-                {['Diff & impact trace', 'Random Forest ranking', 'CI verification'].map((item) => (
-                  <span key={item} className="inline-flex items-center gap-1.5">
-                    <Check className="h-3.5 w-3.5 text-[var(--cs-accent)]" strokeWidth={2.5} />
-                    {item}
-                  </span>
-                ))}
+              <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-slate-300">
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-sky-400" strokeWidth={2.5} />
+                  Diff &amp; impact trace
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-orange-400" strokeWidth={2.5} />
+                  Random Forest ranking
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.5} />
+                  CI verification
+                </span>
               </div>
-            </div>
+            </motion.div>
+          </div>
+
+          {/* Live graph micro-legend anchored bottom-right on desktop */}
+          <div className="cs-float-slow pointer-events-none hidden lg:flex items-center gap-4 absolute bottom-6 right-10 z-10 rounded-full border border-white/15 bg-[#071126]/80 backdrop-blur-md px-4 py-2 text-[11.5px] font-mono text-slate-200 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.65)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-sky-400" />
+              Modified / caller
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-orange-400" />
+              Risk hotspot
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              Selected tests
+            </span>
           </div>
         </section>
 
@@ -588,12 +619,12 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-8 top-1/2 -translate-y-1/2 h-[280px] w-[280px] rounded-full border border-blue-300/30 cs-orbit-ring-slow"
+            className="pointer-events-none absolute -right-8 top-1/2 -translate-y-1/2 h-[280px] w-[280px] rounded-full border border-orange-400/30 cs-orbit-ring-slow"
           />
           <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/35 bg-blue-500/15 px-3 py-1 text-[12px] font-medium text-blue-200 mb-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-300" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/35 bg-orange-500/15 px-3 py-1 text-[12px] font-medium text-orange-200 mb-4">
+                <span className="h-1.5 w-1.5 rounded-full bg-orange-300" />
                 Ready for your next revision
               </div>
               <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.02em] leading-[1.15] text-white">
