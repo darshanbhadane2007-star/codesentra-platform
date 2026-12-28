@@ -1,0 +1,14 @@
+[[workload]]
+name = "auth-check"
+run = ["node", "scripts/check-auth.mjs"]
+
+[[workload]]
+name = "build"
+run = ["node", "node_modules/vite/bin/vite.js", "build"]
+outputs = ["dist"]
+
+[checks]
+test = ["npm", "run", "typecheck"]
+
+[proof]
+runs = 3

@@ -1,0 +1,6 @@
+[[workload]]
+name = "pytest"
+run = ["python", "-m", "pytest", "-q", "tests"]
+
+[proof]
+runs = 3

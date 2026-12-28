@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "checks": [
+    {
+      "id": "dist-size",
+      "kind": "size",
+      "artifact": "dist",
+      "maxBytes": 5242880
+    },
+    {
+      "id": "auth-check",
+      "kind": "resources",
+      "workload": "auth-check",
+      "runs": 3,
+      "maxTime": "5s",
+      "maxMemory": "256MiB"
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import siteConfiguration from './.figma/make/site.json' with { type: 'json' }
@@ -18,6 +17,17 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+              { name: 'motion-vendor', test: /node_modules[\\/](motion|framer-motion)[\\/]/ },
+              { name: 'icons-vendor', test: /node_modules[\\/]lucide-react[\\/]/ },
+            ],
+          },
+        },
+      },
     },
     plugins: [
       react(),
@@ -51,33 +61,6 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
-
-// Emit self-hosted Geist & Geist Mono variable fonts straight from node_modules/geist
-function geistFonts(): Plugin {
-  const fonts = new Map<string, Buffer>()
-  for (const [family, name] of [['geist-sans', 'Geist'], ['geist-mono', 'GeistMono']]) {
-    const file = name + '-Variable.woff2'
-    const source = new URL('./node_modules/geist/dist/fonts/' + family + '/' + file, import.meta.url)
-    fonts.set('/fonts/' + file, readFileSync(source))
-  }
-  return {
-    name: 'codesentra-geist',
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        const font = fonts.get((req.url ?? '').split('?')[0])
-        if (!font) return next()
-        res.setHeader('Content-Type', 'font/woff2')
-        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
-        res.end(font)
-      })
-    },
-    generateBundle() {
-      for (const [url, source] of fonts) {
-        this.emitFile({ type: 'asset', fileName: url.slice(1), source })
-      }
-    },
-  }
-}
 
 type FigmaSiteConfiguration = {
   title?: string
