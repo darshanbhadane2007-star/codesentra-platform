@@ -265,10 +265,6 @@ export function TriageInboxPage({
   const [patchCache, setPatchCache] = useState<Record<string, Map<string, string | null>>>({})
   const [patchLoading, setPatchLoading] = useState<Record<string, boolean>>({})
   const [patchError, setPatchError] = useState<Record<string, string>>({})
-  const [healthState, setHealthState] = useState<{ ok: boolean | null; ms: number | null; colo?: string }>({
-    ok: null,
-    ms: null,
-  })
 
   const searchRef = useRef<HTMLInputElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -322,43 +318,6 @@ export function TriageInboxPage({
   )
 
   // Check real API health for the tiny footer status bar
-  useEffect(() => {
-    let cancelled = false
-    const start = performance.now()
-    fetch('/api/edge/info', { cache: 'no-store' })
-      .then(async (res) => {
-        if (res.ok) {
-          const data = (await res.json()) as { colo?: string; lastProbe?: { ok?: boolean } | null }
-          if (!cancelled) {
-            setHealthState({
-              ok: data.lastProbe?.ok !== false,
-              ms: Math.round(performance.now() - start),
-              colo: data.colo,
-            })
-          }
-          return
-        }
-        const fallback = await fetch('/api/health', { cache: 'no-store' })
-        if (!cancelled) {
-          setHealthState({ ok: fallback.ok, ms: Math.round(performance.now() - start) })
-        }
-      })
-      .catch(() => {
-        fetch('/api/health', { cache: 'no-store' })
-          .then((fallback) => {
-            if (!cancelled) {
-              setHealthState({ ok: fallback.ok, ms: Math.round(performance.now() - start) })
-            }
-          })
-          .catch(() => {
-            if (!cancelled) setHealthState({ ok: false, ms: null })
-          })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
   // Close views dropdown on outside click
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
@@ -1234,22 +1193,6 @@ export function TriageInboxPage({
           <span>u split/unified</span>
           <span className="mx-2 text-[var(--cs-border-strong)]">·</span>
           <span>/ search</span>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span
-            className="inline-block w-1.5 h-1.5 rounded-full"
-            style={{
-              backgroundColor:
-                healthState.ok === null ? 'var(--cs-ink-muted)' : healthState.ok ? 'var(--cs-ok-dot)' : 'var(--cs-danger-dot)',
-            }}
-          />
-          <span>
-            {healthState.ok === null
-              ? 'Checking API…'
-              : healthState.ok
-                ? `API ok${healthState.colo ? ` · edge ${healthState.colo}` : ''}${healthState.ms !== null ? ` · ${healthState.ms}ms` : ''}`
-                : 'API unreachable'}
-          </span>
         </div>
       </footer>
 
