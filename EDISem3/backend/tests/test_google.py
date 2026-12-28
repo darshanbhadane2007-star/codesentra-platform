@@ -9,9 +9,14 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
 
+@pytest.fixture(scope="module")
+def _rsa_key():
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
 @pytest.fixture
-def login(test_storage, monkeypatch):
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+def login(test_storage, monkeypatch, _rsa_key):
+    key = _rsa_key
     monkeypatch.setattr(google.keys, "get_signing_key", lambda kid: SimpleNamespace(key=key.public_key()))
     client = TestClient(app)
 

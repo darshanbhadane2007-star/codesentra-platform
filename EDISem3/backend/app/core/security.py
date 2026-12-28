@@ -12,6 +12,7 @@ from app.core.config import settings
 
 security_logger = logging.getLogger("codesentra.security")
 MAX_TOKEN_LENGTH = 2048
+_PBKDF2_ITERATIONS = 310_000
 _DUMMY_PASSWORD_HASH = (
     "pbkdf2_sha256$AAAAAAAAAAAAAAAAAAAAAA==$"
     "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
@@ -27,7 +28,7 @@ def sanitize_log_value(value: object, max_len: int = 120) -> str:
 
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
-    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 310_000)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, _PBKDF2_ITERATIONS)
     return f"pbkdf2_sha256${base64.urlsafe_b64encode(salt).decode()}${base64.urlsafe_b64encode(digest).decode()}"
 
 
@@ -38,7 +39,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
             return False
         salt = base64.urlsafe_b64decode(salt_b64)
         expected = base64.urlsafe_b64decode(digest_b64)
-        actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 310_000)
+        actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, _PBKDF2_ITERATIONS)
         return hmac.compare_digest(actual, expected)
     except (ValueError, TypeError):
         return False
