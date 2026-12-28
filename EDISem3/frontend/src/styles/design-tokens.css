@@ -189,6 +189,56 @@
   box-shadow: var(--cs-shadow-card);
 }
 
+.cs-cap-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 220ms ease;
+}
+
+.cs-cap-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, #2563EB, #60A5FA);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs-cap-card:hover {
+  transform: translateY(-3px);
+  border-color: #93B5F2;
+  box-shadow: 0 12px 28px -10px rgba(37, 99, 235, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.cs-cap-card:hover::before {
+  transform: scaleX(1);
+}
+
+.cs-cta-band {
+  background:
+    radial-gradient(ellipse 60% 100% at 85% 50%, rgba(37, 99, 235, 0.32), transparent 70%),
+    linear-gradient(135deg, #070e1d 0%, #0d1d3d 55%, #112a5c 100%);
+  position: relative;
+}
+
+.cs-cta-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(148, 179, 232, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 179, 232, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.cs-footer-dark {
+  background: #060b16;
+  border-top: 1px solid rgba(148, 179, 232, 0.14);
+}
+
 .cs-loading-track {
   position: relative;
   height: 3px;

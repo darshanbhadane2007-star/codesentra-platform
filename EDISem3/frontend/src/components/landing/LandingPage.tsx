@@ -2,12 +2,14 @@ import React from 'react'
 import {
   Activity,
   ArrowRight,
+  ArrowUpRight,
+  Check,
   FileDiff,
-  FolderGit2,
   HardDriveUpload,
   Layers,
   Link as LinkIcon,
   LogIn,
+  Minus,
   Network,
   Play,
   Shield,
@@ -15,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
 import { CinematicHero } from './CinematicHero'
+import { GitHubLogo } from '../ui/BrandLogos'
 import { ShinyButton } from '../ui/shiny-button'
 
 interface LandingPageProps {
@@ -92,22 +95,25 @@ const WORKFLOW_STEPS = [
 
 const INTEGRATIONS = [
   {
-    icon: FolderGit2,
+    kind: 'github' as const,
     title: 'Connect GitHub',
     body: 'Track branches, compare commits, inspect inline diffs, and review Actions workflows directly.',
     cta: 'Connect GitHub',
+    hint: 'OAuth or device authorization',
   },
   {
-    icon: LinkIcon,
+    kind: 'url' as const,
     title: 'Public repository URL',
     body: 'Analyze any public GitHub repository over HTTPS without configuring personal tokens.',
     cta: 'Import URL',
+    hint: 'Zero token setup required',
   },
   {
-    icon: HardDriveUpload,
+    kind: 'zip' as const,
     title: 'Project ZIP archive',
     body: 'Upload baseline and updated snapshots directly for isolated offline revision comparison.',
     cta: 'Upload snapshot',
+    hint: 'Supports .zip, .tar.gz, .tgz',
   },
 ] as const
 
@@ -221,20 +227,20 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
 
           <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-center px-5 py-10 sm:px-8 lg:px-12">
             <div
-              className="cs-fade-up max-w-[448px] rounded-[12px] bg-[rgba(244,248,253,0.94)] backdrop-blur-md border border-[rgba(147,181,242,0.8)] p-7 shadow-[0_18px_46px_-14px_rgba(15,23,42,0.5)]"
+              className="cs-fade-up max-w-[468px] rounded-[14px] bg-[rgba(248,250,253,0.95)] backdrop-blur-md border border-[rgba(147,181,242,0.85)] p-7 sm:p-8 shadow-[0_24px_60px_-16px_rgba(7,14,29,0.62)]"
               style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
             >
-              <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--cs-accent-deep)] mb-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--cs-accent-border)]/45 bg-[var(--cs-active)] px-3 py-1 text-[12px] font-medium text-[var(--cs-accent-deep)] mb-4">
                 <span className="h-2 w-2 rounded-full bg-[var(--cs-accent)] cs-pulse-dot" />
-                CodeSentra AI · Change impact and regression selection
+                CodeSentra AI · Change impact &amp; regression
               </div>
               <h1
-                className="text-[32px] sm:text-[40px] font-bold tracking-[-0.02em] leading-[1.12] text-[var(--cs-ink)]"
+                className="text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.1] text-[var(--cs-ink)]"
                 style={{ fontFamily: "'Roboto', system-ui, sans-serif" }}
               >
                 Understand every code change.
               </h1>
-              <p className="mt-3 text-[15px] font-normal leading-[1.6] text-[var(--cs-ink-secondary)]">
+              <p className="mt-3.5 text-[15px] font-normal leading-[1.62] text-[var(--cs-ink-secondary)]">
                 Compare revisions, trace module dependencies, select targeted regression tests, and resolve failures from one workspace.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -246,11 +252,19 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={onExploreDemo}
-                    className="inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--cs-border-strong)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                    className="inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--cs-border-strong)] bg-white hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
                   >
                     Explore demo
                   </button>
                 )}
+              </div>
+              <div className="mt-6 pt-4 border-t border-[var(--cs-border-subtle)] flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[var(--cs-ink-muted)]">
+                {['Diff & impact trace', 'Random Forest ranking', 'CI verification'].map((item) => (
+                  <span key={item} className="inline-flex items-center gap-1.5">
+                    <Check className="h-3.5 w-3.5 text-[var(--cs-accent)]" strokeWidth={2.5} />
+                    {item}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
@@ -259,7 +273,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         {/* Clickable Infrastructure & Stack Logos Strip */}
         <section
           aria-label="Powered by"
-          className="w-full bg-[var(--cs-surface-subtle)] border-b border-[var(--cs-border)] py-7"
+          className="w-full bg-[var(--cs-surface-subtle)] border-b border-[var(--cs-border)] py-8"
         >
           <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 flex flex-col items-center gap-4">
             <span className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
@@ -273,7 +287,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`Open ${item.name} (${item.role})`}
-                  className="cs-hover-card inline-flex items-center gap-2.5 rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-4 py-2 text-[13px] font-medium text-[var(--cs-ink)] hover:text-[var(--cs-accent-deep)] no-underline"
+                  className="cs-hover-card group inline-flex items-center gap-2.5 rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-4 py-2.5 text-[13px] font-medium text-[var(--cs-ink)] hover:text-[var(--cs-accent-deep)] no-underline"
                 >
                   <img
                     src={item.src}
@@ -286,79 +300,101 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   <span className="hidden sm:inline text-[11px] font-normal text-[var(--cs-ink-muted)]">
                     · {item.role}
                   </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--cs-ink-muted)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--cs-accent)] transition-all" />
                 </a>
               ))}
             </div>
           </div>
         </section>
 
-        {/* SECTION 2: Capabilities — DESIGN.md pure surface 3-col square grid w/ 1px hairline dividers */}
+        {/* SECTION 2: Capabilities */}
         <section id="capabilities" className="w-full bg-[var(--cs-surface)] border-b border-[var(--cs-border-subtle)]">
-          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-            <div className="max-w-2xl">
-              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
-                Capabilities
+          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--cs-accent-deep)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-accent)]" />
+                  Capabilities
+                </div>
+                <h2 className="mt-2.5 text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] leading-[1.18] text-[var(--cs-ink)]">
+                  Source-level clarity before every test run.
+                </h2>
               </div>
-              <h2 className="mt-3 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--cs-ink)]">
-                Source-level clarity before every test run.
-              </h2>
-              <p className="mt-4 text-[16px] leading-[1.6] text-[var(--cs-ink-muted)]">
+              <p className="max-w-md text-[14.5px] leading-[1.58] text-[var(--cs-ink-muted)]">
                 CodeSentra maps what changed, what depends on it, and which regression tests matter most.
               </p>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {CAPABILITIES.map(({ id, icon: Icon, title, body, sample }) => (
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {CAPABILITIES.map(({ id, icon: Icon, title, body, sample }, idx) => (
                 <div
                   key={id}
-                  className="cs-hover-card rounded-[8px] bg-[var(--cs-surface)] p-6 border border-[var(--cs-border)] flex flex-col justify-between gap-6"
+                  style={{ animationDelay: `${idx * 45}ms` }}
+                  className="cs-fade-up cs-cap-card rounded-[10px] bg-white p-6 border border-[var(--cs-border)] flex flex-col justify-between gap-6 shadow-[var(--cs-shadow-sm)]"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-[7px] bg-[var(--cs-active)] border border-[var(--cs-accent-border)]/40 text-[var(--cs-accent-deep)]">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--cs-active)] border border-[var(--cs-accent-border)]/45 text-[var(--cs-accent-deep)]">
                         <Icon className="h-5 w-5" strokeWidth={1.75} />
                       </span>
                       <span className="font-mono text-[11px] text-[var(--cs-ink-muted)] tabular-nums">{id}</span>
                     </div>
-                    <h3 className="mt-5 text-[17px] font-semibold text-[var(--cs-ink)] leading-[1.35]">
+                    <h3 className="mt-5 text-[16px] font-semibold text-[var(--cs-ink)] leading-[1.35]">
                       {title}
                     </h3>
-                    <p className="mt-2 text-[14px] leading-[1.6] text-[var(--cs-ink-muted)]">
+                    <p className="mt-2 text-[14px] leading-[1.58] text-[var(--cs-ink-muted)]">
                       {body}
                     </p>
                   </div>
-                  <code className="block border-t border-[var(--cs-border-subtle)] pt-3.5 font-mono text-[12px] text-[var(--cs-accent-deep)]">
-                    {sample}
-                  </code>
+                  <div className="border-t border-[var(--cs-border-subtle)] pt-3.5">
+                    <code className="inline-flex items-center rounded-[5px] bg-[var(--cs-canvas)] border border-[var(--cs-border-subtle)] px-2.5 py-1 font-mono text-[12px] text-[var(--cs-accent-deep)]">
+                      {sample}
+                    </code>
+                  </div>
                 </div>
               ))}
             </div>
 
             {/* Structured Comparison Table */}
-            <div className="mt-14">
-              <div className="mb-4 text-[13px] font-semibold text-[var(--cs-ink)]">
-                Review workflow comparison
+            <div className="mt-16">
+              <div className="mb-4 flex items-center justify-between">
+                <div className="text-[14px] font-semibold text-[var(--cs-ink)]">
+                  Review workflow comparison
+                </div>
+                <span className="text-[12px] text-[var(--cs-ink-muted)]">
+                  Traditional CI vs CodeSentra AI
+                </span>
               </div>
-              <div className="cs-table-wrap">
+              <div className="cs-table-wrap rounded-[10px]">
                 <table className="cs-table">
                   <thead>
                     <tr>
-                      <th>Stage</th>
-                      <th>Manual Full-Suite CI</th>
-                      <th>CodeSentra AI</th>
+                      <th className="w-[22%]">Stage</th>
+                      <th className="w-[36%]">Manual full-suite CI</th>
+                      <th className="w-[42%] text-[var(--cs-accent-deep)]">CodeSentra AI</th>
                     </tr>
                   </thead>
                   <tbody>
                     {[
-                      ['Diff inspection', 'Raw commit log across unrelated files', 'Unified / split inline diff with syntax highlights'],
-                      ['Blast radius', 'Guess affected modules manually', '0-hop / 1-hop dependency graph & caller trace'],
+                      ['Diff inspection', 'Raw commit log across unrelated files', 'Unified and split inline diff with syntax highlights'],
+                      ['Blast radius', 'Guess affected modules manually', '0-hop / 1-hop dependency graph and caller trace'],
                       ['Test selection', 'Run entire regression suite on every push', 'ML-ranked candidate tests with score cutoff'],
-                      ['Error fixing', 'Copy logs locally, edit, commit manually', 'Built-in diagnostics, Gemini patch review, push & re-run'],
+                      ['Error fixing', 'Copy logs locally, edit, commit manually', 'Built-in diagnostics, Gemini patch review, push and re-run'],
                     ].map(([stage, manual, cs]) => (
                       <tr key={stage}>
                         <td className="font-medium text-[var(--cs-ink)]">{stage}</td>
-                        <td className="text-[var(--cs-ink-muted)]">{manual}</td>
-                        <td className="text-[var(--cs-accent-deep)] font-medium">{cs}</td>
+                        <td className="text-[var(--cs-ink-muted)]">
+                          <span className="inline-flex items-start gap-2">
+                            <Minus className="h-4 w-4 shrink-0 mt-0.5 text-[var(--cs-border-strong)]" />
+                            <span>{manual}</span>
+                          </span>
+                        </td>
+                        <td className="text-[var(--cs-ink)] bg-[rgba(224,236,255,0.28)]">
+                          <span className="inline-flex items-start gap-2 font-medium text-[var(--cs-accent-deep)]">
+                            <Check className="h-4 w-4 shrink-0 mt-0.5 text-[var(--cs-accent)]" strokeWidth={2.25} />
+                            <span>{cs}</span>
+                          </span>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -368,98 +404,125 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
           </div>
         </section>
 
-        {/* SECTION 3: Workflow — warm off-white alternating band, 4-col hairline strip */}
-        <section id="workflow" className="w-full bg-[var(--cs-canvas)] border-b border-[var(--cs-border-subtle)]">
-          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+        {/* SECTION 3: Workflow — connected 4-step timeline */}
+        <section id="workflow" className="w-full bg-[var(--cs-canvas)] border-b border-[var(--cs-border)]">
+          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
             <div className="max-w-2xl">
-              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
+              <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--cs-accent-deep)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-accent)]" />
                 Workflow
               </div>
-              <h2 className="mt-3 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--cs-ink)]">
+              <h2 className="mt-2.5 text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] leading-[1.18] text-[var(--cs-ink)]">
                 Four steps from revision to test plan.
               </h2>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-[var(--cs-border-subtle)]">
-              {WORKFLOW_STEPS.map((st, idx) => (
-                <div
-                  key={st.step}
-                  className={`p-8 bg-[var(--cs-surface)] border-b border-r border-[var(--cs-border-subtle)] ${
-                    idx === 0 ? 'border-l' : ''
-                  }`}
-                >
-                  <div className="font-mono text-[12px] text-[var(--cs-ink-muted)] pb-3 border-b-2 border-[var(--cs-accent)] inline-block">
-                    {st.step}
+            <div className="relative mt-12">
+              <div
+                aria-hidden="true"
+                className="hidden lg:block absolute top-5 left-12 right-12 h-[2px] bg-[linear-gradient(90deg,#2563EB,#93C5FD,#2563EB)] opacity-45"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {WORKFLOW_STEPS.map((st, idx) => (
+                  <div
+                    key={st.step}
+                    style={{ animationDelay: `${idx * 60}ms` }}
+                    className="cs-fade-up cs-hover-card relative rounded-[10px] bg-white p-6 border border-[var(--cs-border)] shadow-[var(--cs-shadow-sm)]"
+                  >
+                    <div className="relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#2563EB,#1D4ED8)] font-mono text-[12px] font-medium text-white shadow-[0_6px_16px_-4px_rgba(37,99,235,0.45)] tabular-nums">
+                      {st.step}
+                    </div>
+                    <h3 className="mt-5 text-[16px] font-semibold text-[var(--cs-ink)]">{st.title}</h3>
+                    <p className="mt-2 text-[14px] leading-[1.58] text-[var(--cs-ink-muted)]">
+                      {st.body}
+                    </p>
                   </div>
-                  <h3 className="mt-5 text-[18px] font-medium text-[var(--cs-ink)]">{st.title}</h3>
-                  <p className="mt-2.5 text-[14px] leading-[1.6] text-[var(--cs-ink-muted)]">
-                    {st.body}
-                  </p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 5: Integrations — warm off-white alternating band */}
-        <section id="import" className="w-full bg-[var(--cs-canvas)] border-b border-[var(--cs-border-subtle)]">
-          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-            <div className="max-w-2xl">
-              <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
-                Integration
+        {/* SECTION 4: Integrations — alternating light surface */}
+        <section id="import" className="w-full bg-[var(--cs-surface)] border-b border-[var(--cs-border)]">
+          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--cs-accent-deep)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--cs-accent)]" />
+                  Integration
+                </div>
+                <h2 className="mt-2.5 text-[28px] sm:text-[34px] font-semibold tracking-[-0.02em] leading-[1.18] text-[var(--cs-ink)]">
+                  Start with your code.
+                </h2>
               </div>
-              <h2 className="mt-3 text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--cs-ink)]">
-                Start with your code.
-              </h2>
+              <p className="max-w-md text-[14.5px] leading-[1.58] text-[var(--cs-ink-muted)]">
+                Bring in repositories via OAuth, public HTTPS links, or offline project archives.
+              </p>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 md:grid-cols-3 border-t border-l border-[var(--cs-border-subtle)]">
-              {INTEGRATIONS.map(({ icon: Icon, title, body, cta }) => (
+            <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5">
+              {INTEGRATIONS.map(({ kind, title, body, cta, hint }) => (
                 <div
                   key={title}
-                  className="bg-[var(--cs-surface)] p-8 border-r border-b border-[var(--cs-border-subtle)] flex flex-col justify-between gap-8"
+                  className="cs-cap-card rounded-[10px] bg-white p-7 border border-[var(--cs-border)] flex flex-col justify-between gap-7 shadow-[var(--cs-shadow-sm)]"
                 >
                   <div>
-                    <Icon className="h-6 w-6 text-[var(--cs-ink)]" strokeWidth={1.6} />
-                    <h3 className="mt-6 text-[18px] font-medium text-[var(--cs-ink)]">{title}</h3>
-                    <p className="mt-2.5 text-[14px] leading-[1.6] text-[var(--cs-ink-muted)]">
+                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-[9px] bg-[var(--cs-canvas)] border border-[var(--cs-border)]">
+                      {kind === 'github' ? (
+                        <GitHubLogo size={22} variant="dark" />
+                      ) : kind === 'url' ? (
+                        <LinkIcon className="h-5 w-5 text-[var(--cs-accent-deep)]" strokeWidth={1.8} />
+                      ) : (
+                        <HardDriveUpload className="h-5 w-5 text-[var(--cs-accent-deep)]" strokeWidth={1.8} />
+                      )}
+                    </div>
+                    <h3 className="mt-5 text-[17px] font-semibold text-[var(--cs-ink)]">{title}</h3>
+                    <p className="mt-2 text-[14px] leading-[1.6] text-[var(--cs-ink-muted)]">
                       {body}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onAuth('sign-in')}
-                    className="self-start inline-flex h-[34px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-3.5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
-                  >
-                    {cta}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="pt-4 border-t border-[var(--cs-border-subtle)] flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onAuth('sign-in')}
+                      className="inline-flex h-[36px] items-center gap-2 rounded-[7px] border border-[var(--cs-border-strong)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-4 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                    >
+                      {cta}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="text-[11px] text-[var(--cs-ink-muted)] text-right">{hint}</span>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* SECTION 6: Final CTA — pure surface band */}
-        <section className="w-full bg-[var(--cs-surface)] border-b border-[var(--cs-border-subtle)]">
-          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        {/* SECTION 5: High-Impact Deep Royal-Blue Closing CTA */}
+        <section className="cs-cta-band w-full overflow-hidden">
+          <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24 flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--cs-ink)]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/35 bg-blue-500/15 px-3 py-1 text-[12px] font-medium text-blue-200 mb-4">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-300" />
+                Ready for your next revision
+              </div>
+              <h2 className="text-[28px] sm:text-[36px] font-semibold tracking-[-0.02em] leading-[1.15] text-white">
                 Make every code change easier to review.
               </h2>
-              <p className="mt-3 text-[15px] text-[var(--cs-ink-muted)]">
+              <p className="mt-3 text-[15px] leading-[1.6] text-slate-300">
                 Revision diffing, impact tracing, and regression test selection in one workspace.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <ShinyButton onClick={() => onAuth('sign-in')}>
+              <ShinyButton size="lg" onClick={() => onAuth('sign-in')}>
                 Open CodeSentra AI
                 <ArrowRight className="h-4 w-4" />
               </ShinyButton>
               <button
                 type="button"
                 onClick={() => onAuth('sign-up')}
-                className="inline-flex h-[38px] items-center gap-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] hover:bg-[var(--cs-hover)] px-5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                className="inline-flex h-[46px] items-center gap-2 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 px-6 text-[14px] font-medium text-white backdrop-blur-sm transition-colors cursor-pointer"
               >
                 Create account
               </button>
@@ -468,9 +531,9 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
         </section>
       </main>
 
-      {/* Footer with clickable CodeSentra AI & real stack logos */}
-      <footer className="w-full bg-[var(--cs-surface-subtle)] border-t border-[var(--cs-border)] py-10">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between text-[13px] text-[var(--cs-ink-muted)]">
+      {/* Dark Grounded Footer with clickable CodeSentra AI & real stack logos */}
+      <footer className="cs-footer-dark w-full py-10">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 flex flex-col gap-6 md:flex-row md:items-center md:justify-between text-[13px] text-slate-400">
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="#overview"
@@ -479,11 +542,11 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                 scrollToSection('overview')
               }}
               aria-label="Back to top — CodeSentra AI"
-              className="inline-flex items-center rounded-[6px] px-1 py-0.5 hover:bg-[var(--cs-hover)] transition-colors"
+              className="inline-flex items-center rounded-[6px] px-1 py-0.5 hover:bg-white/10 transition-colors"
             >
-              <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="cs-logo-img h-auto w-36" />
+              <img src="/wordmark.svg" alt="CodeSentra AI" width="406" height="58" className="h-auto w-36" />
             </a>
-            <span className="hidden sm:inline">Code change impact &amp; regression test selection</span>
+            <span className="hidden sm:inline text-slate-400">Code change impact and regression test selection</span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             {STACK_LOGOS.map((item) => (
@@ -494,7 +557,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                 rel="noopener noreferrer"
                 title={`Open ${item.name}`}
                 aria-label={`Open ${item.name}`}
-                className="inline-flex h-9 items-center gap-2 rounded-[7px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3 text-[12px] font-medium text-[var(--cs-ink-secondary)] hover:border-[var(--cs-accent-border)] hover:bg-[var(--cs-active)] hover:text-[var(--cs-accent-deep)] transition-colors"
+                className="inline-flex h-9 items-center gap-2 rounded-[7px] border border-white/12 bg-white/95 px-3 text-[12px] font-medium text-[#0F172A] hover:bg-white hover:border-blue-400 transition-colors"
               >
                 <img
                   src={item.src}
@@ -506,8 +569,8 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                 <span>{item.name}</span>
               </a>
             ))}
-            <span className="ml-1 inline-flex items-center gap-2 font-mono text-[12px] text-[var(--cs-ok)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--cs-ok-dot)]" />
+            <span className="ml-1 inline-flex items-center gap-2 font-mono text-[12px] text-emerald-400">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
               Ready
             </span>
           </div>
