@@ -55,16 +55,33 @@ function GithubIcon({ className = 'w-4 h-4' }: { className?: string }) {
 
 interface ImportProjectPageProps {
   user: UserSession
+  initialTab?: ImportTab
   onNavigate: (page: PageId) => void
   onProjectImported: (project: ProjectRecord) => void
+  onGitHubStatusChange?: () => void
 }
 
 type ImportTab = 'github_connect' | 'github_url' | 'local_upload' | 'local_git'
+type VisibilityFilter = 'all' | 'public' | 'private'
+const IMPORT_STAGES = [
+  { id: 'connecting', label: 'Connecting' },
+  { id: 'fetching', label: 'Fetching repository' },
+  { id: 'indexing', label: 'Indexing code' },
+  { id: 'dependencies', label: 'Discovering dependencies' },
+  { id: 'preparing', label: 'Preparing analysis' },
+] as const
 
-export function ImportProjectPage({ user, onNavigate, onProjectImported }: ImportProjectPageProps) {
-  const [activeTab, setActiveTab] = useState<ImportTab>('github_url')
+export function ImportProjectPage({
+  user,
+  initialTab = 'github_connect',
+  onNavigate,
+  onProjectImported,
+  onGitHubStatusChange,
+}: ImportProjectPageProps) {
+  const [activeTab, setActiveTab] = useState<ImportTab>(initialTab)
   const [successProject, setSuccessProject] = useState<ProjectRecord | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [importStageIdx, setImportStageIdx] = useState<number | null>(null)
   const [generalError, setGeneralError] = useState<string | null>(null)
 
   // --------------------------------------------------------------------------
@@ -73,9 +90,12 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
   useEffect(() => { localStorage.removeItem('s7.github_token') }, [])
   const [oauthLogin, setOauthLogin] = useState<string | null>(null)
   const [isConnected, setIsConnected] = useState(false)
+  const [reconnectRequired, setReconnectRequired] = useState(false)
   const [authorizationAvailable, setAuthorizationAvailable] = useState<boolean | null>(null)
   const [userRepos, setUserRepos] = useState<GitHubRepository[]>([])
   const [repoSearchQuery, setRepoSearchQuery] = useState('')
+  const [visibilityFilter, setVisibilityFilter] = useState<VisibilityFilter>('all')
+  const [visibleRepoCount, setVisibleRepoCount] = useState(15)
   const [isLoadingRepos, setIsLoadingRepos] = useState(false)
   const [selectedRepo, setSelectedRepo] = useState<GitHubRepository | null>(null)
   const [connectBranches, setConnectBranches] = useState<GitHubBranch[]>([])
@@ -122,8 +142,9 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
         const status = await getGitHubOAuthStatus()
         if (!active) return
         setAuthorizationAvailable(status.authorizationAvailable)
-        if (status.connected) {
-          setActiveTab('github_connect')
+        setReconnectRequired(Boolean(status.reconnectRequired))
+        if (status.connected && !status.reconnectRequired) {
+          setActiveTab(initialTab === 'github_url' ? 'github_url' : 'github_connect')
           setOauthLogin(status.login || 'GitHub User')
           setIsConnected(true)
           setIsLoadingRepos(true)
@@ -135,6 +156,9 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
           } finally {
             if (active) setIsLoadingRepos(false)
           }
+        } else {
+          setOauthLogin(status.login || null)
+          setIsConnected(false)
         }
       } catch (err: any) {
         if (active) setConnectError(err?.message || 'Could not check GitHub connection. Refresh to retry.')
@@ -182,10 +206,12 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
       await disconnectGitHubOAuth()
       setOauthLogin(null)
       setIsConnected(false)
+      setReconnectRequired(false)
       setUserRepos([])
       setSelectedRepo(null)
       setConnectBranches([])
       setConnectError(null)
+      onGitHubStatusChange?.()
     } catch (err: any) {
       setConnectError(err?.message || 'Could not disconnect GitHub. Retry.')
     }
@@ -249,23 +275,30 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
   const handleSubmitConnectImport = async () => {
     if (!selectedRepo) return
     setIsSubmitting(true)
+    setImportStageIdx(0)
     setGeneralError(null)
 
     const targetBranch = connectTargetBranch || selectedRepo.defaultBranch
     let analysis: any = undefined
     try {
-      analysis = await analyzeGitHubRepository(
+      setImportStageIdx(1)
+      const analyzePromise = analyzeGitHubRepository(
         selectedRepo.owner.login,
         selectedRepo.name,
         connectBaseBranch,
         targetBranch
       )
+      setImportStageIdx(2)
+      analysis = await analyzePromise
+      setImportStageIdx(3)
     } catch (err: any) {
       setIsSubmitting(false)
+      setImportStageIdx(null)
       setGeneralError(err?.message || 'Failed to analyze GitHub repository.')
       return
     }
 
+    setImportStageIdx(4)
     const result = await saveProjectRecord({
       userId: user.email || 'guest',
       name: selectedRepo.name,
@@ -289,9 +322,11 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
 
     setIsSubmitting(false)
     if (result.success && result.data) {
+      setImportStageIdx(IMPORT_STAGES.length)
       setSuccessProject(result.data)
       onProjectImported(result.data)
     } else {
+      setImportStageIdx(null)
       setGeneralError(result.error || 'Failed to save project record.')
     }
   }
@@ -511,11 +546,19 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
     }
   }
 
-  // Filter accessible repos in Tab 1
-  const filteredUserRepos = userRepos.filter((r) =>
-    r.fullName.toLowerCase().includes(repoSearchQuery.toLowerCase()) ||
-    (r.language && r.language.toLowerCase().includes(repoSearchQuery.toLowerCase()))
-  )
+  // Filter accessible repos in Tab 1 (search + visibility filter + pagination)
+  const filteredUserRepos = userRepos.filter((r) => {
+    if (visibilityFilter === 'public' && r.private) return false
+    if (visibilityFilter === 'private' && !r.private) return false
+    const q = repoSearchQuery.trim().toLowerCase()
+    if (!q) return true
+    return (
+      r.fullName.toLowerCase().includes(q) ||
+      r.owner.login.toLowerCase().includes(q) ||
+      (r.language && r.language.toLowerCase().includes(q))
+    )
+  })
+  const visibleUserRepos = filteredUserRepos.slice(0, visibleRepoCount)
 
   return (
     <div className="space-y-8">
@@ -946,10 +989,14 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                       <SecondaryButton size="md" onClick={() => setActiveTab('github_url')}>Import public repository</SecondaryButton>
                     </div>
                   ) : (
-                    <PrimaryButton size="md" onClick={handleStartOAuth} disabled={authorizationAvailable !== true}>
-                      <GithubIcon className="h-4 w-4" />
-                      {authorizationAvailable === null ? 'Checking GitHub availability…' : 'Connect with GitHub OAuth'}
-                    </PrimaryButton>
+                      <PrimaryButton size="md" onClick={handleStartOAuth} disabled={authorizationAvailable !== true}>
+                        <GithubIcon className="h-4 w-4" />
+                        {authorizationAvailable === null
+                          ? 'Checking GitHub availability…'
+                          : reconnectRequired
+                            ? 'Reconnect GitHub'
+                            : 'Connect GitHub'}
+                      </PrimaryButton>
                   )}
                 </div>
               ) : (
@@ -981,20 +1028,44 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                     </div>
                   </div>
 
-                  {/* Repository Search Filter */}
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
-                    <input
-                      type="text"
-                      value={repoSearchQuery}
-                      onChange={(e) => setRepoSearchQuery(e.target.value)}
-                      placeholder="Search accessible repositories by name or language..."
-                      className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 pl-9 pr-3 text-[13px] text-[var(--cs-ink)] placeholder-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none"
-                    />
+                  {/* Repository Search & Visibility Filters */}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="relative flex-1 min-w-[220px]">
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--cs-ink-muted)]" />
+                      <input
+                        type="text"
+                        value={repoSearchQuery}
+                        onChange={(e) => {
+                          setRepoSearchQuery(e.target.value)
+                          setVisibleRepoCount(15)
+                        }}
+                        placeholder="Search by repository, owner, or language..."
+                        className="w-full rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] py-2 pl-9 pr-3 text-[13px] text-[var(--cs-ink)] placeholder-[var(--cs-ink-muted)] focus:border-[var(--cs-accent-border)] focus:outline-none"
+                      />
+                    </div>
+                    <div role="group" aria-label="Filter by repository visibility" className="inline-flex rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] p-0.5 text-[12px]">
+                      {(['all', 'public', 'private'] as const).map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          onClick={() => {
+                            setVisibilityFilter(v)
+                            setVisibleRepoCount(15)
+                          }}
+                          className={`rounded-[4px] px-2.5 py-1 capitalize font-medium cursor-pointer ${
+                            visibilityFilter === v
+                              ? 'bg-[var(--cs-active)] text-[var(--cs-accent)]'
+                              : 'text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)]'
+                          }`}
+                        >
+                          {v}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Repository List */}
-                  <div className="max-h-[340px] overflow-y-auto space-y-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-2">
+                  <div className="max-h-[360px] overflow-y-auto space-y-2 rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-canvas)] p-2">
                     {isLoadingRepos ? (
                       <div className="py-12 text-center text-[var(--cs-ink-muted)] text-[13px] flex items-center justify-center gap-2">
                         <Loader2 className="h-4 w-4 animate-spin text-[var(--cs-ink)]" />
@@ -1002,15 +1073,24 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                       </div>
                     ) : filteredUserRepos.length === 0 ? (
                       <div className="py-10 text-center text-[var(--cs-ink-muted)] text-[13px]">
-                        No repositories found matching "{repoSearchQuery}".
+                        No repositories found matching your filter.
                       </div>
                     ) : (
-                      filteredUserRepos.map((repo) => {
+                      <>
+                      {visibleUserRepos.map((repo) => {
                         const isSelected = selectedRepo?.id === repo.id
                         return (
                           <div
                             key={repo.id}
+                            role="button"
+                            tabIndex={0}
                             onClick={() => handleSelectConnectRepo(repo)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                void handleSelectConnectRepo(repo)
+                              }
+                            }}
                             className={`flex items-center justify-between p-3 rounded-[6px] border transition-all cursor-pointer ${
                               isSelected
                                 ? 'border-[var(--cs-accent-border)] bg-[var(--cs-active)]'
@@ -1032,9 +1112,13 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                                   </span>
                                 )}
                               </div>
-                              <p className="text-[12px] text-[var(--cs-ink-muted)] truncate mt-0.5">
-                                {repo.description || 'No description.'}
-                              </p>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-[var(--cs-ink-muted)] mt-0.5">
+                                <span className="truncate">{repo.description || `Owner: ${repo.owner.login}`}</span>
+                                <span className="font-mono text-[10.5px]">branch: {repo.defaultBranch}</span>
+                                {repo.updatedAt && (
+                                  <span className="tabular-nums">Updated {new Date(repo.updatedAt).toLocaleDateString()}</span>
+                                )}
+                              </div>
                             </div>
 
                             <div className="flex items-center gap-3 shrink-0 font-mono text-[11px] text-[var(--cs-ink-muted)]">
@@ -1054,7 +1138,19 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                             </div>
                           </div>
                         )
-                      })
+                      })}
+                      {visibleUserRepos.length < filteredUserRepos.length && (
+                        <div className="pt-2 pb-1 text-center">
+                          <button
+                            type="button"
+                            onClick={() => setVisibleRepoCount((c) => c + 20)}
+                            className="rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface)] px-3.5 py-1.5 text-[12px] font-medium text-[var(--cs-ink-secondary)] hover:border-[var(--cs-border-strong)] hover:text-[var(--cs-ink)] cursor-pointer"
+                          >
+                            Show more ({filteredUserRepos.length - visibleUserRepos.length} remaining)
+                          </button>
+                        </div>
+                      )}
+                      </>
                     )}
                   </div>
 
@@ -1108,6 +1204,39 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                         </div>
                       </div>
 
+                      {importStageIdx !== null && isSubmitting && (
+                        <div role="status" className="rounded-[6px] border border-[var(--cs-border)] bg-[var(--cs-surface-subtle)] p-3.5 space-y-2">
+                          <div className="text-[12px] font-medium text-[var(--cs-ink)]">Importing {selectedRepo.fullName}</div>
+                          <ol className="grid grid-cols-1 sm:grid-cols-5 gap-2 text-[11.5px]">
+                            {IMPORT_STAGES.map((st, idx) => {
+                              const done = idx < importStageIdx
+                              const current = idx === importStageIdx
+                              return (
+                                <li
+                                  key={st.id}
+                                  className={`flex items-center gap-1.5 ${
+                                    done
+                                      ? 'text-[var(--cs-ok)]'
+                                      : current
+                                        ? 'text-[var(--cs-accent)] font-medium'
+                                        : 'text-[var(--cs-ink-muted)]'
+                                  }`}
+                                >
+                                  {done ? (
+                                    <CheckCircle2 size={13} className="shrink-0" />
+                                  ) : current ? (
+                                    <Loader2 size={13} className="shrink-0 animate-spin" />
+                                  ) : (
+                                    <span className="h-2 w-2 rounded-full border border-current shrink-0" />
+                                  )}
+                                  <span>{st.label}</span>
+                                </li>
+                              )
+                            })}
+                          </ol>
+                        </div>
+                      )}
+
                       <div className="flex justify-end pt-2">
                         <PrimaryButton
                           size="md"
@@ -1117,11 +1246,11 @@ export function ImportProjectPage({ user, onNavigate, onProjectImported }: Impor
                           {isSubmitting ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
-                              Saving Project...
+                              Importing…
                             </>
                           ) : (
                             <>
-                              Import Authorized Project
+                              Import Repository
                               <ArrowRight className="h-4 w-4" />
                             </>
                           )}

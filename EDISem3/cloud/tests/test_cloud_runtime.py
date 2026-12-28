@@ -89,8 +89,9 @@ def test_device_flow_token_available_without_client_secret(monkeypatch):
         token = r.json()["accessToken"]
         me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).json()
         monkeypatch.setattr(settings, "github_client_secret", "")
+        unique_gh_id = int(secrets.token_hex(4), 16) % 900_000_000 + 100_000
         monkeypatch.setattr(github_oauth, "_http_json", lambda url, **kw: {
-            "id": 999999, "login": "gh-device-user", "avatar_url": "", "name": "GH User"
+            "id": unique_gh_id, "login": "gh-device-user", "avatar_url": "", "name": "GH User"
         })
         _, redirect = github_oauth.finish_authorization("connect:" + me["id"], {"access_token": "gho_test123", "scope": "read:user user:email repo"})
         assert "github_connected=1" in redirect
@@ -149,3 +150,37 @@ def test_device_flow_poll_decrypts_v2_and_legacy_v1_ticket(monkeypatch):
         )
         assert legacy_poll.status_code == 200, legacy_poll.text
         assert legacy_poll.json()["pending"] is True
+
+
+def test_cloud_github_link_rejects_cross_account_takeover(monkeypatch):
+    import secrets
+    from fastapi import HTTPException
+    from app.services import github_oauth
+
+    with TestClient(app) as client:
+        def signup():
+            r = client.post("/api/auth/signup", json={
+                "name": "User",
+                "email": secrets.token_hex(8) + "@example.org",
+                "password": secrets.token_hex(14) + "Aa1!",
+            })
+            assert r.status_code == 201
+            tok = r.json()["accessToken"]
+            me = client.get("/api/auth/me", headers={"Authorization": f"Bearer {tok}"}).json()
+            return me["id"], tok
+
+        user_a, tok_a = signup()
+        user_b, _ = signup()
+        unique_gh_id = int(secrets.token_hex(4), 16) % 900_000_000 + 100_000
+        monkeypatch.setattr(github_oauth, "_http_json", lambda url, **kw: {
+            "id": unique_gh_id, "login": "exclusive-gh", "avatar_url": "", "name": "Exclusive"
+        })
+
+        github_oauth.finish_authorization(f"connect:{user_a}", {"access_token": "gho_a", "scope": "repo"})
+        assert client.get("/api/github/status", headers={"Authorization": f"Bearer {tok_a}"}).json()["connected"] is True
+
+        with pytest.raises(HTTPException) as exc:
+            github_oauth.finish_authorization(f"connect:{user_b}", {"access_token": "gho_b", "scope": "repo"})
+        assert exc.value.status_code == 409
+        # User A's connection must remain intact
+        assert github_oauth._get_user_token(user_a) == "gho_a"

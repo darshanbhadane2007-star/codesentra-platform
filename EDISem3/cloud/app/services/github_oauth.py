@@ -435,19 +435,14 @@ def finish_authorization(subject, token_resp):
             user_id = subject.split(":", 1)[1]
             if not connection.execute("SELECT 1 FROM users WHERE id=?", (user_id,)).fetchone():
                 raise HTTPException(403, "Sign in to CodeSentra again before connecting GitHub.")
-            # If the user just proved live GitHub ownership via OAuth/Device Flow,
-            # transfer the repository binding instead of permanently locking them out.
+            # Strict multi-user isolation: never transfer or delete another user's GitHub binding.
             if existing and str(existing["user_id"]) != user_id:
-                old_user_id = str(existing["user_id"])
-                connection.execute("DELETE FROM github_tokens WHERE user_id=?", (old_user_id,))
-                connection.execute("DELETE FROM github_accounts WHERE github_id=?", (github_id,))
+                raise HTTPException(409, "This GitHub account is linked to another CodeSentra account.")
             previous = connection.execute("SELECT github_id FROM github_accounts WHERE user_id=?", (user_id,)).fetchone()
             if previous and str(previous["github_id"]) != github_id:
-                connection.execute("DELETE FROM github_accounts WHERE user_id=?", (user_id,))
-            connection.execute(
-                "INSERT INTO github_accounts (github_id,user_id) VALUES (?,?) ON CONFLICT(github_id) DO UPDATE SET user_id=excluded.user_id",
-                (github_id, user_id),
-            )
+                raise HTTPException(409, "This CodeSentra account is linked to another GitHub account.")
+            if not existing:
+                connection.execute("INSERT INTO github_accounts (github_id,user_id) VALUES (?,?)", (github_id, user_id))
 
         _save_token_row(connection, user_id, login, avatar_url, token_resp, scope)
 

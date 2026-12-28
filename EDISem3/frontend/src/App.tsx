@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthPage } from './components/auth/AuthPage'
 import { LandingPage } from './components/landing/LandingPage'
 import { AppShell } from './components/layout/AppShell'
+import { OnboardingPage } from './components/onboarding/OnboardingPage'
 import { ErrorBoundary } from './components/ui/ErrorBoundary'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
 import { ApiError, apiRequest } from './services/backend'
 import { listProjectRecords } from './services/backendStore'
+import { getGitHubOAuthStatus, type GitHubOAuthStatus } from './services/githubService'
 import {
   applyThemeMode,
   fetchUserSettings,
@@ -52,6 +54,37 @@ function readStoredSession(): UserSession | null {
   }
 }
 
+function makeEmptyChangesetBase(overrides: Partial<ChangesetAnalysis>): ChangesetAnalysis {
+  return {
+    id: 'empty-workspace',
+    prNumber: 'No project',
+    title: 'No repository imported yet',
+    branch: 'main',
+    baseBranch: 'main',
+    commitSha: '—',
+    author: 'Developer',
+    authorRole: 'Workspace',
+    timestamp: '',
+    repo: 'No repository selected',
+    aiSummary: 'Import a repository to begin code change impact analysis.',
+    overallRiskScore: 0,
+    overallRiskLevel: 'low',
+    totalRepoTests: 0,
+    fullSuiteMinutes: 0,
+    recommendedThreshold: 0.25,
+    predictedDefectCapturePct: 0,
+    diffFiles: [],
+    impactedEntities: [],
+    graphNodes: [],
+    graphEdges: [],
+    riskFactors: [],
+    riskHistory: [],
+    mitigations: [],
+    tests: [],
+    ...overrides,
+  }
+}
+
 function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
   const analysis = project.metadata?.analysis
   if (analysis) {
@@ -89,13 +122,12 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
     const riskScore = Math.round((analysis.defectRisk?.riskScore ?? 0.45) * 100)
     const riskLevel = analysis.defectRisk?.riskLevel ?? (riskScore >= 65 ? 'high' : riskScore >= 40 ? 'medium' : 'low')
 
-    return {
-      ...CHANGESETS[0], impactedEntities: [], graphNodes: [], graphEdges: [], mitigations: [], riskFactors: [], riskHistory: [],
+    return makeEmptyChangesetBase({
       analysis,
       id: project.id,
       repositoryUrl: ['github_oauth','github_url'].includes(project.sourceType) ? project.repoUrl : undefined,
       prNumber: project.metadata?.prNumber ? `PR #${project.metadata.prNumber}` : `${project.baseRef}..${project.targetRef}`,
-      title: `ML Impact Analysis: ${project.name}`,
+      title: `Impact analysis: ${project.name}`,
       branch: project.targetRef || 'HEAD',
       baseBranch: project.baseRef || 'main',
       commitSha: analysis.resolvedTarget?.slice(0, 7) || project.metadata?.commitSha || 'HEAD',
@@ -103,33 +135,29 @@ function projectToChangeset(project: ProjectRecord): ChangesetAnalysis {
       authorRole: 'GitHub Repository',
       timestamp: new Date(project.createdAt).toLocaleDateString(),
       repo: analysis.repository || project.name,
-      aiSummary: `Analyzed ${analysis.changedFilesCount} changed file(s) (+${analysis.linesAdded}/-${analysis.linesDeleted}) across ${analysis.totalTestsDiscovered} discovered tests. JIT Defect Risk: ${riskScore}% (${riskLevel}) via ${analysis.defectRisk?.modelUsed || 'RF'}. Test Selector: ${analysis.mlSummary?.model_used || 'RF'}.`,
+      aiSummary: `Analyzed ${analysis.changedFilesCount} changed file(s) (+${analysis.linesAdded}/-${analysis.linesDeleted}) across ${analysis.totalTestsDiscovered} discovered tests. Defect risk: ${riskScore}% (${riskLevel}).`,
       overallRiskScore: riskScore,
       overallRiskLevel: riskLevel,
       totalRepoTests: analysis.totalTestsDiscovered || tests.length,
       diffFiles,
       tests,
-    }
+    })
   }
 
-
-  return {
-    ...CHANGESETS[0], impactedEntities: [], graphNodes: [], graphEdges: [], mitigations: [], riskFactors: [], riskHistory: [],
+  return makeEmptyChangesetBase({
     id: project.id,
     repositoryUrl: ['github_oauth','github_url'].includes(project.sourceType) ? project.repoUrl : undefined,
     prNumber: project.metadata?.prNumber ? `PR #${project.metadata.prNumber}` : project.name,
     title: `Diff comparison: ${project.baseRef} ... ${project.targetRef}`,
-    branch: project.targetRef || 'feature/update',
+    branch: project.targetRef || 'main',
     baseBranch: project.baseRef || 'main',
     commitSha: project.metadata?.commitSha || '—',
     author: project.userId.split('@')[0] || 'developer',
-    authorRole: 'Integration Contributor',
+    authorRole: 'Repository',
     timestamp: new Date(project.createdAt).toLocaleDateString(),
     repo: project.repoUrl ? project.repoUrl.replace(/^https?:\/\/github\.com\//, '') : project.name,
-    aiSummary: `Differential analysis for ${project.name} comparing baseline ${project.baseRef} to ${project.targetRef}. No comparison results have been saved.`,
-    tests: [], diffFiles: [], totalRepoTests: 0, overallRiskScore: 0,
-    overallRiskLevel: 'low',
-  }
+    aiSummary: `Differential analysis for ${project.name} comparing ${project.baseRef} to ${project.targetRef}. No comparison results have been saved.`,
+  })
 }
 
 export default function App() {
@@ -176,6 +204,11 @@ export default function App() {
   const [projectRecords, setProjectRecords] = useState<ProjectRecord[]>([])
   const [projectError, setProjectError] = useState('')
   const [attempt, retry] = useState(0)
+  const [githubStatus, setGithubStatus] = useState<GitHubOAuthStatus | null>(null)
+  const [githubStatusAttempt, setGithubStatusAttempt] = useState(0)
+  const [projectsLoaded, setProjectsLoaded] = useState(false)
+  const [githubLoaded, setGithubLoaded] = useState(false)
+  const [importInitialTab, setImportInitialTab] = useState<'github_connect' | 'github_url'>('github_connect')
   const [allChangesets, setAllChangesets] = useState<ChangesetAnalysis[]>([])
   const [selectedChangesetId, setSelectedChangesetId] = useState<string>('')
   const [threshold, setThreshold] = useState<number>(() => {
@@ -363,35 +396,87 @@ export default function App() {
     return () => window.removeEventListener('storage', sync)
   }, [authView, session])
 
+  // Load real GitHub connection status per authenticated user (never cached across accounts)
+  const refreshGitHubStatus = async () => {
+    if (!session || session.method === 'passkey' || !session.accessToken) {
+      setGithubStatus(null)
+      setGithubLoaded(true)
+      return
+    }
+    try {
+      const st = await getGitHubOAuthStatus()
+      setGithubStatus(st)
+    } catch {
+      setGithubStatus({ connected: false, authorizationAvailable: true, reconnectRequired: false })
+    } finally {
+      setGithubLoaded(true)
+    }
+  }
+
+  useEffect(() => {
+    if (!session) {
+      setGithubStatus(null)
+      setGithubLoaded(false)
+      return
+    }
+    if (session.method === 'passkey') {
+      setGithubStatus(null)
+      setGithubLoaded(true)
+      return
+    }
+    setGithubLoaded(false)
+    let active = true
+    getGitHubOAuthStatus()
+      .then((st) => { if (active) setGithubStatus(st) })
+      .catch(() => { if (active) setGithubStatus({ connected: false, authorizationAvailable: true, reconnectRequired: false }) })
+      .finally(() => { if (active) setGithubLoaded(true) })
+    return () => { active = false }
+  }, [session?.email, session?.accessToken, githubStatusAttempt])
+
   // Load real saved projects from backend whenever user signs in (no static mock data for real users)
   useEffect(() => {
     setProjectError('')
     if (!session) {
       setAllChangesets([])
+      setProjectRecords([])
       setSelectedChangesetId('')
+      setProjectsLoaded(false)
       return
     }
     if (session.method === 'passkey') {
       // Demo mode only
       setAllChangesets(CHANGESETS)
       setSelectedChangesetId(CHANGESETS[0].id)
+      setProjectsLoaded(true)
       return
     }
+    setProjectsLoaded(false)
     let active = true
+    const lastKey = `codesentra.lastProject.${session.email.toLowerCase()}`
     listProjectRecords(session.email).then((res) => {
       if (!active) return
       if (!res.success) {
         setProjectError(res.error || 'Project list unavailable.')
+        setProjectsLoaded(true)
         return
       }
       const mapped = res.data.map(projectToChangeset)
       setProjectRecords(res.data)
       setAllChangesets(mapped)
       if (mapped.length > 0) {
-        setSelectedChangesetId((prev) => (mapped.some((c) => c.id === prev) ? prev : mapped[0].id))
+        let remembered = ''
+        try { remembered = window.localStorage.getItem(lastKey) || '' } catch {}
+        setSelectedChangesetId((prev) =>
+          mapped.some((c) => c.id === prev)
+            ? prev
+            : mapped.some((c) => c.id === remembered)
+              ? remembered
+              : mapped[0].id
+        )
       } else {
         setSelectedChangesetId('')
       }
+      setProjectsLoaded(true)
     })
     return () => {
       active = false
@@ -399,26 +484,14 @@ export default function App() {
   }, [session?.email, session?.accessToken, attempt])
 
   const emptyChangeset: ChangesetAnalysis = useMemo(
-    () => ({
-      ...CHANGESETS[0], impactedEntities: [], graphNodes: [], graphEdges: [], mitigations: [], riskFactors: [], riskHistory: [],
-      id: 'empty-workspace',
-      prNumber: 'No project',
-      title: 'No repository analyzed yet — Import a GitHub repository to run ML analysis',
-      branch: 'main',
-      baseBranch: 'main',
-      commitSha: '—',
-      author: session?.name || 'Developer',
-      authorRole: 'Workspace',
-      timestamp: 'Now',
-      repo: 'Import a repository to begin',
-      aiSummary:
-        'Connect your GitHub account or paste a GitHub repository URL under Import Project to run real diff inspection, JIT defect risk scoring, and Random Forest test selection.',
-      overallRiskScore: 0,
-      overallRiskLevel: 'low',
-      totalRepoTests: 0,
-      diffFiles: [],
-      tests: [],
-    }),
+    () =>
+      makeEmptyChangesetBase({
+        author: session?.name || 'Developer',
+        title: 'No repository imported yet',
+        repo: 'No repository selected',
+        aiSummary:
+          'Connect your GitHub account and import a repository to run diff inspection, risk scoring, and regression test selection.',
+      }),
     [session?.name]
   )
 
@@ -433,13 +506,20 @@ export default function App() {
     setSelectedChangesetId(id)
     setThreshold(next.recommendedThreshold)
     setManualOverrides({})
+    if (session && session.method !== 'passkey') {
+      try { window.localStorage.setItem(`codesentra.lastProject.${session.email.toLowerCase()}`, id) } catch {}
+    }
   }
 
   const handleProjectImported = (project: ProjectRecord) => {
     const cs = projectToChangeset(project)
+    setProjectRecords((prev) => [project, ...prev.filter((p) => p.id !== project.id)])
     setAllChangesets((prev) => [cs, ...prev.filter((c) => c.id !== cs.id)])
     setManualOverrides({})
     setSelectedChangesetId(cs.id)
+    if (session && session.method !== 'passkey') {
+      try { window.localStorage.setItem(`codesentra.lastProject.${session.email.toLowerCase()}`, cs.id) } catch {}
+    }
     if (project.sourceType !== 'local_git') setActivePage('dashboard')
   }
 
@@ -566,6 +646,49 @@ export default function App() {
     )
   }
 
+  // 3-state SaaS gating for real authenticated accounts:
+  // A: GitHub not connected (or needs reconnect) & no imported projects -> OnboardingPage ("Let's connect your code.")
+  // B: GitHub connected & no imported projects -> OnboardingPage ("Your workspace is ready.")
+  // C: Repositories imported -> Full workspace backed by real user data only
+  const isRealUser = session.method !== 'passkey'
+  const workspaceReady = !isRealUser || (projectsLoaded && githubLoaded)
+
+  if (!workspaceReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#0B1220] text-[#9FB2CC] text-[13px]">
+        Loading your workspace…
+      </div>
+    )
+  }
+
+  const showFirstTimeOnboarding =
+    isRealUser &&
+    !projectError &&
+    allChangesets.length === 0 &&
+    !['import-project', 'settings'].includes(activePage)
+
+  if (showFirstTimeOnboarding) {
+    return (
+      <ErrorBoundary>
+        <OnboardingPage
+          user={session}
+          githubStatus={githubStatus ?? { connected: false, authorizationAvailable: true, reconnectRequired: false }}
+          onRefreshStatus={refreshGitHubStatus}
+          onOpenImport={() => {
+            setImportInitialTab('github_connect')
+            navigatePage('import-project')
+          }}
+          onOpenPublicImport={() => {
+            setImportInitialTab('github_url')
+            navigatePage('import-project')
+          }}
+          onNavigate={navigatePage}
+          onSignOut={() => handleSignOut()}
+        />
+      </ErrorBoundary>
+    )
+  }
+
   if (activePage === 'triage') {
     return (
       <ErrorBoundary>
@@ -608,6 +731,21 @@ export default function App() {
     >
       <ErrorBoundary>
       <React.Suspense fallback={<p role="status" className="p-4 text-muted">Loading workspace…</p>}>
+      {isRealUser && githubStatus?.reconnectRequired && activePage !== 'settings' && (
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--cs-warn-border)] bg-[var(--cs-warn-bg)] px-4 py-2.5 text-[13px] text-[var(--cs-warn)]"
+        >
+          <span>GitHub authorization expired or was revoked. Reconnect GitHub to sync repositories and run analyses.</span>
+          <button
+            type="button"
+            onClick={() => navigatePage('settings', 'integrations')}
+            className="rounded-[5px] border border-[var(--cs-warn-border)] bg-[var(--cs-surface)] px-3 py-1 text-[12px] font-medium text-[var(--cs-ink)] cursor-pointer"
+          >
+            Reconnect GitHub
+          </button>
+        </div>
+      )}
       {projectError && (
         <section role="alert" className="mb-5 border border-line p-4">
           <h2>Could not load your projects</h2>
@@ -636,9 +774,12 @@ export default function App() {
       )}
       {activePage === 'import-project' && (
         <ImportProjectPage
+          key={importInitialTab}
           user={session}
-          onNavigate={setActivePage}
+          initialTab={importInitialTab}
+          onNavigate={navigatePage}
           onProjectImported={handleProjectImported}
+          onGitHubStatusChange={() => setGithubStatusAttempt((n) => n + 1)}
         />
       )}
       {activePage === 'dashboard' && (
@@ -716,8 +857,8 @@ export default function App() {
         <ReportsPage
           changeset={selectedChangeset}
           allChangesets={allChangesets}
-          trendData={REPORT_TREND_DATA}
-          hotspots={MODULE_HOTSPOTS}
+          trendData={session.method === 'passkey' ? REPORT_TREND_DATA : []}
+          hotspots={session.method === 'passkey' ? MODULE_HOTSPOTS : []}
         />
       )}
       {activePage === 'settings' && (

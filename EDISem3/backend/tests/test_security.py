@@ -263,3 +263,57 @@ def test_github_url_and_ref_guards():
 def test_log_sanitization():
     assert "\n" not in sanitize_log_value("ok\nforged=true\r\n")
     assert len(sanitize_log_value("a" * 500, max_len=32)) == 32
+
+
+def test_automation_status_isolated_per_user(client: TestClient, monkeypatch: pytest.MonkeyPatch):
+    from unittest.mock import MagicMock
+
+    alice = _signup(client, "alice-auto@example.org")
+    bob = _signup(client, "bob-auto@example.org")
+    alice_h = {"Authorization": f"Bearer {alice['accessToken']}"}
+    bob_h = {"Authorization": f"Bearer {bob['accessToken']}"}
+
+    # Alice owns commit SHA aaa1111..., Bob owns no projects
+    res = client.post(
+        "/api/projects",
+        headers=alice_h,
+        json={
+            "name": "alice-repo",
+            "sourceType": "github_oauth",
+            "repoUrl": "https://github.com/alice/alice-repo",
+            "baseRef": "main",
+            "targetRef": "main",
+            "metadata": {"analysis": {"resolvedTarget": "a" * 40}},
+        },
+    )
+    assert res.status_code == 201
+
+    monkeypatch.setenv("CODESENTRA_PUBLISHABLE", "pub_key")
+    monkeypatch.setenv("CODESENTRA_SYNC_KEY", "sync_key")
+    monkeypatch.setenv("LOCAL_TEST", "0")
+    mock_resp = MagicMock(status_code=200)
+    mock_resp.raise_for_status = lambda: None
+    mock_resp.json.return_value = {
+        "enabled": True,
+        "counts": {"forwarded": 2},
+        "recentDeliveries": [
+            {"deliveryId": "d1", "state": "forwarded", "targetSha": "a" * 40},
+            {"deliveryId": "d2", "state": "forwarded", "targetSha": "b" * 40},
+        ],
+        "recentCiResults": [
+            {"deliveryId": "d1", "targetSha": "a" * 40, "conclusion": "success"},
+            {"deliveryId": "d2", "targetSha": "b" * 40, "conclusion": "failure"},
+        ],
+    }
+    monkeypatch.setattr("app.api.routes.automation.requests.post", MagicMock(return_value=mock_resp))
+
+    alice_status = client.get("/api/automation/status", headers=alice_h).json()
+    assert alice_status["enabled"] is True
+    assert [d["deliveryId"] for d in alice_status["recentDeliveries"]] == ["d1"]
+    assert [c["deliveryId"] for c in alice_status["recentCiResults"]] == ["d1"]
+
+    bob_status = client.get("/api/automation/status", headers=bob_h).json()
+    assert bob_status["enabled"] is False
+    assert bob_status["recentDeliveries"] == []
+    assert bob_status["recentCiResults"] == []
+    assert bob_status["counts"]["forwarded"] == 0
