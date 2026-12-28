@@ -17,10 +17,10 @@ def test_failure_and_recovery(monkeypatch, capsys):
             raise RuntimeError('sensitive fixture')
         with monkeypatch.context() as m:
             m.setattr(store,'load',fail)
-            failed=client.get('/api/health?private=omitted')
+            failed=client.get('/api/ready?private=omitted')
         assert failed.status_code==503
         assert 'sensitive fixture' not in failed.text
-        ok=client.get('/api/health')
+        ok=client.get('/api/ready')
         assert ok.status_code==200 and ok.headers['server-timing'].startswith('app;dur=')
         assert 'no-store' in failed.headers['cache-control']
         assert ok.headers['x-request-id'] != failed.headers['x-request-id']

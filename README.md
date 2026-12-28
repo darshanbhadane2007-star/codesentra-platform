@@ -6,7 +6,7 @@
 
 CodeSentra compares Git revisions, scores changed commits and candidate tests using trained Random Forest models, visualizes blast radius in an interactive dependency graph, and dispatches real test runs through GitHub Actions or an isolated local Docker runner.
 
-[Live App](https://codesentra-darshan.vercel.app) · [Sign In](https://codesentra-darshan.vercel.app/login) · [Workspace](https://codesentra-darshan.vercel.app/workspace) · [Security Assessment](security/security-checklist.md) · [Audit Report](docs/AUDIT.md) · [Benchmarks](EDISem3/benchmarks/README.md)
+[Live App (Vercel)](https://codesentra-darshan.vercel.app) · [Edge Host (Cloudflare Workers)](https://codesentra-edge.darshanbhadane2007.workers.dev) · [Sign In](https://codesentra-darshan.vercel.app/login) · [Workspace](https://codesentra-darshan.vercel.app/workspace) · [Security](docs/security.md) · [Audit](docs/AUDIT.md) · [Benchmarks](EDISem3/benchmarks/README.md)
 
 ---
 
@@ -22,13 +22,15 @@ Running an entire test suite on every small commit is slow, while manually guess
 
 ## Key Features
 
+- **Landing & Engine Inspector:** Crisp 1080p animated blue-and-orange dependency graph hero video (`EDISem3/scripts/render_hero_video.py`), interactive `EngineInspector` (clickable impact graph, live ML threshold cutoff slider, `git-jit-defects` model summary), asymmetric bento capabilities grid with spotlight cards, comparison table, and official clickable partner logos.
+- **Unified Authentication (`/login`, `/signup`):** Single 21st.dev-styled card over a radial mosaic backdrop with an animated glowing pixel border, wired to real Google Identity Services, GitHub OAuth / Device Flow (supported on both Vercel and Cloudflare Workers origins), email/password auth, and server-side token revocation.
 - **GitHub Repository Workspace (`Code` tab):** Browse files/folders, inspect source code, check live branch merge/conflict status (`ahead`, `behind`, `diverged`), and commit edits directly to GitHub via `PUT /api/github/repos/{owner}/{repo}/file` (with SHA conflict detection).
 - **In-App Repository Activity:** View live **Issues**, **Pull requests** (with inline diff and mergeability/conflict badges), and **Actions** workflow runs without leaving CodeSentra.
-- **Interactive Impact & Dependency Graph:** Animated 3-column SVG blast-radius graph linking **Changed Files → Modules → Ranked Tests**, with hover/click path highlighting, `Auto-trace` mode, zoom, and filters.
-- **Live Test Execution (`Test runs` tab):** Auto-detects repository workflows, offers a 1-click workflow installer (`codesentra-verify.yml`), dispatches real GitHub Actions runs, auto-selects the newest run, and polls live job/step results every 5 seconds. Also supports offline/local Docker execution via `codesentra-run.py`.
-- **ML Risk & Test Selection:** Pure-Python `.json.gz` exported Random Forest models run in Vercel serverless with zero `scikit-learn`/`numpy` runtime dependencies.
-- **Functional Settings Tab:** Persisted default score threshold, live GitHub connection management, session verification, API health check, and n8n webhook status.
-- **Report Export:** Export review reports as JSON, CSV, HTML, or Print/PDF.
+- **Interactive Impact & Dependency Graph:** Animated SVG blast-radius graph linking **Changed Files → Modules → Ranked Tests**, with hover/click path highlighting, `Auto-trace` mode, zoom, filters, and keyboard-accessible node controls.
+- **Live Test Execution (`Test runs` tab):** Auto-detects repository workflows, offers a 1-click workflow installer (`codesentra-verify.yml`), dispatches real GitHub Actions runs, auto-selects the newest run, and polls live job/step results. Supports offline/local Docker execution via `codesentra-run.py`.
+- **ML Risk & Test Selection:** Cached scikit-learn Random Forest pipelines locally (`(path, mtime_ns)` LRU + batched `predict_proba`) and pure-Python `.json.gz` exported tree ensembles on Vercel serverless (`lru_cache(maxsize=4)`) with zero native ML runtime dependencies.
+- **Error Fixing & Patch Review:** Built-in static diagnostics for Python/JSON/YAML/JS/TS plus optional Gemini-assisted patch suggestions with syntax validation before committing to a new branch.
+- **Functional Settings & Reports:** Persisted default score threshold, live GitHub connection management, API health checks, n8n webhook status, and JSON/CSV/HTML/Print report export.
 
 ---
 
@@ -36,20 +38,22 @@ Running an entire test suite on every small commit is slow, while manually guess
 
 ```mermaid
 flowchart LR
-  User["Browser (React 19 + Vite)"] -->|"HTTPS / Bearer JWT"| Vercel["Vercel Serverless API (FastAPI)"]
+  User["Browser (React 19 + Vite 8)"] -->|"Static Assets + /api/* Proxy"| CF["Cloudflare Workers (Edge + KV + Cron)"]
+  CF -->|"HTTPS / Bearer JWT"| Vercel["Vercel Serverless API (FastAPI, Python 3.12)"]
+  User -->|"Direct HTTPS"| Vercel
   Vercel -->|"Encrypted SQLite snapshot"| Supabase["Supabase PostgreSQL (codesentra_sync RPC)"]
   Vercel -->|"Private archives <= 3 MB"| Blob["Vercel Blob Storage"]
   Vercel -->|"OAuth / Device Flow (repo, workflow)"| GitHub["GitHub REST & Actions API"]
   Vercel -->|"RS256 ID token check"| Google["Google Identity Services"]
   GitHub -->|"Webhooks"| EdgeFn["Supabase Edge Function (codesentra-events)"]
-  EdgeFn -->|"Orchestration"| N8N["n8n Cloud (CS-01..CS-04, CS-12)"]
+  EdgeFn -->|"Orchestration"| N8N["n8n Cloud"]
   N8N -->|"Read CI artifacts"| GitHub
   N8N -->|"POST /evidence"| EdgeFn
 ```
 
 ### ML Pipeline & Verified Metrics
 
-CodeSentra uses **three scikit-learn Random Forest models** exported to pure-Python gzipped JSON trees (`EDISem3/cloud/ml/models/`) so cloud inference runs without heavy native ML libraries. It does **not** use PyTorch or an LLM for code generation.
+CodeSentra uses **three scikit-learn Random Forest models** exported to pure-Python gzipped JSON trees (`EDISem3/cloud/ml/models/`) so cloud inference runs without heavy native ML libraries.
 
 | Model | Dataset / Rows | CV Strategy | Verified Metrics |
 |---|---|---|---|
@@ -65,10 +69,10 @@ Cloud export verification for `rf_regression_v2`: `100 / 100` matching predictio
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React 19, TypeScript 5.7, Vite 8, Tailwind CSS v4, Lucide Icons, Mona Sans / Geist |
-| Backend API | Python 3.12+ (FastAPI `0.119.1`, Uvicorn `0.58.0`, PyJWT `2.15.1`, Requests `2.34.2`) |
-| Cloud Overlay | Vercel Serverless Functions, Supabase PostgreSQL (encrypted SQLite snapshots), Vercel Blob |
-| ML & Tooling | scikit-learn Random Forest, pure-Python `.json.gz` tree inference, `convert_rtptorrent.py`, `retrain_regression.py` |
+| Frontend | React 19, TypeScript 5.7, Vite 8 (Rolldown vendor splitting), Tailwind CSS v4, Motion, Lucide Icons, self-hosted Google Sans Flex, JetBrains Mono & Roboto (`latin`) |
+| Backend API | Python 3.12+ (FastAPI `0.119.1`, Uvicorn `0.58.0`, PyJWT `2.15.1`, Requests `2.34.2`, Cryptography `51.0.1`) |
+| Edge & Cloud | Cloudflare Workers (`codesentra-edge`, Smart Placement, KV rate limiting, `*/15` health cron), Vercel Serverless Functions (`.python-version` `3.12`), Supabase PostgreSQL, Vercel Blob |
+| ML & Perf | scikit-learn Random Forest, pure-Python `.json.gz` inference, `fast-anything` v4.0.1 (`fast.toml`, `fast-checks.json`) |
 | Automation & CI | GitHub Actions, n8n Cloud, Supabase Edge Functions, Docker (`codesentra-run.py`) |
 
 ---
@@ -78,34 +82,34 @@ Cloud export verification for `rf_regression_v2`: `100 / 100` matching predictio
 ```text
 .
 ├── EDISem3/
-│   ├── frontend/          # React + Vite + Tailwind web workspace
-│   ├── backend/           # FastAPI API, auth, SQLite, routes, tests (29 passed)
-│   ├── cloud/             # Vercel serverless overlay, store.py, pure-Python ML, tests (9 passed)
+│   ├── frontend/          # React 19 + Vite 8 + Tailwind v4 SPA, fast.toml, fast-checks.json
+│   ├── backend/           # FastAPI API, auth, SQLite, routes, fast.toml, tests (52 passed)
+│   ├── cloud/             # Vercel overlay (.python-version), Cloudflare Worker, cloud tests (9 passed)
 │   ├── ml/                # Training scripts, datasets, models, tests (31 passed)
+│   ├── scripts/           # render_hero_video.py (1080p 30fps H.264 generator)
 │   ├── automation/        # Exported n8n workflow JSONs and tests
 │   └── benchmarks/        # Five-package mutation pilot results
 ├── security/              # threat-model.md, secrets.md, attack-surface.md, security-checklist.md
 ├── tools/                 # pr_advisor.py, verify_plan.py, check_advisor.py
 ├── .github/               # Workflows, Dependabot, PR & issue templates
-├── Dockerfile             # Non-root Python 3.12 API container with /api/health check
-├── docker-compose.yml     # Local API container configuration
+├── Dockerfile             # Hardened non-root Python 3.12 API container
+├── docker-compose.yml     # Local API container configuration (read-only, cap_drop ALL)
 ├── start-local.ps1        # One-command Windows local dev launcher
 ├── docs/
-│   ├── AUDIT.md           # Phase 1–8 engineering audit log
-│   └── FIXES.md           # Root-cause fixes & verification proof
-├── scripts/
-│   └── render_clean_video.py # Hero video generator utility
-├── pyproject.toml         # Ruff lint/format configuration
+│   ├── AUDIT.md           # Engineering audit log
+│   ├── FIXES.md           # Root-cause fixes & verification proof
+│   └── security.md        # FastAPI & application security hardening report
+└── vercel.json            # Disables direct Git auto-deploy on main (staged releases only)
 ```
 
 ---
 
 ## Prerequisites & Local Setup
 
-- Python 3.12+ (local verified on 3.14.2)
+- Python 3.12+ (tested on 3.12 & 3.14.2)
 - Node.js 22+
 - Git (with Git LFS for the landing-page video)
-- Docker *(optional, for local containerized API or isolated `codesentra-run.py`)*
+- Docker *(optional, for containerized API or isolated `codesentra-run.py`)*
 
 ### Quick Start (Windows PowerShell)
 
@@ -126,6 +130,14 @@ docker compose up --build
 
 Verify health: `http://127.0.0.1:8000/api/health`.
 
+### Regenerate the Hero Video
+
+```powershell
+python EDISem3\scripts\render_hero_video.py
+```
+
+Uses Pillow, NumPy, and `imageio-ffmpeg` to render `EDISem3/frontend/public/hero-cinematic-4k.mp4` (`1920×1080`, `30fps`, H.264 `yuv420p`, `+faststart`) and matching poster `EDISem3/frontend/src/assets/landing/ai-core-frame.webp`.
+
 ---
 
 ## Environment Variables
@@ -142,6 +154,7 @@ Copy `EDISem3/backend/.env.example` to `EDISem3/backend/.env` (never commit `.en
 | `FRONTEND_URL` | No | Base origin for OAuth redirects |
 | `GITHUB_CLIENT_ID` | For GitHub auth | GitHub OAuth / Device Flow App ID |
 | `GITHUB_CLIENT_SECRET` | Local OAuth only | Unused in cloud Device Flow |
+| `GEMINI_API_KEY` | Optional | Enables AI-assisted patch suggestions in `FixErrorsPanel` |
 | `CODESENTRA_DATA_KEY` | Cloud only | Fernet key encrypting Supabase snapshots & GitHub tokens |
 | `CODESENTRA_SYNC_KEY` | Cloud only | Shared header key for Supabase `codesentra_sync` RPC |
 | `CODESENTRA_PUBLISHABLE` | Cloud only | Supabase gateway API key |
@@ -155,10 +168,11 @@ All endpoints are prefixed with `/api`. Protected endpoints require `Authorizati
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/health`, `/ready` | Public | Liveness and database readiness checks |
-| `POST` | `/auth/signup`, `/auth/login`, `/auth/google` | Public | Account creation and login (rate-limited on cloud) |
+| `GET` | `/health`, `/ready` | Public | Stateless liveness check and store/database readiness check |
+| `GET` | `/edge/info` | Public (CF Worker) | Edge colo, placement, KV binding, and sanitized probe status |
+| `POST` | `/auth/signup`, `/auth/login`, `/auth/google` | Public | Account creation and login (rate-limited) |
 | `GET` | `/auth/me` · `POST /auth/logout` | Bearer | Profile fetch and server-side token revocation |
-| `POST` | `/auth/github/device/{start,connect,poll}` | Public / Bearer | GitHub Device Flow (`read:user user:email repo workflow`) |
+| `POST` | `/auth/github/device/{start,connect,poll}` | Public / Bearer | GitHub Device Flow (`read:user user:email repo workflow`, multi-origin aware) |
 | `GET` | `/github/status` · `DELETE /github/disconnect` | Bearer | Connection state and unlink (clears token + account link) |
 | `GET` | `/github/repos`, `.../branches`, `.../summary`, `.../browse` | Bearer | Repository explorer |
 | `GET` | `/github/repos/{owner}/{repo}/history/{commits,pulls,issues,actions}` | Bearer | Live repo history & activity |
@@ -166,54 +180,61 @@ All endpoints are prefixed with `/api`. Protected endpoints require `Authorizati
 | `GET` | `/github/repos/{owner}/{repo}/runs/{run_id}/jobs` | Bearer | Live GitHub Actions jobs & steps |
 | `GET` | `/github/repos/{owner}/{repo}/compare-status?base=&head=` | Bearer | Branch ahead/behind/diverged merge status |
 | `GET` | `/github/repos/{owner}/{repo}/pulls/{number}` | Bearer | Live PR mergeability/conflict status |
-| `POST` | `/github/repos/{owner}/{repo}/run-tests` | Bearer | Dispatches GitHub Actions `workflow_dispatch` (falls back to default branch) |
+| `POST` | `/github/repos/{owner}/{repo}/run-tests` | Bearer | Dispatches GitHub Actions `workflow_dispatch` |
 | `PUT` | `/github/repos/{owner}/{repo}/file` | Bearer | Commits file edits directly to GitHub (SHA conflict protection) |
 | `POST` | `/github/analyze` | Bearer | Full diff + ML test ranking + defect risk + attribution |
 | `POST` | `/ml/predict`, `/ml/risk` | Bearer | Direct ML scoring endpoints |
 | `GET/POST/DELETE` | `/projects`, `/{id}`, `/{id}/analysis` | Bearer | Tenant-scoped project records |
-| `POST` | `/archives` | Bearer | Private `.zip`/`.tar.gz`/`.tgz` upload (`<= 3 MB` cloud) |
+| `POST` | `/archives` | Bearer | Private `.zip`/`.tar.gz`/`.tgz` upload (`<= 3 MB` cloud, magic-byte validated) |
 | `GET` | `/automation/status` | Bearer | Live Supabase outbox & CI evidence summary |
 
 ---
 
-## Testing & Verification
+## Testing & Performance Checks
 
 ```powershell
-# Frontend typecheck, auth config check, production build
+# Frontend typecheck, auth config check, and production build (vendor-split, dist ~3.7 MiB)
+cd EDISem3\frontend
 npm run typecheck
 npm run build
 
-# Backend (29 tests)
-EDISem3\backend\.venv\Scripts\python.exe -m pytest -q EDISem3/backend/tests
+# fast-anything performance & size budget checks (2/2 passed)
+fast-anything check --dry-run --json
+fast-anything check --plan-hash <PLAN_HASH>
+
+# Backend (52 tests; includes security tests)
+cd ..\backend
+..\..\.venv\Scripts\python.exe -m pytest -q tests
 
 # ML (31 tests)
-EDISem3\backend\.venv\Scripts\python.exe -m pytest -q EDISem3/ml/tests
+cd ..\ml
+..\..\.venv\Scripts\python.exe -m pytest -q tests
 
 # Cloud overlay (9 tests)
-EDISem3\backend\.venv\Scripts\python.exe -m pytest -q EDISem3/cloud/tests
+cd ..\cloud
+$env:PYTHONPATH="."; $env:LOCAL_TEST="1"
+..\..\.venv\Scripts\python.exe -m pytest -q tests
 ```
 
-### Retrain the Regression Model
+---
 
-```powershell
-# Optional: convert an RTP-Torrent CSV with zero future leakage
-python EDISem3/ml/scripts/convert_rtptorrent.py --input path\to\rtptorrent.csv --repo-id owner/repo --output EDISem3/ml/data/external/rtptorrent_converted.csv
+## Production Deployment
 
-# Train & benchmark with 5-fold GroupKFold CV
-python EDISem3/ml/scripts/retrain_regression.py --csv EDISem3/ml/data/defects4j_records.csv EDISem3/ml/data/westermo_records.csv --output EDISem3/ml/models/rf_regression_v2.json --seed 42
-```
+Both production hosts stay synced to identical frontend builds:
+
+- **Vercel Production (`https://codesentra-darshan.vercel.app`):** Direct Git builds on `main` are disabled via root `vercel.json`. Stage `EDISem3/cloud/` (`vercel.json`, `requirements.txt`, `.python-version`, `store.py`, `api/index.py`) + `EDISem3/backend/app` + `EDISem3/cloud/app` overrides + `EDISem3/ml/codesentra_ml` + `EDISem3/cloud/ml` overrides + `EDISem3/frontend/dist` → `public/`, run an offline `import api.index` check, and run `npx vercel deploy --prod --yes`.
+- **Cloudflare Workers (`https://codesentra-edge.darshanbhadane2007.workers.dev`):** Run `npx wrangler deploy --dry-run` followed by `npx wrangler deploy` from `EDISem3/cloud/cloudflare/`.
 
 ---
 
 ## Security & Known Limitations
 
-- Detailed findings are documented in [`security/threat-model.md`](security/threat-model.md), [`security/secrets.md`](security/secrets.md), [`security/attack-surface.md`](security/attack-surface.md), and [`security/security-checklist.md`](security/security-checklist.md).
-- **No arbitrary code execution on Vercel or Supabase.** Cloud test runs execute inside GitHub Actions runners (or locally via `codesentra-run.py` in Docker).
-- **Cloud archive uploads are limited to 3 MB** due to Vercel serverless payload caps (use GitHub Connect / Public URL for larger repositories).
-- **Rate limiting on cloud is currently per-instance in-memory**; distributed rate limiting (Upstash/Supabase) is recommended for high traffic.
-- **Session tokens are stored in Web Storage**; migrating to `HttpOnly` cookies is tracked in `security/threat-model.md`.
-- **Docker Desktop is not installed** on the current Windows dev host; `Dockerfile` and `docker-compose.yml` are ready to build wherever Docker is available.
-- **License:** See [`EDISem3/LICENSE`](EDISem3/LICENSE). No additional license has been assigned without owner authorization.
+- Security architecture, threat model, OAuth replay protection, SSRF/upload validation, rate limiting, Docker hardening, and headers (`nosniff`, `DENY`, `HSTS`, `Referrer-Policy`, `Permissions-Policy`, CSP) are documented in [`docs/security.md`](docs/security.md) and [`security/`](security/security-checklist.md).
+- `/api/docs` and `/api/openapi.json` are disabled in production.
+- **No arbitrary code execution on Vercel or Supabase.** Test runs execute inside GitHub Actions runners (or locally via `codesentra-run.py` in Docker).
+- **Cloud archive uploads are capped at 3 MB** due to Vercel serverless payload limits (use GitHub Connect or Public URL for larger repos).
+- **Cloud rate limiting is best-effort** (per-instance in-memory + eventually consistent Workers KV).
+- **License:** See [`EDISem3/LICENSE`](EDISem3/LICENSE).
 
 ---
 
