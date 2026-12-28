@@ -150,7 +150,7 @@ def test_github_oauth_state_and_status(test_storage: None, monkeypatch: pytest.M
     with pytest.raises(HTTPException):
         github_oauth._verify_state(state + "tamper")
 
-    assert github_oauth.get_github_status("user-123") == {"connected": False, "authorizationAvailable": True}
+    assert github_oauth.get_github_status("user-123") == {"connected": False, "authorizationAvailable": True, "reconnectRequired": False}
 
     # Insert a user + token and verify status/disconnect
     with get_connection() as conn:
@@ -167,4 +167,4 @@ def test_github_oauth_state_and_status(test_storage: None, monkeypatch: pytest.M
     assert status_res["login"] == "octocat"
 
     github_oauth.disconnect_github("user-123")
-    assert github_oauth.get_github_status("user-123") == {"connected": False, "authorizationAvailable": True}
+    assert github_oauth.get_github_status("user-123") == {"connected": False, "authorizationAvailable": True, "reconnectRequired": False}

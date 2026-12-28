@@ -12,6 +12,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -166,25 +167,187 @@ def _http_json(
         raise HTTPException(status_code=502, detail=f"Could not reach GitHub: {exc.reason}") from exc
 
 
-def _token_cipher() -> Fernet:
-    # Domain-separated key derived from the server-only signing secret.
+_LOCKS_GUARD = threading.Lock()
+_REFRESH_LOCKS: dict[str, threading.Lock] = {}
+_REFRESH_BUFFER_SEC = 60
+
+
+def _refresh_lock_for(user_id: str) -> threading.Lock:
+    with _LOCKS_GUARD:
+        lock = _REFRESH_LOCKS.get(user_id)
+        if lock is None:
+            lock = threading.Lock()
+            _REFRESH_LOCKS[user_id] = lock
+        return lock
+
+
+def _legacy_token_cipher() -> Fernet:
     key = hmac.new(settings.jwt_secret.encode("utf-8"), b"codesentra:github-token:v1", hashlib.sha256).digest()
     return Fernet(base64.urlsafe_b64encode(key))
 
 
+def _token_cipher() -> Fernet:
+    raw_key = settings.token_encryption_key
+    if raw_key:
+        try:
+            return Fernet(raw_key.encode("ascii"))
+        except (ValueError, TypeError, UnicodeEncodeError):
+            derived = hmac.new(raw_key.encode("utf-8"), b"codesentra:github-token:v2", hashlib.sha256).digest()
+            return Fernet(base64.urlsafe_b64encode(derived))
+    return _legacy_token_cipher()
+
+
 def _seal_token(token: str) -> str:
-    return "enc:v1:" + _token_cipher().encrypt(token.encode("utf-8")).decode("ascii")
+    if not token:
+        return ""
+    prefix = "enc:v2:" if settings.token_encryption_key else "enc:v1:"
+    return prefix + _token_cipher().encrypt(token.encode("utf-8")).decode("ascii")
 
 
 def _unseal_token(value: str) -> str:
-    if not value.startswith("enc:v1:"):
-        # Existing deployments can still read pre-upgrade tokens. The next
-        # successful OAuth callback replaces the legacy value with ciphertext.
+    if not value:
+        return ""
+    if not value.startswith(("enc:v1:", "enc:v2:")):
         return value
+    token_body = value[7:].encode("ascii")
     try:
-        return _token_cipher().decrypt(value[len("enc:v1:"):].encode("ascii")).decode("utf-8")
-    except (InvalidToken, ValueError, UnicodeError) as exc:
-        raise HTTPException(409, "GitHub authorization expired or was revoked. Reconnect GitHub.") from exc
+        return _token_cipher().decrypt(token_body).decode("utf-8")
+    except (InvalidToken, ValueError, UnicodeError):
+        if value.startswith("enc:v1:") and settings.token_encryption_key:
+            try:
+                return _legacy_token_cipher().decrypt(token_body).decode("utf-8")
+            except (InvalidToken, ValueError, UnicodeError):
+                pass
+        raise HTTPException(409, "GitHub authorization expired or was revoked. Reconnect GitHub.")
+
+
+def _compute_expiry(token_resp: dict[str, Any], field: str) -> int | None:
+    raw = token_resp.get(field)
+    if raw is None or raw == "":
+        return None
+    try:
+        seconds = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return int(time.time()) + seconds if seconds > 0 else None
+
+
+def _save_token_row(
+    connection,
+    user_id: str,
+    login: str,
+    avatar_url: str,
+    token_resp: dict[str, Any],
+    fallback_scope: str,
+) -> None:
+    access_token = str(token_resp["access_token"])
+    refresh_token = str(token_resp.get("refresh_token") or "")
+    expires_at = _compute_expiry(token_resp, "expires_in")
+    refresh_expires_at = _compute_expiry(token_resp, "refresh_token_expires_in")
+    scope = str(token_resp.get("scope") or fallback_scope)
+    connection.execute(
+        """
+        INSERT INTO github_tokens (
+          user_id, github_login, github_avatar_url, access_token,
+          refresh_token, expires_at, refresh_expires_at, needs_reconnect, scope
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+        ON CONFLICT(user_id) DO UPDATE SET
+          github_login = excluded.github_login,
+          github_avatar_url = excluded.github_avatar_url,
+          access_token = excluded.access_token,
+          refresh_token = excluded.refresh_token,
+          expires_at = excluded.expires_at,
+          refresh_expires_at = excluded.refresh_expires_at,
+          needs_reconnect = 0,
+          scope = excluded.scope,
+          updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        """,
+        (
+            user_id,
+            login,
+            avatar_url,
+            _seal_token(access_token),
+            _seal_token(refresh_token) if refresh_token else "",
+            expires_at,
+            refresh_expires_at,
+            scope,
+        ),
+    )
+
+
+def _mark_needs_reconnect(user_id: str) -> None:
+    with get_connection() as connection:
+        connection.execute(
+            "UPDATE github_tokens SET needs_reconnect = 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE user_id = ?",
+            (user_id,),
+        )
+
+
+def _refresh_github_token(user_id: str, *, failed_token: str | None = None) -> str:
+    """Single-flight refresh using the encrypted refresh_token."""
+    lock = _refresh_lock_for(user_id)
+    with lock:
+        with get_connection() as connection:
+            row = connection.execute(
+                """
+                SELECT github_login, github_avatar_url, access_token, refresh_token,
+                       expires_at, refresh_expires_at, needs_reconnect, scope
+                FROM github_tokens WHERE user_id = ?
+                """,
+                (user_id,),
+            ).fetchone()
+        if not row:
+            raise HTTPException(409, "Connect your GitHub account first.")
+        now = int(time.time())
+        try:
+            current_access = _unseal_token(str(row["access_token"]))
+        except HTTPException:
+            _mark_needs_reconnect(user_id)
+            raise
+        if (
+            not row["needs_reconnect"]
+            and current_access
+            and current_access != failed_token
+            and (row["expires_at"] is None or int(row["expires_at"]) > now + _REFRESH_BUFFER_SEC)
+        ):
+            return current_access
+        raw_refresh = str(row["refresh_token"] or "")
+        if not raw_refresh or (row["refresh_expires_at"] is not None and int(row["refresh_expires_at"]) <= now):
+            _mark_needs_reconnect(user_id)
+            raise HTTPException(409, "GitHub authorization expired or was revoked. Reconnect GitHub.")
+        try:
+            refresh_token = _unseal_token(raw_refresh)
+        except HTTPException:
+            _mark_needs_reconnect(user_id)
+            raise
+        form: dict[str, str] = {
+            "client_id": settings.github_client_id,
+            "grant_type": "refresh_token",
+            "refresh_token": refresh_token,
+        }
+        if settings.github_client_secret:
+            form["client_secret"] = settings.github_client_secret
+        try:
+            token_resp = _http_json(GITHUB_TOKEN_URL, method="POST", form_data=form)
+        except HTTPException:
+            _mark_needs_reconnect(user_id)
+            raise HTTPException(409, "GitHub authorization expired or was revoked. Reconnect GitHub.")
+        if not isinstance(token_resp, dict) or not token_resp.get("access_token"):
+            _mark_needs_reconnect(user_id)
+            raise HTTPException(409, "GitHub authorization expired or was revoked. Reconnect GitHub.")
+        if not token_resp.get("refresh_token"):
+            token_resp = {**token_resp, "refresh_token": refresh_token}
+        with get_connection() as connection:
+            _save_token_row(
+                connection,
+                user_id,
+                str(row["github_login"]),
+                str(row["github_avatar_url"] or ""),
+                token_resp,
+                str(row["scope"] or settings.github_scopes),
+            )
+        return str(token_resp["access_token"])
 
 
 def oauth_enabled() -> bool:
@@ -268,17 +431,20 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
         if subject == "auth":
             if existing:
                 user_id = str(existing["user_id"])
+                u_row = connection.execute("SELECT token_version FROM users WHERE id=?", (user_id,)).fetchone()
+                tv = int(u_row["token_version"] or 1) if u_row else 1
             else:
                 if connection.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
                     raise HTTPException(409, "Email already registered. Use the original sign-in method, then connect GitHub.")
                 user_id = str(uuid.uuid4())
+                tv = 1
                 connection.execute(
                     "INSERT INTO users (id, name, email, organization, password_hash) VALUES (?, ?, ?, ?, ?)",
                     (user_id, str(gh_user.get("name") or login), email,
                      str(gh_user.get("company") or "GitHub"), f"github-oauth:{secrets.token_hex(16)}"),
                 )
                 connection.execute("INSERT INTO github_accounts (github_id,user_id) VALUES (?,?)", (github_id, user_id))
-            auth_jwt = create_access_token(user_id)
+            auth_jwt = create_access_token(user_id, tv)
         else:
             user_id = subject.split(":", 1)[1]
             if not connection.execute("SELECT 1 FROM users WHERE id=?", (user_id,)).fetchone():
@@ -291,19 +457,7 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
             if not existing:
                 connection.execute("INSERT INTO github_accounts (github_id,user_id) VALUES (?,?)", (github_id, user_id))
 
-        connection.execute(
-            """
-            INSERT INTO github_tokens (user_id, github_login, github_avatar_url, access_token, scope)
-            VALUES (?, ?, ?, ?, ?)
-            ON CONFLICT(user_id) DO UPDATE SET
-              github_login = excluded.github_login,
-              github_avatar_url = excluded.github_avatar_url,
-              access_token = excluded.access_token,
-              scope = excluded.scope,
-              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-            """,
-            (user_id, login, avatar_url, _seal_token(access_token), scope),
-        )
+        _save_token_row(connection, user_id, login, avatar_url, token_resp, scope)
 
     base = f"{settings.frontend_url.rstrip('/')}/?github_connected=1&github_login={urllib.parse.quote(login)}"
     if auth_jwt:
@@ -315,14 +469,21 @@ def handle_oauth_callback(code: str, state: str) -> tuple[str, str]:
 
 def get_github_status(user_id: str) -> dict[str, Any]:
     if not oauth_enabled():
-        return {"connected": False, "authorizationAvailable": False}
+        return {"connected": False, "authorizationAvailable": False, "reconnectRequired": False}
     with get_connection() as connection:
         row = connection.execute(
-            "SELECT github_login, github_avatar_url, scope, updated_at FROM github_tokens WHERE user_id = ?",
+            """
+            SELECT github_login, github_avatar_url, scope, updated_at,
+                   expires_at, refresh_token, needs_reconnect
+            FROM github_tokens WHERE user_id = ?
+            """,
             (user_id,),
         ).fetchone()
     if not row:
-        return {"connected": False, "authorizationAvailable": True}
+        return {"connected": False, "authorizationAvailable": True, "reconnectRequired": False}
+    expires_at = row["expires_at"]
+    has_refresh = bool(row["refresh_token"])
+    expired_unrefreshable = bool(expires_at is not None and int(expires_at) <= int(time.time()) and not has_refresh)
     return {
         "connected": True,
         "authorizationAvailable": True,
@@ -330,7 +491,24 @@ def get_github_status(user_id: str) -> dict[str, Any]:
         "avatarUrl": row["github_avatar_url"],
         "scope": row["scope"],
         "updatedAt": row["updated_at"],
+        "expiresAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(expires_at))) if expires_at else None,
+        "tokenMode": "expiring" if expires_at else "non-expiring",
+        "hasRefreshToken": has_refresh,
+        "reconnectRequired": bool(row["needs_reconnect"]) or expired_unrefreshable,
     }
+
+
+def _http_json_for_user(user_id: str, url: str, *, method: str = "GET", token: str | None = None) -> Any:
+    active_token = token or _get_user_token(user_id)
+    if not active_token:
+        raise HTTPException(status_code=409, detail="Connect your GitHub account first.")
+    try:
+        return _http_json(url, method=method, token=active_token)
+    except HTTPException as exc:
+        if exc.status_code != 409:
+            raise
+        refreshed = _refresh_github_token(user_id, failed_token=active_token)
+        return _http_json(url, method=method, token=refreshed)
 
 
 def disconnect_github(user_id: str) -> None:
@@ -344,9 +522,22 @@ def _get_user_token(user_id: str) -> str | None:
         return None
     with get_connection() as connection:
         row = connection.execute(
-            "SELECT access_token FROM github_tokens WHERE user_id = ?", (user_id,)
+            "SELECT access_token, refresh_token, expires_at, needs_reconnect FROM github_tokens WHERE user_id = ?",
+            (user_id,),
         ).fetchone()
-    return _unseal_token(str(row["access_token"])) if row else None
+    if not row:
+        return None
+    if row["needs_reconnect"]:
+        raise HTTPException(409, "GitHub authorization expired or was revoked. Reconnect GitHub.")
+    if row["expires_at"] is not None and int(row["expires_at"]) <= int(time.time()) + _REFRESH_BUFFER_SEC:
+        return _refresh_github_token(user_id)
+    try:
+        return _unseal_token(str(row["access_token"]))
+    except HTTPException:
+        if row["refresh_token"]:
+            return _refresh_github_token(user_id)
+        _mark_needs_reconnect(user_id)
+        raise
 
 
 def list_user_repos(user_id: str) -> list[dict[str, Any]]:
@@ -355,7 +546,8 @@ def list_user_repos(user_id: str) -> list[dict[str, Any]]:
         raise HTTPException(status_code=409, detail="Connect your GitHub account first.")
     repos: list[dict[str, Any]] = []
     for page in (1, 2):
-        batch = _http_json(
+        batch = _http_json_for_user(
+            user_id,
             f"{GITHUB_API_URL}/user/repos?sort=updated&per_page=100&page={page}&affiliation=owner,collaborator,organization_member",
             token=token,
         )
@@ -392,7 +584,8 @@ def list_user_repos(user_id: str) -> list[dict[str, Any]]:
 def list_repo_branches(user_id: str, owner: str, repo: str) -> list[dict[str, Any]]:
     _validate_owner_repo(owner, repo)
     token = _get_user_token(user_id)
-    branches = _http_json(
+    branches = _http_json_for_user(
+        user_id,
         f"{GITHUB_API_URL}/repos/{owner}/{repo}/branches?per_page=100",
         token=token,
     )

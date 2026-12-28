@@ -47,6 +47,12 @@ class ProjectService:
                     raise HTTPException(422, "Invalid file metadata.")
         return self.projects.create(user_id, payload.model_dump())
 
+    def update_for_user(self, project_id: str, user_id: str, updates: dict[str, Any]) -> dict[str, Any]:
+        updated = self.projects.update_for_user(project_id, user_id, updates)
+        if not updated:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found.")
+        return updated
+
     def delete_for_user(self, project_id: str, user_id: str) -> None:
         if not self.projects.delete_for_user(project_id, user_id):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found.")

@@ -58,6 +58,34 @@ class ProjectRepository:
             ).fetchone()
         return serialize_project(row) if row else None
 
+    def update_for_user(self, project_id: str, user_id: str, updates: dict[str, Any]) -> dict[str, Any] | None:
+        col_map = {
+            "defaultBranch": "default_branch",
+            "baseRef": "base_ref",
+            "targetRef": "target_ref",
+        }
+        sets: list[str] = []
+        values: list[Any] = []
+        for field, col in col_map.items():
+            if field in updates and updates[field] is not None:
+                sets.append(f"{col} = ?")
+                values.append(updates[field])
+        if not sets:
+            return self.get_for_user(project_id, user_id)
+        sets.append("updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')")
+        values.extend([project_id, user_id])
+        with get_connection() as connection:
+            cursor = connection.execute(
+                f"UPDATE projects SET {', '.join(sets)} WHERE id = ? AND user_id = ?",
+                tuple(values),
+            )
+            if cursor.rowcount == 0:
+                return None
+            row = connection.execute(
+                "SELECT * FROM projects WHERE id = ? AND user_id = ?", (project_id, user_id)
+            ).fetchone()
+        return serialize_project(row) if row else None
+
     def delete_for_user(self, project_id: str, user_id: str) -> bool:
         with get_connection() as connection:
             cursor = connection.execute(

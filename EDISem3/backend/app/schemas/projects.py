@@ -51,6 +51,24 @@ class ProjectRead(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+class ProjectUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    defaultBranch: str | None = Field(default=None, min_length=1, max_length=255)
+    baseRef: str | None = Field(default=None, min_length=1, max_length=255)
+    targetRef: str | None = Field(default=None, min_length=1, max_length=255)
+
+    @field_validator("defaultBranch", "baseRef", "targetRef")
+    @classmethod
+    def check_branch(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned or cleaned.startswith("-") or ".." in cleaned or any(ord(c) < 32 for c in cleaned):
+            raise ValueError("Invalid branch or Git reference.")
+        return cleaned
+
+
 class LocalGitProjectCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

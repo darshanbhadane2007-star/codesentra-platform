@@ -1,4 +1,4 @@
-from app.api.routes import archives, auth, automation, github, health, ml, projects
+from app.api.routes import archives, auth, automation, github, health, ml, projects, settings
 from fastapi import APIRouter
 
 api_router = APIRouter(prefix="/api")
@@ -10,4 +10,5 @@ api_router.include_router(projects.router, prefix="/projects", tags=["projects"]
 api_router.include_router(archives.router, prefix="/archives", tags=["archives"])
 api_router.include_router(ml.router, prefix="/ml", tags=["ml"])
 api_router.include_router(automation.router, prefix="/automation", tags=["automation"])
+api_router.include_router(settings.router, prefix="/settings", tags=["settings"])
 

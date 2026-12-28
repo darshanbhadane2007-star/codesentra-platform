@@ -43,9 +43,15 @@ class AuthService:
 
     @staticmethod
     def _response(user: dict[str, Any]) -> AuthResponse:
-        profile = {key: user[key] for key in ("id", "name", "email", "organization")}
+        profile = {
+            "id": user["id"],
+            "name": user["name"],
+            "email": user["email"],
+            "organization": user.get("organization", ""),
+            "avatarUrl": user.get("avatar_url", ""),
+        }
         return AuthResponse(
-            accessToken=create_access_token(user["id"]),
+            accessToken=create_access_token(user["id"], int(user.get("token_version", 1) or 1)),
             expiresIn=settings.token_ttl_seconds,
             user=profile,
         )

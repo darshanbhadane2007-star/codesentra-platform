@@ -49,13 +49,14 @@ def dummy_verify_password(password: str) -> None:
     verify_password(password, _DUMMY_PASSWORD_HASH)
 
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(user_id: str, token_version: int = 1) -> str:
     now = int(time.time())
     claims = {
         "sub": user_id,
         "iss": settings.jwt_issuer,
         "iat": now,
         "nbf": now,
+        "tv": int(token_version),
         "jti": secrets.token_urlsafe(24),
         "exp": now + settings.token_ttl_seconds,
     }
@@ -67,7 +68,7 @@ def create_access_token(user_id: str) -> str:
     return f"{payload}.{encoded_signature}"
 
 
-def get_token_subject(token: str) -> str:
+def get_token_claims(token: str) -> dict:
     try:
         if not isinstance(token, str) or not token or len(token) > MAX_TOKEN_LENGTH:
             raise ValueError("Invalid token length")
@@ -98,7 +99,7 @@ def get_token_subject(token: str) -> str:
         sub = claims.get("sub")
         if not isinstance(sub, str) or not sub.strip() or len(sub) > 128:
             raise ValueError("Invalid token subject")
-        return sub
+        return claims
     except (ValueError, KeyError, TypeError, json.JSONDecodeError, UnicodeDecodeError):
         security_logger.warning("token_validation_failed")
         raise HTTPException(
@@ -106,3 +107,7 @@ def get_token_subject(token: str) -> str:
             detail="Your session expired. Please sign in again.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+
+def get_token_subject(token: str) -> str:
+    return str(get_token_claims(token)["sub"])

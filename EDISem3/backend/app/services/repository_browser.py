@@ -9,7 +9,7 @@ from urllib.parse import quote, urlencode
 
 from fastapi import HTTPException
 
-from app.services.github_oauth import _OWNER_REPO_RE, GITHUB_API_URL, _get_user_token, _http_json
+from app.services.github_oauth import _OWNER_REPO_RE, GITHUB_API_URL, _get_user_token, _http_json, _refresh_github_token
 
 MAX_PREVIEW_BYTES = 128 * 1024
 
@@ -22,7 +22,13 @@ def _repo_base(owner: str, repo: str) -> str:
 
 def _get(url: str, user_id: str) -> Any:
     token = _get_user_token(user_id)
-    return _http_json(url, token=token)
+    try:
+        return _http_json(url, token=token)
+    except HTTPException as exc:
+        if exc.status_code != 409 or not token:
+            raise
+        refreshed = _refresh_github_token(user_id, failed_token=token)
+        return _http_json(url, token=refreshed)
 
 
 def repository_summary(user_id: str, owner: str, repo: str) -> dict[str, Any]:

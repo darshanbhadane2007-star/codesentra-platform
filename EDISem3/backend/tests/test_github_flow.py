@@ -117,7 +117,7 @@ def test_link_once_and_restore_same_account(test_storage, monkeypatch):
         assert gh.get_github_status(other_id)['connected'] is False
         # An unavailable deployment does not use old provider tokens.
         monkeypatch.setattr(settings, 'github_client_secret', '')
-        assert gh.get_github_status(user_id) == {'connected':False,'authorizationAvailable':False}
+        assert gh.get_github_status(user_id) == {'connected':False,'authorizationAvailable':False,'reconnectRequired':False}
         assert gh._get_user_token(user_id) is None
 
 

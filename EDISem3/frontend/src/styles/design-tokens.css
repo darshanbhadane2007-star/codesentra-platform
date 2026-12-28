@@ -116,6 +116,67 @@
   color-scheme: light;
 }
 
+/* Dark theme overrides (applied when user selects Dark or System dark in /settings/appearance) */
+:root[data-theme="dark"] {
+  --cs-canvas: #0B1220;
+  --cs-surface: #111A2B;
+  --cs-surface-subtle: #172238;
+  --cs-hover: #1E2C47;
+  --cs-active: #1B3056;
+  --cs-ink: #E6EDF7;
+  --cs-ink-secondary: #C1CEE2;
+  --cs-ink-muted: #8FA3BF;
+  --cs-border: #25344E;
+  --cs-border-subtle: #1C2940;
+  --cs-border-strong: #374B6E;
+  --cs-search-bg: #111A2B;
+  --cs-header-bg: rgba(17, 26, 43, 0.92);
+
+  --cs-accent: #3B82F6;
+  --cs-accent-deep: #2563EB;
+  --cs-accent-tint: rgba(59, 130, 246, 0.18);
+  --cs-accent-tint-soft: rgba(59, 130, 246, 0.12);
+  --cs-accent-border: rgba(59, 130, 246, 0.5);
+
+  --cs-btn-primary-bg: #2563EB;
+  --cs-btn-primary-fg: #FFFFFF;
+  --cs-btn-primary-hover: #3B82F6;
+
+  --cs-logo-filter: none;
+
+  --cs-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --cs-shadow-card: 0 6px 20px -8px rgba(0, 0, 0, 0.55), 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  --cs-ok: #4ADE80;
+  --cs-ok-dot: #22C55E;
+  --cs-ok-bg: rgba(34, 197, 94, 0.14);
+  --cs-ok-border: rgba(74, 222, 128, 0.35);
+
+  --cs-danger: #FCA5A5;
+  --cs-danger-dot: #EF4444;
+  --cs-danger-bg: rgba(239, 68, 68, 0.14);
+  --cs-danger-border: rgba(248, 113, 113, 0.38);
+
+  --cs-warn: #FCD34D;
+  --cs-warn-dot: #F59E0B;
+  --cs-warn-bg: rgba(245, 158, 11, 0.14);
+  --cs-warn-border: rgba(251, 191, 36, 0.38);
+
+  --cs-info: #93C5FD;
+  --cs-info-bg: rgba(59, 130, 246, 0.16);
+
+  --cs-tok-kw: #93C5FD;
+  --cs-tok-str: #86EFAC;
+  --cs-tok-cmt: #7E92B0;
+  --cs-tok-num: #FCD34D;
+  --cs-diff-add-bg: rgba(34, 197, 94, 0.14);
+  --cs-diff-del-bg: rgba(239, 68, 68, 0.14);
+  --cs-diff-add-gutter: rgba(34, 197, 94, 0.22);
+  --cs-diff-del-gutter: rgba(239, 68, 68, 0.22);
+
+  color-scheme: dark;
+}
+
 .cs-logo-img {
   filter: var(--cs-logo-filter);
 }

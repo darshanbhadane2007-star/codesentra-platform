@@ -61,6 +61,7 @@ class Settings:
     github_repos_dir: Path = _path_from_env("GITHUB_REPOS_DIR", BACKEND_ROOT / "data" / "github_repos")
     jwt_secret: str = os.getenv("JWT_SECRET", DEV_JWT_PLACEHOLDER)
     jwt_issuer: str = os.getenv("JWT_ISSUER", "codesentra-api")
+    token_encryption_key: str = os.getenv("TOKEN_ENCRYPTION_KEY", os.getenv("CODESENTRA_DATA_KEY", "")).strip()
     token_ttl_seconds: int = max(300, min(int(os.getenv("TOKEN_TTL_SECONDS", str(60 * 60 * 24 * 7))), 60 * 60 * 24 * 30))
     max_archive_bytes: int = int(os.getenv("MAX_ARCHIVE_BYTES", str(100 * 1024 * 1024)))
     max_request_bytes: int = int(os.getenv("MAX_REQUEST_BYTES", str(105 * 1024 * 1024)))

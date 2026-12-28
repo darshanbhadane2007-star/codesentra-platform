@@ -27,8 +27,26 @@ def initialize_database() -> None:
               name TEXT NOT NULL,
               email TEXT NOT NULL UNIQUE COLLATE NOCASE,
               organization TEXT NOT NULL DEFAULT '',
+              avatar_url TEXT NOT NULL DEFAULT '',
+              token_version INTEGER NOT NULL DEFAULT 1,
               password_hash TEXT NOT NULL,
               created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+            );
+            CREATE TABLE IF NOT EXISTS google_accounts (
+              subject TEXT PRIMARY KEY,
+              user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS user_settings (
+              user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+              risk_threshold REAL NOT NULL DEFAULT 0.25,
+              auto_select_modified INTEGER NOT NULL DEFAULT 1,
+              include_downstream_tests INTEGER NOT NULL DEFAULT 1,
+              email_notifications INTEGER NOT NULL DEFAULT 0,
+              notification_email TEXT NOT NULL DEFAULT '',
+              n8n_webhook_enabled INTEGER NOT NULL DEFAULT 0,
+              n8n_webhook_url TEXT NOT NULL DEFAULT '',
+              theme_mode TEXT NOT NULL DEFAULT 'light' CHECK(theme_mode IN ('light','dark','system')),
+              updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
             );
             CREATE TABLE IF NOT EXISTS revoked_sessions (
               digest TEXT PRIMARY KEY, expires INTEGER NOT NULL
@@ -66,12 +84,28 @@ def initialize_database() -> None:
               github_login TEXT NOT NULL,
               github_avatar_url TEXT NOT NULL DEFAULT '',
               access_token TEXT NOT NULL,
+              refresh_token TEXT NOT NULL DEFAULT '',
+              expires_at INTEGER,
+              refresh_expires_at INTEGER,
+              needs_reconnect INTEGER NOT NULL DEFAULT 0,
               scope TEXT NOT NULL DEFAULT '',
               updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
             );
             """
         )
         _migrate_project_source_types(connection)
+        _ensure_column(connection, "users", "avatar_url", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(connection, "users", "token_version", "INTEGER NOT NULL DEFAULT 1")
+        _ensure_column(connection, "github_tokens", "refresh_token", "TEXT NOT NULL DEFAULT ''")
+        _ensure_column(connection, "github_tokens", "expires_at", "INTEGER")
+        _ensure_column(connection, "github_tokens", "refresh_expires_at", "INTEGER")
+        _ensure_column(connection, "github_tokens", "needs_reconnect", "INTEGER NOT NULL DEFAULT 0")
+
+
+def _ensure_column(connection: sqlite3.Connection, table: str, column: str, ddl: str) -> None:
+    cols = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in cols:
+        connection.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
 
 
 def _migrate_project_source_types(connection: sqlite3.Connection) -> None:

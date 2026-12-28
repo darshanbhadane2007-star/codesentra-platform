@@ -225,6 +225,11 @@ export interface GitHubOAuthStatus {
   login?: string
   avatarUrl?: string
   scope?: string
+  updatedAt?: string | null
+  expiresAt?: string | null
+  tokenMode?: 'expiring' | 'non-expiring'
+  hasRefreshToken?: boolean
+  reconnectRequired?: boolean
 }
 
 export interface GitHubAnalysisResponse {

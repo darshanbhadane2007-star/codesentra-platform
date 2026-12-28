@@ -6,6 +6,13 @@ import { ErrorBoundary } from './components/ui/ErrorBoundary'
 import { CHANGESETS, MODULE_HOTSPOTS, REPORT_TREND_DATA } from './data/mockPlatformData'
 import { ApiError, apiRequest } from './services/backend'
 import { listProjectRecords } from './services/backendStore'
+import {
+  applyThemeMode,
+  fetchUserSettings,
+  parseSettingsSectionFromPath,
+  type SettingsSectionId,
+  type ThemeMode,
+} from './services/settingsService'
 import type { ChangesetAnalysis, PageId } from './types/analysis'
 import type { AuthMode, UserSession } from './types/auth'
 import type { ProjectRecord } from './types/project'
@@ -130,21 +137,43 @@ export default function App() {
   const [session, setSession] = useState<UserSession | null>(() => {
     if (
       typeof window !== 'undefined' &&
-      (window.location.pathname === '/workspace' || window.location.search.includes('dashboard=true') || window.location.search.includes('github_connected=1'))
+      (window.location.pathname === '/workspace' ||
+        window.location.pathname === '/settings' ||
+        window.location.pathname.startsWith('/settings/') ||
+        window.location.search.includes('dashboard=true') ||
+        window.location.search.includes('github_connected=1'))
     ) {
       return readStoredSession()
     }
     return null
   })
   // Signed-out visitors start on the cinematic landing page, then pick Log in or Sign up.
-  const [authView, setAuthView] = useState<'landing' | AuthMode>(window.location.pathname === '/signup' ? 'sign-up' : ['/login','/workspace'].includes(window.location.pathname) ? 'sign-in' : 'landing')
-  const [activePage, setActivePage] = useState<PageId>(() =>
-    typeof window !== 'undefined' &&
-    window.location.search.includes('github_connected=1') &&
-    !window.location.hash.includes('github_auth=')
-      ? 'import-project'
-      : 'triage'
+  const [authView, setAuthView] = useState<'landing' | AuthMode>(() => {
+    const p = window.location.pathname
+    if (p === '/signup') return 'sign-up'
+    if (['/login', '/workspace', '/settings'].includes(p) || p.startsWith('/settings/')) return 'sign-in'
+    return 'landing'
+  })
+  const [settingsSection, setSettingsSection] = useState<SettingsSectionId>(
+    () => parseSettingsSectionFromPath(window.location.pathname) ?? 'profile'
   )
+  const [activePage, setActivePage] = useState<PageId>(() => {
+    if (typeof window === 'undefined') return 'triage'
+    if (parseSettingsSectionFromPath(window.location.pathname)) return 'settings'
+    if (window.location.search.includes('github_connected=1') && !window.location.hash.includes('github_auth=')) {
+      return 'import-project'
+    }
+    return 'triage'
+  })
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
+    try {
+      const saved = window.localStorage.getItem('codesentra.settings.theme')
+      return saved === 'dark' || saved === 'system' || saved === 'light' ? saved : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+  const [projectRecords, setProjectRecords] = useState<ProjectRecord[]>([])
   const [projectError, setProjectError] = useState('')
   const [attempt, retry] = useState(0)
   const [allChangesets, setAllChangesets] = useState<ChangesetAnalysis[]>([])
@@ -231,8 +260,97 @@ export default function App() {
     }
   }
 
+  // Apply theme mode when signed in; keep landing/auth pages crisp light.
   useEffect(() => {
-    if (window.location.pathname === '/workspace' && !session && !new URLSearchParams(location.search).has('github_error')) {
+    if (!session) {
+      document.documentElement.removeAttribute('data-theme')
+      return
+    }
+    return applyThemeMode(themeMode)
+  }, [session, themeMode])
+
+  // Load persisted per-user settings when authenticated
+  useEffect(() => {
+    if (!session || session.method === 'passkey' || !session.accessToken) return
+    let active = true
+    fetchUserSettings()
+      .then((data) => {
+        if (!active) return
+        setThemeMode(data.appearance.themeMode)
+        try { window.localStorage.setItem('codesentra.settings.theme', data.appearance.themeMode) } catch {}
+        if (Number.isFinite(data.analysis.riskThreshold)) {
+          updateThreshold(data.analysis.riskThreshold)
+        }
+      })
+      .catch(() => {
+        // Keep local defaults if settings endpoint is temporarily unavailable
+      })
+    return () => { active = false }
+  }, [session?.email, session?.accessToken])
+
+  // Keep /settings/<section> URL synced with browser history
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = parseSettingsSectionFromPath(window.location.pathname)
+      if (parsed) {
+        setSettingsSection(parsed)
+        setActivePage('settings')
+      } else if (window.location.pathname === '/workspace') {
+        setActivePage((prev) => (prev === 'settings' ? 'triage' : prev))
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const navigatePage = (page: PageId, nextSection?: SettingsSectionId) => {
+    if (page === 'settings') {
+      const sec = nextSection ?? settingsSection
+      setSettingsSection(sec)
+      const targetPath = `/settings/${sec}`
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, '', targetPath)
+      }
+    } else if (window.location.pathname.startsWith('/settings')) {
+      window.history.pushState(null, '', '/workspace')
+    }
+    setActivePage(page)
+  }
+
+  const handleSettingsSectionChange = (section: SettingsSectionId) => {
+    setSettingsSection(section)
+    const targetPath = `/settings/${section}`
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath)
+    }
+  }
+
+  const handleSessionUpdate = (patch: Partial<UserSession>) => {
+    setSession((prev) => {
+      if (!prev) return prev
+      const next = { ...prev, ...patch }
+      try {
+        const useLocal = window.localStorage.getItem(SESSION_KEY) !== null
+        const target = useLocal ? window.localStorage : window.sessionStorage
+        target.setItem(SESSION_KEY, JSON.stringify(next))
+      } catch {
+        // ignore storage errors
+      }
+      return next
+    })
+  }
+
+  const handleThemeChange = (mode: ThemeMode) => {
+    setThemeMode(mode)
+    try { window.localStorage.setItem('codesentra.settings.theme', mode) } catch {}
+  }
+
+  useEffect(() => {
+    const isProtectedPath =
+      window.location.pathname === '/workspace' ||
+      window.location.pathname === '/settings' ||
+      window.location.pathname.startsWith('/settings/')
+    if (isProtectedPath && !session && !new URLSearchParams(location.search).has('github_error')) {
       void resumeLogin()
     }
     const sync = (event: StorageEvent) => {
@@ -267,6 +385,7 @@ export default function App() {
         return
       }
       const mapped = res.data.map(projectToChangeset)
+      setProjectRecords(res.data)
       setAllChangesets(mapped)
       if (mapped.length > 0) {
         setSelectedChangesetId((prev) => (mapped.some((c) => c.id === prev) ? prev : mapped[0].id))
@@ -370,9 +489,19 @@ export default function App() {
     } catch {
       // Storage can be unavailable (private mode); the session still lives in memory.
     }
+    const targetSection = parseSettingsSectionFromPath(window.location.pathname)
     setGlobalQuery('')
-    setActivePage('triage')
-    window.history.replaceState(null, '', '/workspace')
+    if (targetSection) {
+      setSettingsSection(targetSection)
+      setActivePage('settings')
+      window.history.replaceState(null, '', `/settings/${targetSection}`)
+    } else if (window.location.search.includes('github_connected=1')) {
+      setActivePage('import-project')
+      window.history.replaceState(null, '', '/workspace')
+    } else {
+      setActivePage('triage')
+      window.history.replaceState(null, '', '/workspace')
+    }
     setSession(next)
   }
 
@@ -384,6 +513,7 @@ export default function App() {
         .catch(()=>console.warn('Signed out on this device. Server revocation could not be confirmed.'))
     }
     setAllChangesets([])
+    setProjectRecords([])
     setSelectedChangesetId('')
     authGeneration.current++
     try {
@@ -448,7 +578,7 @@ export default function App() {
           globalQuery={globalQuery}
           onGlobalQueryChange={setGlobalQuery}
           onSelectChangeset={handleSelectChangeset}
-          onNavigate={setActivePage}
+          onNavigate={navigatePage}
           onSignOut={() => handleSignOut()}
         />
       </React.Suspense>
@@ -465,7 +595,7 @@ export default function App() {
       onSignOut={()=>handleSignOut()}
       onViewLanding={() => { window.history.replaceState(null, '', '/'); setAuthView('landing'); setSession(null) }}
       activePage={activePage}
-      onNavigate={setActivePage}
+      onNavigate={navigatePage}
       changesets={allChangesets}
       selectedChangeset={selectedChangeset}
       onSelectChangeset={handleSelectChangeset}
@@ -593,10 +723,17 @@ export default function App() {
       {activePage === 'settings' && (
         <SettingsPage
           user={session}
+          section={settingsSection}
+          onSectionChange={handleSettingsSectionChange}
           threshold={threshold}
           onThresholdChange={updateThreshold}
+          themeMode={themeMode}
+          onThemeChange={handleThemeChange}
+          projects={projectRecords}
+          onProjectsRefresh={() => retry((v) => v + 1)}
           onResetOverrides={() => setManualOverrides({})}
-          onNavigate={setActivePage}
+          onUserUpdate={handleSessionUpdate}
+          onNavigate={navigatePage}
           onSignOut={() => handleSignOut()}
         />
       )}

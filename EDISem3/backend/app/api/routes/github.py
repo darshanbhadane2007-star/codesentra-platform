@@ -183,7 +183,13 @@ def revision_diff(owner: str, repo: str, user: CurrentUser,
     """Load patches on demand without storing source code in project metadata."""
     root = repository_browser._repo_base(owner, repo)
     path = f"/commits/{target}" if single else f"/compare/{base}...{target}"
-    if hasattr(github_oauth, "_read_repo"):
+    if hasattr(github_oauth, "_read_repo_for_user"):
+        result = github_oauth._read_repo_for_user(
+            user["id"],
+            root[len(github_oauth.GITHUB_API_URL):] + path,
+            github_oauth._get_user_token(user["id"]),
+        )
+    elif hasattr(github_oauth, "_read_repo"):
         result = github_oauth._read_repo(root[len(github_oauth.GITHUB_API_URL):] + path,
                                          github_oauth._get_user_token(user["id"]))
     else:

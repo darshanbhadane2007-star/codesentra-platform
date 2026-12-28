@@ -35,6 +35,7 @@ class UserProfile(BaseModel):
     name: str
     email: str
     organization: str
+    avatarUrl: str = ""
 
 
 class AuthResponse(BaseModel):

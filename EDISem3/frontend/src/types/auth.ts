@@ -7,6 +7,7 @@ export interface UserSession {
   name: string
   email: string
   organization: string
+  avatarUrl?: string
   method: AuthMethod
   accessToken?: string
 }
