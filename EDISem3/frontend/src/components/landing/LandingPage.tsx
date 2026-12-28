@@ -1,8 +1,7 @@
-import React, { useState } from 'react'
+import React from 'react'
 import {
   Activity,
   ArrowRight,
-  FileCode2,
   FileDiff,
   FolderGit2,
   HardDriveUpload,
@@ -15,7 +14,6 @@ import {
   UserPlus,
 } from 'lucide-react'
 import type { AuthMode } from '../../types/auth'
-import { CinematicHero } from './CinematicHero'
 import { ShinyButton } from '../ui/shiny-button'
 
 interface LandingPageProps {
@@ -146,8 +144,6 @@ const STACK_LOGOS = [
 ] as const
 
 export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
-  const [activeTab, setActiveTab] = useState<'diff' | 'graph' | 'tests'>('diff')
-
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id)
     if (el) el.scrollIntoView({ behavior: 'smooth' })
@@ -182,7 +178,6 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
             {[
               { id: 'capabilities', label: 'Capabilities' },
               { id: 'workflow', label: 'Workflow' },
-              { id: 'showcase', label: 'Showcase' },
               { id: 'import', label: 'Import' },
             ].map((item) => (
               <button
@@ -214,30 +209,25 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
       </header>
 
       <main>
-        {/* HERO: Unobstructed, crisp 1080p vector-rendered loop filling the band */}
+        {/* HERO: Clean, unified cool-slate & royal-blue hero (no video) */}
         <section
           id="overview"
-          className="relative w-full h-[calc(100svh-64px)] min-h-[520px] max-h-[820px] overflow-hidden bg-[#070e1d] border-b border-[var(--cs-border)]"
+          className="relative w-full overflow-hidden border-b border-[var(--cs-border)] bg-[linear-gradient(180deg,#E8F0FC_0%,#EEF3F9_60%,#F8FAFD_100%)]"
         >
-          <div className="absolute inset-0 z-0">
-            <CinematicHero videoSrc="/hero-cinematic-4k.mp4" />
-          </div>
-
-          {/* Clean animated bottom-left slate card — no Capabilities button */}
-          <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12">
-            <div className="cs-fade-up max-w-lg rounded-[10px] bg-[rgba(244,248,253,0.92)] backdrop-blur-md border border-[rgba(147,181,242,0.75)] p-6 shadow-[0_14px_38px_-14px_rgba(15,23,42,0.42)]">
-              <div className="inline-flex items-center gap-2 text-[12px] font-mono text-[var(--cs-accent-deep)] mb-2.5">
+          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+            <div className="cs-fade-up max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--cs-accent-border)]/50 bg-[var(--cs-active)] px-3 py-1 text-[12px] font-mono text-[var(--cs-accent-deep)] mb-6">
                 <span className="h-2 w-2 rounded-full bg-[var(--cs-accent)] cs-pulse-dot" />
-                CodeSentra AI · Change impact &amp; regression selection
+                CodeSentra AI · Change impact and regression selection
               </div>
-              <h1 className="text-[30px] sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.08] text-[var(--cs-ink)]">
+              <h1 className="text-[36px] sm:text-[48px] font-semibold tracking-[-0.025em] leading-[1.1] text-[var(--cs-ink)]">
                 Understand every code change.
               </h1>
-              <p className="mt-2.5 text-[15px] leading-[1.58] text-[var(--cs-ink-secondary)]">
-                Compare revisions, trace module dependencies, select targeted regression tests, and auto-fix failures from one workspace.
+              <p className="mt-4 text-[16px] sm:text-[17px] leading-[1.6] text-[var(--cs-ink-secondary)] max-w-xl">
+                Compare revisions, trace module dependencies, select targeted regression tests, and resolve failures from one workspace.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <ShinyButton onClick={() => onAuth('sign-up')}>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <ShinyButton size="lg" onClick={() => onAuth('sign-up')}>
                   Open workspace
                   <ArrowRight className="h-4 w-4" />
                 </ShinyButton>
@@ -245,7 +235,7 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   <button
                     type="button"
                     onClick={onExploreDemo}
-                    className="inline-flex h-[38px] items-center gap-2 rounded-full border border-[var(--cs-border-strong)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-5 text-[13px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
+                    className="inline-flex h-[46px] items-center gap-2 rounded-full border border-[var(--cs-border-strong)] bg-[var(--cs-surface)] hover:bg-[var(--cs-active)] hover:border-[var(--cs-accent)] hover:text-[var(--cs-accent-deep)] px-6 text-[14px] font-medium text-[var(--cs-ink)] transition-colors cursor-pointer"
                   >
                     Explore demo
                   </button>
@@ -396,143 +386,6 @@ export function LandingPage({ onAuth, onExploreDemo }: LandingPageProps) {
                   </p>
                 </div>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 4: Product Showcase — interactive tabs with 2px #ff5e1f active underline */}
-        <section id="showcase" className="w-full bg-[var(--cs-surface)] border-b border-[var(--cs-border-subtle)]">
-          <div className="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-[var(--cs-border-subtle)] pb-6">
-              <div className="max-w-xl">
-                <div className="text-[12px] font-medium text-[var(--cs-ink-muted)]">
-                  Workspace preview
-                </div>
-                <h2 className="mt-2 text-[28px] sm:text-[32px] font-semibold tracking-[-0.02em] text-[var(--cs-ink)]">
-                  Inspect diffs, dependencies, and test rankings.
-                </h2>
-              </div>
-
-              <div role="tablist" aria-label="Product showcase" className="flex items-center gap-6 overflow-x-auto">
-                {(
-                  [
-                    { key: 'diff', label: 'Source diff' },
-                    { key: 'graph', label: 'Dependency trace' },
-                    { key: 'tests', label: 'Test selection' },
-                  ] as const
-                ).map((t) => {
-                  const active = activeTab === t.key
-                  return (
-                    <button
-                      key={t.key}
-                      id={`showcase-tab-${t.key}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      aria-controls={`showcase-panel-${t.key}`}
-                      onClick={() => setActiveTab(t.key)}
-                      className={`pb-3 text-[14px] font-medium border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
-                        active
-                          ? 'border-[var(--cs-accent)] text-[var(--cs-ink)]'
-                          : 'border-transparent text-[var(--cs-ink-muted)] hover:text-[var(--cs-ink)]'
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            <div
-              role="tabpanel"
-              id={`showcase-panel-${activeTab}`}
-              aria-labelledby={`showcase-tab-${activeTab}`}
-              key={activeTab}
-              className="cs-fade-in mt-8 rounded-[8px] border border-[var(--cs-border)] bg-[var(--cs-surface)] shadow-[var(--cs-shadow-card)] overflow-hidden"
-            >
-              {activeTab === 'diff' && (
-                <div>
-                  <div className="flex items-center justify-between border-b border-[var(--cs-border)] bg-[var(--cs-surface)] px-5 py-3 text-[12px] font-mono text-[var(--cs-ink-muted)]">
-                    <span className="inline-flex items-center gap-2 text-[var(--cs-ink)] font-medium">
-                      <FileCode2 className="h-4 w-4" />
-                      services/payment_gateway.py
-                    </span>
-                    <span>Lines 142–158 · illustrative sample</span>
-                  </div>
-                  <div className="overflow-x-auto p-5 font-mono text-[13px] leading-[1.8]">
-                    <div className="text-[var(--cs-ink-muted)]">
-                      @@ -142,5 +142,6 @@ def process_transaction(amount, currency):
-                    </div>
-                    <div className="text-[var(--cs-ink-secondary)]">
-                      {'      ledger_entry = self.ledger.draft(amount, currency)'}
-                    </div>
-                    <div className="bg-[var(--cs-diff-del-bg)] text-[var(--cs-danger)] px-2 -mx-2">
-                      {'-   if not self.gateway.is_active: raise GatewayDown()'}
-                    </div>
-                    <div className="bg-[var(--cs-diff-add-bg)] text-[var(--cs-ok)] px-2 -mx-2">
-                      {'+   if not self.gateway.is_active or self.gateway.degraded:'}
-                    </div>
-                    <div className="bg-[var(--cs-diff-add-bg)] text-[var(--cs-ok)] px-2 -mx-2">
-                      {'+       return self.fallback_router.route(ledger_entry)'}
-                    </div>
-                    <div className="text-[var(--cs-ink-secondary)]">
-                      {'      return self.gateway.dispatch(ledger_entry)'}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'graph' && (
-                <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--cs-border)]">
-                  {[
-                    { hop: '0-hop modified', name: 'PaymentGateway', fn: 'process_transaction()', active: true },
-                    { hop: '1-hop caller', name: 'CheckoutService', fn: 'submit_order()', active: false },
-                    { hop: 'Downstream store', name: 'LedgerDB', fn: 'commit_entry()', active: false },
-                  ].map((node) => (
-                    <div key={node.name} className="p-8 bg-[var(--cs-surface)]">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-mono border ${
-                          node.active
-                            ? 'bg-[var(--cs-accent-tint)] border-[var(--cs-accent-border)] text-[var(--cs-ink)]'
-                            : 'bg-[var(--cs-canvas)] border-[var(--cs-border)] text-[var(--cs-ink-muted)]'
-                        }`}
-                      >
-                        {node.hop}
-                      </span>
-                      <div className="mt-4 font-mono text-[16px] font-semibold text-[var(--cs-ink)]">
-                        {node.name}
-                      </div>
-                      <div className="mt-1 font-mono text-[13px] text-[var(--cs-ink-muted)]">
-                        {node.fn}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeTab === 'tests' && (
-                <div className="divide-y divide-[var(--cs-border)] bg-[var(--cs-surface)]">
-                  {[
-                    { name: 'test_fallback_router_on_gateway_degraded.py', reason: 'Direct caller', score: '98%' },
-                    { name: 'test_checkout_concurrency.py', reason: '1-hop dependency', score: '89%' },
-                    { name: 'test_ledger_draft_rollback.py', reason: 'State integrity', score: '74%' },
-                  ].map((t) => (
-                    <div
-                      key={t.name}
-                      className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 font-mono text-[13px]"
-                    >
-                      <span className="text-[var(--cs-ink)] truncate">{t.name}</span>
-                      <div className="flex items-center gap-4">
-                        <span className="text-[12px] font-sans text-[var(--cs-ink-muted)]">{t.reason}</span>
-                        <span className="rounded-full bg-[var(--cs-accent-tint)] border border-[var(--cs-accent-border)] px-2.5 py-0.5 text-[12px] text-[var(--cs-ink)]">
-                          {t.score}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         </section>
