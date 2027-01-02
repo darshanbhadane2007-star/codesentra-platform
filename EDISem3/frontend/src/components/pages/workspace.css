@@ -1123,3 +1123,41 @@
     display: none;
   }
 }
+@media(min-width:1100px){
+  .workspace.cs-workspace{--rail:218px;padding-left:var(--rail)}
+  .cs-header{margin-left:calc(-1 * var(--rail));padding-inline:22px}
+  .cs-header-main{height:64px}
+  .cs-navigation{
+    position:fixed;inset:65px auto 0 0;width:var(--rail);height:auto;
+    flex-direction:column;align-items:stretch;padding:20px 12px;
+    background:#141414;border-right:1px solid var(--edge);overflow-y:auto
+  }
+  .cs-navigation .cs-tabs{height:auto;flex:none;gap:4px;flex-direction:column;align-items:stretch;overflow:visible}
+  .cs-navigation .cs-tabs :is(a,button){
+    display:flex;align-items:center;justify-content:flex-start;gap:10px;
+    padding:0 12px;height:36px;border:0;border-radius:6px;color:#cecece;font-size:14px
+  }
+  .cs-navigation .cs-tabs :is(a,button):hover{background:#242424;color:white}
+  .cs-navigation .cs-tabs button[aria-current]{background:#332317;color:#ffac6b;box-shadow:inset 3px 0 #f6821f;font-weight:550}
+  .cs-navigation .cs-tabs small{margin-left:auto}
+  .cs-navigation .cs-tabs a{order:1;color:#bcbcbc}
+  .cs-navigation .cs-tabs a:first-of-type{margin-top:14px}
+  .cs-navigation .cs-tabs a::after{content:"↗";margin-left:auto;color:#999}
+  .cs-more>.cs-button{width:100%;justify-content:flex-start}
+  .cs-more .cs-popover{position:static;min-width:0;margin-top:6px;box-shadow:none}
+  .cs-main{padding-top:28px}
+}
+
+.cs-workspace .cs-header{background:#141414;border-color:#353535}
+.cs-header .cs-brand :is(span,b){color:#fafafa}
+.cs-header .cs-brand .cs-owner{color:#bbb}
+.cs-header .cs-brand img{filter:none}
+.cs-header .cs-tabs :is(a,button){color:#ccc}
+.cs-header .cs-tabs :is(a,button):hover,.cs-header .cs-tabs button[aria-current]{color:#ffac6b;background:#332317;border-color:#f6821f}
+.cs-header .cs-tabs small{background:#444;color:white}
+.cs-header .cs-global-search,.cs-header .cs-button{background:#242424;color:#eee;border-color:#494949;border-radius:6px}
+.cs-header .cs-global-search input{color:white}
+.cs-header .cs-global-search input::placeholder{color:#bbb}
+.cs-header .cs-button:hover:not(:disabled){color:white;background:#333}
+.cs-header :is(a,button,input):focus-visible{outline-color:#ff994d}
+.cs-header .cs-demo-run{background:#ff994d;color:#131313}

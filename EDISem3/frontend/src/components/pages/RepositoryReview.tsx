@@ -196,6 +196,14 @@ jobs:
   function report(format:string){
     const name='codesentra-'+c.commitSha+'.'+format
     const rows=[['Repository','Revision','Test file','Selected','Score','Reason','Run'],...c.tests.map(t=>[c.repo,plan.target,t.filePath,selected.has(t.id)?'Yes':'No',Math.round(100*t.confidence)+'%',t.reason,summary])]
+    if(format==='copy'){
+      const cell=(v:string)=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/^\s*[=+@-]/,m=>"'"+m)
+      const tsv=rows.map(row=>row.map(cell).join('\t')).join('\r\n')
+      const failed=()=>setMessage('Clipboard unavailable. Download the CSV instead.')
+      if(!navigator.clipboard?.writeText){failed();return}
+      void navigator.clipboard.writeText(tsv).then(()=>setMessage('Copied all seven columns for '+c.tests.length+' tests.'),failed)
+      return
+    }
     if(format==='json')return save(name,JSON.stringify({analysis:a,threshold,plan,run},null,2),'application/json')
     if(format==='csv'){
       const quote=(v:string)=>'"'+String(v).replace(/^[\s]*[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"'
@@ -402,7 +410,7 @@ jobs:
             <div className="text-[14px] font-semibold text-[var(--cs-ink)]">Export regression report</div>
             <div className="text-[13px] text-[var(--cs-ink-muted)]">Download selected tests, risk scores, and run results.</div>
           </div>
-          <div className="flex flex-wrap gap-2">{['json','csv','html','pdf'].map(fmt=><button key={fmt} className={fmt==='pdf'?'cs-button cs-primary':'cs-button'} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print or save PDF':fmt.toUpperCase()}</button>)}</div>
+          <div className="flex flex-wrap gap-2"><button type="button" className="cs-button" onClick={()=>report('copy')}>Copy all columns</button>{['json','csv','html','pdf'].map(fmt=><button key={fmt} className={fmt==='pdf'?'cs-button cs-primary':'cs-button'} onClick={()=>report(fmt)}>{fmt==='pdf'?'Print or save PDF':fmt.toUpperCase()}</button>)}</div>
         </div>
         <div className="mt-6"><AutomationStatusCard /></div>
       </>}
