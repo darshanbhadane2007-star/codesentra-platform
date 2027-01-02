@@ -50,7 +50,7 @@ jobs:
           cp cloud/migrations/*.sql "$RUNNER_TEMP/automation-contract/"
           cp ../.github/workflows/codesentra-advisor.yml "$RUNNER_TEMP/automation-contract/"
           cp automation/n8n/CS-02-04-ci-evidence.json automation/README.md "$RUNNER_TEMP/automation-contract/"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: codesentra-automation-contract
           path: ${{ runner.temp }}/automation-contract

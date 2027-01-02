@@ -33,7 +33,7 @@ jobs:
           docker create --name trial --network none --user 1000:1000 --memory 3g --pids-limit 180 --cap-drop ALL --security-opt no-new-privileges -v "$PWD/bench:/bench:ro" five sh -ec 'cp -r /bench/* /tmp/; python -u /bench/repos.py'
           docker start -a trial
           docker cp trial:/tmp/results.json results.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: five-repository-evidence
           path: results.json
