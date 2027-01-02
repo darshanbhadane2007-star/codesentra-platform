@@ -35,7 +35,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Restore coverage for the exact base revision
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/prior/links.json
           key: coverage-map-v1-${{ github.event.pull_request.base.sha || github.event.before }}
@@ -89,7 +89,7 @@ jobs:
           name: codesentra-execution
           path: ${{ runner.temp }}/outcomes/
           retention-days: 7
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/deploy/cloud'
         with:
           key: coverage-map-v1-${{ github.sha }}
